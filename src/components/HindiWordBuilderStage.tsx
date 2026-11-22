@@ -9,11 +9,11 @@ import {
   Trophy,
   Flame,
   Home,
+  ArrowRight,
 } from 'lucide-react';
 import { LetterTile, SuffixGroup } from '../types';
 import {
-  HINDI_SUFFIX_GROUPS,
-  HINDI_GRID_TILES,
+  HINDI_WORD_BUILDER_LEVELS,
   HINDI_WORD_DETAILS,
 } from '../data/hindiWordBuilderData';
 import { sounds } from '../utils/audio';
@@ -22,14 +22,17 @@ interface HindiWordBuilderStageProps {
   soundEnabled: boolean;
   onToggleSound: () => void;
   onHome: () => void;
+  initialLevelIndex?: number;
 }
 
 export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
   soundEnabled,
   onToggleSound,
   onHome,
+  initialLevelIndex = 0,
 }) => {
-  const [activeSuffix, setActiveSuffix] = useState<string | null>(null);
+  const [levelIndex, setLevelIndex] = useState<number>(initialLevelIndex);
+  const [activeSuffixId, setActiveSuffixId] = useState<string | null>(null);
   const [suffixExplicitlyPicked, setSuffixExplicitlyPicked] = useState<boolean>(false);
   const [currentPrefix, setCurrentPrefix] = useState<LetterTile | null>(null);
   const [destroyedTiles, setDestroyedTiles] = useState<Set<string>>(new Set());
@@ -39,8 +42,17 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
   const [destroyingParts, setDestroyingParts] = useState<[string, string] | null>(null);
 
   const destroyTimerRef = useRef<number | null>(null);
+
+  const currentLevel = HINDI_WORD_BUILDER_LEVELS[levelIndex] || HINDI_WORD_BUILDER_LEVELS[0];
+  const suffixGroups = currentLevel.suffixGroups;
+  const gridTiles = currentLevel.gridTiles;
+  const activeSuffixGroup = activeSuffixId
+    ? suffixGroups.find((g) => g.id === activeSuffixId) || null
+    : null;
+
   const TOTAL_WORDS = 16;
   const isGameWon = destroyedTiles.size === TOTAL_WORDS;
+  const hasNextLevel = levelIndex < HINDI_WORD_BUILDER_LEVELS.length - 1;
 
   // Speak intro when entering the stage
   useEffect(() => {
@@ -90,17 +102,14 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
 
   // Evaluate formed Hindi word when prefix & suffix are both placed
   useEffect(() => {
-    if (!currentPrefix || !activeSuffix || isDestroying) return;
+    if (!currentPrefix || !activeSuffixGroup || isDestroying) return;
 
-    const group = HINDI_SUFFIX_GROUPS.find((g) => g.id === activeSuffix);
-    if (!group) return;
+    const formedWord = `${currentPrefix.letter}${activeSuffixGroup.text}`;
 
-    const formedWord = `${currentPrefix.letter}${activeSuffix}`;
-
-    if (group.validWords.includes(formedWord)) {
+    if (activeSuffixGroup.validWords.includes(formedWord)) {
       setIsDestroying(true);
       setDestroyingWord(formedWord);
-      setDestroyingParts([currentPrefix.letter, activeSuffix]);
+      setDestroyingParts([currentPrefix.letter, activeSuffixGroup.text]);
 
       const details = HINDI_WORD_DETAILS[formedWord];
       if (details) {
@@ -114,7 +123,7 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
         sounds.playWordDestroy(soundEnabled);
       }
 
-      const targetTileId = `${activeSuffix}-${currentPrefix.letter}`;
+      const targetTileId = `${activeSuffixGroup.id}-${currentPrefix.letter}`;
 
       if (destroyTimerRef.current) {
         window.clearTimeout(destroyTimerRef.current);
@@ -130,12 +139,28 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
         setDestroyingParts(null);
       }, 2700);
     }
-  }, [currentPrefix, activeSuffix, isDestroying, soundEnabled]);
+  }, [currentPrefix, activeSuffixGroup, isDestroying, soundEnabled]);
+
+  const handleSwitchLevel = (newIndex: number) => {
+    if (newIndex < 0 || newIndex >= HINDI_WORD_BUILDER_LEVELS.length) return;
+    if (destroyTimerRef.current) {
+      window.clearTimeout(destroyTimerRef.current);
+    }
+    setLevelIndex(newIndex);
+    setActiveSuffixId(null);
+    setSuffixExplicitlyPicked(false);
+    setCurrentPrefix(null);
+    setDestroyedTiles(new Set());
+    setIsDestroying(false);
+    setDestroyingWord(null);
+    setDestroyingParts(null);
+    sounds.playSnap(soundEnabled);
+  };
 
   const handleSelectSuffix = (suffixId: string) => {
     if (isDestroying) return;
-    if (activeSuffix === suffixId && suffixExplicitlyPicked) return;
-    setActiveSuffix(suffixId);
+    if (activeSuffixId === suffixId && suffixExplicitlyPicked) return;
+    setActiveSuffixId(suffixId);
     setSuffixExplicitlyPicked(true);
     setCurrentPrefix(null);
     sounds.playSnap(soundEnabled);
@@ -144,29 +169,37 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
   const handleSelectPrefixTile = (tile: LetterTile) => {
     if (isDestroying || destroyedTiles.has(tile.id)) return;
 
-    // If user explicitly picked a suffix from the right column first, check if this letter forms a valid uncompleted word with it
-    if (suffixExplicitlyPicked && activeSuffix) {
-      const explicitGroup = HINDI_SUFFIX_GROUPS.find((g) => g.id === activeSuffix);
-      const matchingTileId = `${activeSuffix}-${tile.letter}`;
+    // If user explicitly picked a suffix from the right column first:
+    if (suffixExplicitlyPicked && activeSuffixGroup) {
+      // 1) Does the currently selected suffix group accept this prefix?
+      const matchingTileId = `${activeSuffixGroup.id}-${tile.letter}`;
       if (
-        explicitGroup &&
-        explicitGroup.prefixes.includes(tile.letter) &&
+        activeSuffixGroup.prefixes.includes(tile.letter) &&
         !destroyedTiles.has(matchingTileId)
       ) {
         setCurrentPrefix({
           id: matchingTileId,
           letter: tile.letter,
-          groupId: activeSuffix,
+          groupId: activeSuffixGroup.id,
           isCompleted: false,
         });
+        sounds.playSnap(soundEnabled);
+        return;
+      }
+
+      // 2) Or does the clicked tile belong to ANOTHER suffix group that has the SAME display letter (e.g. both Col 2 and Col 4 end in 'न')?
+      const tileGroup = suffixGroups.find((g) => g.id === tile.groupId);
+      if (tileGroup && tileGroup.text === activeSuffixGroup.text) {
+        setActiveSuffixId(tileGroup.id);
+        setCurrentPrefix(tile);
         sounds.playSnap(soundEnabled);
         return;
       }
     }
 
     // Default behavior (mirrors English Word Builder): align suffix with the clicked tile's group
-    if (activeSuffix !== tile.groupId) {
-      setActiveSuffix(tile.groupId);
+    if (activeSuffixId !== tile.groupId) {
+      setActiveSuffixId(tile.groupId);
     }
     setSuffixExplicitlyPicked(false);
     setCurrentPrefix(tile);
@@ -180,8 +213,8 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
   };
 
   const handleClearSuffix = () => {
-    if (isDestroying || !activeSuffix) return;
-    setActiveSuffix(null);
+    if (isDestroying || !activeSuffixId) return;
+    setActiveSuffixId(null);
     setSuffixExplicitlyPicked(false);
     setCurrentPrefix(null);
     sounds.playPop(soundEnabled);
@@ -191,7 +224,7 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
     if (destroyTimerRef.current) {
       window.clearTimeout(destroyTimerRef.current);
     }
-    setActiveSuffix(null);
+    setActiveSuffixId(null);
     setSuffixExplicitlyPicked(false);
     setCurrentPrefix(null);
     setDestroyedTiles(new Set());
@@ -250,37 +283,58 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
 
   const percentage = Math.round((destroyedTiles.size / TOTAL_WORDS) * 100);
   const wordDetails = destroyingWord ? HINDI_WORD_DETAILS[destroyingWord] : null;
+  const isTwoCharPrefix = currentLevel.level === 2 || currentLevel.level === 4;
 
   return (
     <div id="hindi-word-builder-wrapper" className="w-full h-full flex flex-col select-none overflow-hidden">
-      {/* Header Bar - Mirrors English Word Builder HeaderBar */}
+      {/* Header Bar */}
       <header
         id="hindi-wb-header-bar"
-        className="w-full bg-black/60 border-b border-white/20 px-3 py-1.5 sm:px-5 sm:py-2 flex items-center justify-between text-white select-none z-20 shrink-0"
+        className="w-full bg-black/60 border-b border-white/20 px-2.5 py-1.5 sm:px-5 sm:py-2 flex items-center justify-between text-white select-none z-20 shrink-0 gap-2"
       >
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-red-600 border border-white flex items-center justify-center font-black text-yellow-300 text-sm sm:text-base">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-red-600 border border-white flex items-center justify-center font-black text-yellow-300 text-sm sm:text-base shrink-0">
             श
           </div>
-          <div>
-            <h1 className="text-xs sm:text-sm font-bold text-yellow-300 leading-tight whitespace-nowrap">
-              शब्द जोड़ (Word Builder)
+          <div className="min-w-0">
+            <h1 className="text-xs sm:text-sm font-bold text-yellow-300 leading-tight whitespace-nowrap truncate">
+              शब्द जोड़ ({currentLevel.title})
             </h1>
-            <p className="text-[10px] text-white/80 font-normal leading-none mt-0.5 hidden sm:block">
-              {activeSuffix ? `लक्ष्य अक्षर: ${activeSuffix}` : 'अक्षर खींचकर या दबाकर शब्द बनाएं'}
+            <p className="text-[10px] text-white/80 font-normal leading-none mt-0.5 hidden md:block truncate">
+              {activeSuffixGroup
+                ? `लक्ष्य अक्षर: ${activeSuffixGroup.text}`
+                : currentLevel.subtitle}
             </p>
           </div>
         </div>
 
+        {/* Level Switcher Buttons */}
+        <div className="flex items-center gap-1 bg-black/50 p-0.5 rounded-lg border border-white/25 overflow-x-auto max-w-[44vw] sm:max-w-none shrink-0">
+          {HINDI_WORD_BUILDER_LEVELS.map((lvl, idx) => (
+            <button
+              key={lvl.level}
+              type="button"
+              onClick={() => handleSwitchLevel(idx)}
+              className={`px-2 sm:px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-black transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                levelIndex === idx
+                  ? 'bg-red-600 text-yellow-300 border border-white/80 shadow'
+                  : 'text-white/80 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              स्तर {lvl.level}
+            </button>
+          ))}
+        </div>
+
         {/* Score & Progress */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-1 bg-black/50 px-2.5 py-1 rounded-full border border-white/20 text-xs">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1 bg-black/50 px-2 sm:px-2.5 py-1 rounded-full border border-white/20 text-xs">
             <Trophy className="w-3.5 h-3.5 text-yellow-300" />
-            <span className="text-[10px] text-white/70 font-semibold">Score:</span>
+            <span className="text-[10px] text-white/70 font-semibold hidden sm:inline">Score:</span>
             <span className="font-bold text-yellow-300 tabular-nums">{score}</span>
           </div>
 
-          <div className="hidden md:flex flex-col w-24 sm:w-32 gap-0.5">
+          <div className="hidden lg:flex flex-col w-24 sm:w-28 gap-0.5">
             <div className="flex justify-between items-center text-[10px] font-semibold text-white/90">
               <span className="flex items-center gap-1">
                 <Sparkles className="w-3 h-3 text-yellow-300" /> प्रगति
@@ -306,7 +360,7 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <button
             onClick={() => {
               sounds.playPop(soundEnabled);
@@ -332,7 +386,7 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
 
           <button
             onClick={handleReset}
-            className="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 border border-white text-yellow-300 text-xs font-bold active:scale-95 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+            className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 border border-white text-yellow-300 text-xs font-bold active:scale-95 flex items-center gap-1 cursor-pointer whitespace-nowrap"
             title="Reset"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -341,7 +395,7 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
         </div>
       </header>
 
-      {/* Main Landscape Game Stage matching Screenshot Z68_b7aff98b.PNG */}
+      {/* Main Landscape Game Stage */}
       <main
         id="hindi-wb-landscape-stage"
         className="flex-1 flex flex-row items-center justify-between w-full h-[calc(100vh-56px)] overflow-hidden px-3 sm:px-8 gap-2 sm:gap-4"
@@ -353,9 +407,9 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
         >
           <div
             id="hindi-prefix-grid-4x4"
-            className="grid grid-cols-4 gap-2 sm:gap-3 md:gap-3.5 lg:gap-4 overflow-visible"
+            className="grid grid-cols-4 gap-1.5 sm:gap-3 md:gap-3.5 lg:gap-4 overflow-visible"
           >
-            {HINDI_GRID_TILES.map((row, rowIndex) =>
+            {gridTiles.map((row, rowIndex) =>
               row.map((item, colIndex) => {
                 const tileId = `${item.groupId}-${item.letter}`;
                 const isDestroyed = destroyedTiles.has(tileId);
@@ -367,11 +421,15 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
                   isCompleted: isDestroyed,
                 };
 
+                const sizeClasses = isTwoCharPrefix
+                  ? 'w-14 h-11 sm:w-18 sm:h-14 md:w-22 md:h-16 lg:w-26 lg:h-19 text-lg sm:text-2xl md:text-3xl'
+                  : 'w-13 h-11 sm:w-16 sm:h-14 md:w-20 md:h-16 lg:w-24 lg:h-19 text-2xl sm:text-3xl md:text-4xl';
+
                 if (isDestroyed) {
                   return (
                     <div
-                      key={`hindi-destroyed-${rowIndex}-${colIndex}`}
-                      className="w-13 h-11 sm:w-16 sm:h-14 md:w-20 md:h-16 lg:w-24 lg:h-19 rounded-xl sm:rounded-2xl bg-black/30 border-2 border-white/40 backdrop-blur-xs flex items-center justify-center opacity-30 pointer-events-none"
+                      key={`hindi-destroyed-l${currentLevel.level}-${rowIndex}-${colIndex}`}
+                      className={`${sizeClasses} rounded-xl sm:rounded-2xl bg-black/30 border-2 border-white/40 backdrop-blur-xs flex items-center justify-center opacity-30 pointer-events-none`}
                     />
                   );
                 }
@@ -379,7 +437,7 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
                 return (
                   <motion.button
                     type="button"
-                    key={`hindi-tile-${tileId}-${rowIndex}-${colIndex}`}
+                    key={`hindi-tile-l${currentLevel.level}-${tileId}-${rowIndex}-${colIndex}`}
                     drag
                     dragSnapToOrigin
                     dragElastic={0}
@@ -390,7 +448,7 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
                     onDragStart={() => sounds.playPop(soundEnabled)}
                     onDragEnd={(_e, info) => handlePrefixDragEnd(tile, info.point.x, info.point.y)}
                     onClick={() => handleSelectPrefixTile(tile)}
-                    className="w-13 h-11 sm:w-16 sm:h-14 md:w-20 md:h-16 lg:w-24 lg:h-19 rounded-xl sm:rounded-2xl bg-red-600 border-2 sm:border-4 border-white flex items-center justify-center text-yellow-300 font-black text-2xl sm:text-3xl md:text-4xl shadow-xl cursor-grab active:cursor-grabbing hover:bg-red-500 select-none touch-none"
+                    className={`${sizeClasses} rounded-xl sm:rounded-2xl bg-red-600 border-2 sm:border-4 border-white flex items-center justify-center text-yellow-300 font-black shadow-xl cursor-grab active:cursor-grabbing hover:bg-red-500 select-none touch-none whitespace-nowrap`}
                     style={{
                       boxShadow:
                         'inset 0 3px 6px rgba(255,255,255,0.4), 0 6px 14px rgba(0,0,0,0.3)',
@@ -425,13 +483,17 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
                 '0 12px 28px rgba(0,0,0,0.35), inset 0 3px 6px rgba(255,255,255,0.7)',
             }}
           >
-            {/* Left Slot: First Akshar */}
+            {/* Left Slot: First Part (Prefix) */}
             <button
               type="button"
               id="hindi-slot-prefix"
               onClick={handleClearPrefix}
               title={currentPrefix ? 'हटाने के लिए दबाएं' : undefined}
-              className={`w-14 h-12 sm:w-20 sm:h-16 md:w-24 md:h-20 lg:w-28 lg:h-22 rounded-xl sm:rounded-2xl bg-red-600 border-2 sm:border-4 border-white flex items-center justify-center text-yellow-300 font-black text-2xl sm:text-4xl md:text-5xl shadow-lg transition-all ${
+              className={`${
+                isTwoCharPrefix
+                  ? 'w-16 h-12 sm:w-22 sm:h-16 md:w-28 md:h-20 lg:w-32 lg:h-22 text-xl sm:text-3xl md:text-4xl'
+                  : 'w-14 h-12 sm:w-20 sm:h-16 md:w-24 md:h-20 lg:w-28 lg:h-22 text-2xl sm:text-4xl md:text-5xl'
+              } rounded-xl sm:rounded-2xl bg-red-600 border-2 sm:border-4 border-white flex items-center justify-center text-yellow-300 font-black shadow-lg transition-all whitespace-nowrap ${
                 currentPrefix ? 'cursor-pointer hover:bg-red-500' : 'cursor-default'
               }`}
               style={{
@@ -442,26 +504,26 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
               {currentPrefix ? currentPrefix.letter : ''}
             </button>
 
-            {/* Right Slot: Second Akshar (Suffix) */}
+            {/* Right Slot: Second Part (Suffix) */}
             <button
               type="button"
               id="hindi-slot-suffix"
               onClick={handleClearSuffix}
-              title={activeSuffix ? 'हटाने के लिए दबाएं' : undefined}
-              className={`w-14 h-12 sm:w-20 sm:h-16 md:w-24 md:h-20 lg:w-28 lg:h-22 rounded-xl sm:rounded-2xl bg-red-600 border-2 sm:border-4 border-white flex items-center justify-center text-yellow-300 font-black text-2xl sm:text-4xl md:text-5xl shadow-lg transition-all ${
-                activeSuffix ? 'cursor-pointer hover:bg-red-500' : 'cursor-default'
+              title={activeSuffixGroup ? 'हटाने के लिए दबाएं' : undefined}
+              className={`w-14 h-12 sm:w-20 sm:h-16 md:w-24 md:h-20 lg:w-28 lg:h-22 rounded-xl sm:rounded-2xl bg-red-600 border-2 sm:border-4 border-white flex items-center justify-center text-yellow-300 font-black text-2xl sm:text-4xl md:text-5xl shadow-lg transition-all whitespace-nowrap ${
+                activeSuffixGroup ? 'cursor-pointer hover:bg-red-500' : 'cursor-default'
               }`}
               style={{
                 boxShadow:
                   'inset 0 3px 6px rgba(255,255,255,0.4), 0 4px 10px rgba(0,0,0,0.3)',
               }}
             >
-              {activeSuffix ? activeSuffix : ''}
+              {activeSuffixGroup ? activeSuffixGroup.text : ''}
             </button>
           </div>
         </div>
 
-        {/* RIGHT COLUMN: 4 Suffix Tiles (ल | ग | न | ट) */}
+        {/* RIGHT COLUMN: 4 Suffix Tiles */}
         <div
           id="hindi-right-suffix-container"
           className="relative z-30 flex flex-col justify-center items-center select-none overflow-visible touch-none"
@@ -470,8 +532,8 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
             id="hindi-suffix-column-list"
             className="flex flex-col gap-2.5 sm:gap-3.5 md:gap-4 overflow-visible"
           >
-            {HINDI_SUFFIX_GROUPS.map((group: SuffixGroup) => {
-              const isActive = activeSuffix === group.id;
+            {suffixGroups.map((group: SuffixGroup) => {
+              const isActive = activeSuffixId === group.id;
               const groupTileIds = group.prefixes.map((p) => `${group.id}-${p}`);
               const completedCount = groupTileIds.filter((id) =>
                 destroyedTiles.has(id)
@@ -495,7 +557,7 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
                     handleSuffixDragEnd(group.id, info.point.x, info.point.y)
                   }
                   onClick={() => handleSelectSuffix(group.id)}
-                  className={`w-16 h-11 sm:w-20 sm:h-14 md:w-24 md:h-17 lg:w-28 lg:h-19 rounded-xl sm:rounded-2xl border-2 sm:border-4 border-white flex items-center justify-center font-black text-2xl sm:text-3xl md:text-4xl shadow-xl cursor-grab active:cursor-grabbing select-none touch-none ${
+                  className={`w-14 h-11 sm:w-20 sm:h-14 md:w-24 md:h-17 lg:w-28 lg:h-19 rounded-xl sm:rounded-2xl border-2 sm:border-4 border-white flex items-center justify-center font-black text-2xl sm:text-3xl md:text-4xl shadow-xl cursor-grab active:cursor-grabbing select-none touch-none ${
                     isGroupAllCompleted
                       ? 'bg-red-950/60 text-yellow-300/40 border-white/50 opacity-50 pointer-events-none'
                       : isActive
@@ -601,7 +663,7 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
             </div>
 
             <div className="flex items-center gap-1.5 text-red-700 font-black text-xs uppercase tracking-wider bg-yellow-100 px-4 py-1 rounded-full border-2 border-yellow-300">
-              <Sparkles className="w-4 h-4 text-yellow-500" /> खेल पूरा हुआ! <Sparkles className="w-4 h-4 text-yellow-500" />
+              <Sparkles className="w-4 h-4 text-yellow-500" /> {currentLevel.title} पूरा हुआ! <Sparkles className="w-4 h-4 text-yellow-500" />
             </div>
 
             <h2 className="text-2xl sm:text-3xl font-black text-red-600">
@@ -609,7 +671,7 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
             </h2>
 
             <p className="text-xs text-slate-600 font-bold leading-relaxed">
-              बहुत बढ़िया! आपने ल, ग, न और ट वाले सभी 16 हिंदी शब्द सफलतापूर्वक जोड़ लिए हैं!
+              बहुत बढ़िया! आपने {currentLevel.subtitle} वाले सभी 16 हिंदी शब्द सफलतापूर्वक जोड़ लिए हैं!
             </p>
 
             <div className="w-full grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-2xl border-2 border-slate-200 shadow-xs">
@@ -626,6 +688,15 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
             </div>
 
             <div className="w-full flex items-center gap-2">
+              {hasNextLevel && (
+                <button
+                  onClick={() => handleSwitchLevel(levelIndex + 1)}
+                  className="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-black text-sm sm:text-base text-white border-3 border-white shadow-xl transition-transform active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                >
+                  <span>स्तर {levelIndex + 2}</span>
+                  <ArrowRight className="w-5 h-5" />
+                </button>
+              )}
               <button
                 onClick={handleReset}
                 className="flex-1 py-3 rounded-2xl bg-red-600 hover:bg-red-500 font-black text-sm sm:text-base text-yellow-300 border-3 border-white shadow-xl transition-transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"

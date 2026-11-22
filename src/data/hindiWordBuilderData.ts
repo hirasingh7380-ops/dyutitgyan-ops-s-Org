@@ -1,5 +1,22 @@
 import { SuffixGroup, LetterTile } from '../types';
 
+export interface HindiWordInfo {
+  word: string;
+  parts: [string, string];
+  meaning: string;
+  audioKey: string;
+  speech: string;
+}
+
+export interface HindiWordBuilderLevel {
+  level: number;
+  title: string;
+  subtitle: string;
+  suffixGroups: SuffixGroup[];
+  gridTiles: { letter: string; groupId: string }[][];
+}
+
+// Level 1: 2-letter Hindi words (नल, हल, कल, चल | ठग, जग, खग, पग | धन, मन, जन, तन | नट, खट, तट, वट)
 export const HINDI_SUFFIX_GROUPS: SuffixGroup[] = [
   {
     id: 'ल',
@@ -39,11 +56,6 @@ export const HINDI_SUFFIX_GROUPS: SuffixGroup[] = [
   },
 ];
 
-// Exact 4x4 grid matrix matching the Hindi Word Builder layout:
-// Row 1: न (ल), ठ (ग), ध (न), न (ट)
-// Row 2: ह (ल), ज (ग), म (न), ख (ट)
-// Row 3: क (ल), ख (ग), ज (न), त (ट)
-// Row 4: च (ल), प (ग), त (न), व (ट)
 export const HINDI_GRID_TILES: { letter: string; groupId: string }[][] = [
   [
     { letter: 'न', groupId: 'ल' },
@@ -71,6 +83,336 @@ export const HINDI_GRID_TILES: { letter: string; groupId: string }[][] = [
   ],
 ];
 
+// Level 2: 3-letter Hindi words
+// Left 4x4 grid:
+// Row 1: शह, भज, पह, मद
+// Row 2: नह, वज, टह, बद
+// Row 3: लह, सज, मह, सद
+// Row 4: पह, गज, दह, दद
+// Right 1x4 column: र, न, ल, न
+export const HINDI_LEVEL2_SUFFIX_GROUPS: SuffixGroup[] = [
+  {
+    id: 'ल2-र',
+    text: 'र',
+    prefixes: ['शह', 'नह', 'लह', 'पह'],
+    validWords: ['शहर', 'नहर', 'लहर', 'पहर'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल2-न-1',
+    text: 'न',
+    prefixes: ['भज', 'वज', 'सज', 'गज'],
+    validWords: ['भजन', 'वजन', 'सजन', 'गजन'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल2-ल',
+    text: 'ल',
+    prefixes: ['पह', 'टह', 'मह', 'दह'],
+    validWords: ['पहल', 'टहल', 'महल', 'दहल'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल2-न-2',
+    text: 'न',
+    prefixes: ['मद', 'बद', 'सद', 'दद'],
+    validWords: ['मदन', 'बदन', 'सदन', 'ददन'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+];
+
+export const HINDI_LEVEL2_GRID_TILES: { letter: string; groupId: string }[][] = [
+  [
+    { letter: 'शह', groupId: 'ल2-र' },
+    { letter: 'भज', groupId: 'ल2-न-1' },
+    { letter: 'पह', groupId: 'ल2-ल' },
+    { letter: 'मद', groupId: 'ल2-न-2' },
+  ],
+  [
+    { letter: 'नह', groupId: 'ल2-र' },
+    { letter: 'वज', groupId: 'ल2-न-1' },
+    { letter: 'टह', groupId: 'ल2-ल' },
+    { letter: 'बद', groupId: 'ल2-न-2' },
+  ],
+  [
+    { letter: 'लह', groupId: 'ल2-र' },
+    { letter: 'सज', groupId: 'ल2-न-1' },
+    { letter: 'मह', groupId: 'ल2-ल' },
+    { letter: 'सद', groupId: 'ल2-न-2' },
+  ],
+  [
+    { letter: 'पह', groupId: 'ल2-र' },
+    { letter: 'गज', groupId: 'ल2-न-1' },
+    { letter: 'दह', groupId: 'ल2-ल' },
+    { letter: 'दद', groupId: 'ल2-न-2' },
+  ],
+];
+
+// Level 3: आ की मात्रा वाले शब्द
+// Left 4x4 grid:
+// Row 1: शा, जा, रा, जा
+// Row 2: दा, दा, बा, मा
+// Row 3: बा, पा, ता, दा
+// Row 4: जा, बा, मा, ला
+// Right 1x4 column: म, न, जा, ना
+export const HINDI_LEVEL3_SUFFIX_GROUPS: SuffixGroup[] = [
+  {
+    id: 'ल3-म',
+    text: 'म',
+    prefixes: ['शा', 'दा', 'बा', 'जा'],
+    validWords: ['शाम', 'दाम', 'बाम', 'जाम'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल3-न',
+    text: 'न',
+    prefixes: ['जा', 'दा', 'पा', 'बा'],
+    validWords: ['जान', 'दान', 'पान', 'बान'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल3-जा',
+    text: 'जा',
+    prefixes: ['रा', 'बा', 'ता', 'मा'],
+    validWords: ['राजा', 'बाजा', 'ताजा', 'माजा'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल3-ना',
+    text: 'ना',
+    prefixes: ['जा', 'मा', 'दा', 'ला'],
+    validWords: ['जाना', 'माना', 'दाना', 'लाना'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+];
+
+export const HINDI_LEVEL3_GRID_TILES: { letter: string; groupId: string }[][] = [
+  [
+    { letter: 'शा', groupId: 'ल3-म' },
+    { letter: 'जा', groupId: 'ल3-न' },
+    { letter: 'रा', groupId: 'ल3-जा' },
+    { letter: 'जा', groupId: 'ल3-ना' },
+  ],
+  [
+    { letter: 'दा', groupId: 'ल3-म' },
+    { letter: 'दा', groupId: 'ल3-न' },
+    { letter: 'बा', groupId: 'ल3-जा' },
+    { letter: 'मा', groupId: 'ल3-ना' },
+  ],
+  [
+    { letter: 'बा', groupId: 'ल3-म' },
+    { letter: 'पा', groupId: 'ल3-न' },
+    { letter: 'ता', groupId: 'ल3-जा' },
+    { letter: 'दा', groupId: 'ल3-ना' },
+  ],
+  [
+    { letter: 'जा', groupId: 'ल3-म' },
+    { letter: 'बा', groupId: 'ल3-न' },
+    { letter: 'मा', groupId: 'ल3-जा' },
+    { letter: 'ला', groupId: 'ल3-ना' },
+  ],
+];
+
+// Level 4: इ की मात्रा वाले शब्द
+// Left 4x4 grid:
+// Row 1: सि, पि, गि, धनी
+// Row 2: नि, जि, सि, बनी
+// Row 3: कि, कि, घि, तकि
+// Row 4: बि, मि, फ़ि, टिकी
+// Right 1x4 column: ल, ला, रा, या
+export const HINDI_LEVEL4_SUFFIX_GROUPS: SuffixGroup[] = [
+  {
+    id: 'ल4-ल',
+    text: 'ल',
+    prefixes: ['सि', 'नि', 'कि', 'बि'],
+    validWords: ['सिल', 'निल', 'किल', 'बिल'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल4-ला',
+    text: 'ला',
+    prefixes: ['पि', 'जि', 'कि', 'मि'],
+    validWords: ['पिला', 'जिला', 'किला', 'मिला'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल4-रा',
+    text: 'रा',
+    prefixes: ['गि', 'सि', 'घि', 'फ़ि'],
+    validWords: ['गिरा', 'सिरा', 'घिरा', 'फ़िरा'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल4-या',
+    text: 'या',
+    prefixes: ['धनी', 'बनी', 'तकि', 'टिकी'],
+    validWords: ['धनीया', 'बनीया', 'तकिया', 'टिकीया'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+];
+
+export const HINDI_LEVEL4_GRID_TILES: { letter: string; groupId: string }[][] = [
+  [
+    { letter: 'सि', groupId: 'ल4-ल' },
+    { letter: 'पि', groupId: 'ल4-ला' },
+    { letter: 'गि', groupId: 'ल4-रा' },
+    { letter: 'धनी', groupId: 'ल4-या' },
+  ],
+  [
+    { letter: 'नि', groupId: 'ल4-ल' },
+    { letter: 'जि', groupId: 'ल4-ला' },
+    { letter: 'सि', groupId: 'ल4-रा' },
+    { letter: 'बनी', groupId: 'ल4-या' },
+  ],
+  [
+    { letter: 'कि', groupId: 'ल4-ल' },
+    { letter: 'कि', groupId: 'ल4-ला' },
+    { letter: 'घि', groupId: 'ल4-रा' },
+    { letter: 'तकि', groupId: 'ल4-या' },
+  ],
+  [
+    { letter: 'बि', groupId: 'ल4-ल' },
+    { letter: 'मि', groupId: 'ल4-ला' },
+    { letter: 'फ़ि', groupId: 'ल4-रा' },
+    { letter: 'टिकी', groupId: 'ल4-या' },
+  ],
+];
+
+// Level 5: ई की मात्रा वाले शब्द
+// Left 4x4 grid:
+// Row 1: सी, मी, डा, शी
+// Row 2: री, खी, गा, टी
+// Row 3: गी, जी, ना, गी
+// Row 4: नी, बी, ता, नी
+// Right 1x4 column: ता, रा, ली, ला
+export const HINDI_LEVEL5_SUFFIX_GROUPS: SuffixGroup[] = [
+  {
+    id: 'ल5-ता',
+    text: 'ता',
+    prefixes: ['सी', 'री', 'गी', 'नी'],
+    validWords: ['सीता', 'रीता', 'गीता', 'नीता'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल5-रा',
+    text: 'रा',
+    prefixes: ['मी', 'खी', 'जी', 'बी'],
+    validWords: ['मीरा', 'खीरा', 'जीरा', 'बीरा'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल5-ली',
+    text: 'ली',
+    prefixes: ['डा', 'गा', 'ना', 'ता'],
+    validWords: ['डाली', 'गाली', 'नाली', 'ताली'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल5-ला',
+    text: 'ला',
+    prefixes: ['शी', 'टी', 'गी', 'नी'],
+    validWords: ['शीला', 'टीला', 'गीला', 'नीला'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+];
+
+export const HINDI_LEVEL5_GRID_TILES: { letter: string; groupId: string }[][] = [
+  [
+    { letter: 'सी', groupId: 'ल5-ता' },
+    { letter: 'मी', groupId: 'ल5-रा' },
+    { letter: 'डा', groupId: 'ल5-ली' },
+    { letter: 'शी', groupId: 'ल5-ला' },
+  ],
+  [
+    { letter: 'री', groupId: 'ल5-ता' },
+    { letter: 'खी', groupId: 'ल5-रा' },
+    { letter: 'गा', groupId: 'ल5-ली' },
+    { letter: 'टी', groupId: 'ल5-ला' },
+  ],
+  [
+    { letter: 'गी', groupId: 'ल5-ता' },
+    { letter: 'जी', groupId: 'ल5-रा' },
+    { letter: 'ना', groupId: 'ल5-ली' },
+    { letter: 'गी', groupId: 'ल5-ला' },
+  ],
+  [
+    { letter: 'नी', groupId: 'ल5-ता' },
+    { letter: 'बी', groupId: 'ल5-रा' },
+    { letter: 'ता', groupId: 'ल5-ली' },
+    { letter: 'नी', groupId: 'ल5-ला' },
+  ],
+];
+
+export const HINDI_WORD_BUILDER_LEVELS: HindiWordBuilderLevel[] = [
+  {
+    level: 1,
+    title: 'स्तर 1 · दो अक्षर',
+    subtitle: 'ल, ग, न, ट वाले दो-अक्षर शब्द',
+    suffixGroups: HINDI_SUFFIX_GROUPS,
+    gridTiles: HINDI_GRID_TILES,
+  },
+  {
+    level: 2,
+    title: 'स्तर 2 · तीन अक्षर',
+    subtitle: 'र, न, ल, न वाले तीन-अक्षर शब्द',
+    suffixGroups: HINDI_LEVEL2_SUFFIX_GROUPS,
+    gridTiles: HINDI_LEVEL2_GRID_TILES,
+  },
+  {
+    level: 3,
+    title: 'स्तर 3 · आ की मात्रा',
+    subtitle: 'म, न, जा, ना वाले आ की मात्रा के शब्द',
+    suffixGroups: HINDI_LEVEL3_SUFFIX_GROUPS,
+    gridTiles: HINDI_LEVEL3_GRID_TILES,
+  },
+  {
+    level: 4,
+    title: 'स्तर 4 · इ की मात्रा',
+    subtitle: 'ल, ला, रा, या वाले इ की मात्रा के शब्द',
+    suffixGroups: HINDI_LEVEL4_SUFFIX_GROUPS,
+    gridTiles: HINDI_LEVEL4_GRID_TILES,
+  },
+  {
+    level: 5,
+    title: 'स्तर 5 · ई की मात्रा',
+    subtitle: 'ता, रा, ली, ला वाले ई की मात्रा के शब्द',
+    suffixGroups: HINDI_LEVEL5_SUFFIX_GROUPS,
+    gridTiles: HINDI_LEVEL5_GRID_TILES,
+  },
+];
+
 export const HINDI_INITIAL_TILES: LetterTile[] = HINDI_GRID_TILES.flat().map((item) => ({
   id: `${item.groupId}-${item.letter}`,
   letter: item.letter,
@@ -78,15 +420,8 @@ export const HINDI_INITIAL_TILES: LetterTile[] = HINDI_GRID_TILES.flat().map((it
   isCompleted: false,
 }));
 
-export interface HindiWordInfo {
-  word: string;
-  parts: [string, string];
-  meaning: string;
-  audioKey: string;
-  speech: string;
-}
-
 export const HINDI_WORD_DETAILS: Record<string, HindiWordInfo> = {
+  // Level 1 (2-letter words)
   नल: {
     word: 'नल',
     parts: ['न', 'ल'],
@@ -198,5 +533,461 @@ export const HINDI_WORD_DETAILS: Record<string, HindiWordInfo> = {
     meaning: 'बरगद का पेड़',
     audioKey: 'hindi_wb_vat',
     speech: 'व, ट, वट! वट मतलब बरगद का पेड़. शाबाश बच्चों!',
+  },
+
+  // Level 2 (3-letter words)
+  शहर: {
+    word: 'शहर',
+    parts: ['शह', 'र'],
+    meaning: 'नगर / बड़ा शहर',
+    audioKey: 'hindi_wb_shahar',
+    speech: 'शह, र, शहर! शहर में बड़े-बड़े घर और बाज़ार होते हैं. शाबाश बच्चों!',
+  },
+  नहर: {
+    word: 'नहर',
+    parts: ['नह', 'र'],
+    meaning: 'पानी की नहर',
+    audioKey: 'hindi_wb_nahar',
+    speech: 'नह, र, नहर! नहर में पानी बहता है. शाबाश बच्चों!',
+  },
+  लहर: {
+    word: 'लहर',
+    parts: ['लह', 'र'],
+    meaning: 'पानी की लहर',
+    audioKey: 'hindi_wb_lahar',
+    speech: 'लह, र, लहर! नदी और समुद्र में लहर उठती है. शाबाश बच्चों!',
+  },
+  पहर: {
+    word: 'पहर',
+    parts: ['पह', 'र'],
+    meaning: 'दिन या रात का समय',
+    audioKey: 'hindi_wb_pahar',
+    speech: 'पह, र, पहर! शाबाश बच्चों!',
+  },
+  भजन: {
+    word: 'भजन',
+    parts: ['भज', 'न'],
+    meaning: 'प्रार्थना / भक्ति गीत',
+    audioKey: 'hindi_wb_bhajan',
+    speech: 'भज, न, भजन! सब मिलकर भजन गाते हैं. शाबाश बच्चों!',
+  },
+  वजन: {
+    word: 'वजन',
+    parts: ['वज', 'न'],
+    meaning: 'भार / तौल',
+    audioKey: 'hindi_wb_wajan',
+    speech: 'वज, न, वजन! किसी चीज़ का भार वजन कहलाता है. शाबाश बच्चों!',
+  },
+  सजन: {
+    word: 'सजन',
+    parts: ['सज', 'न'],
+    meaning: 'भले इंसान / मित्र',
+    audioKey: 'hindi_wb_sajan',
+    speech: 'सज, न, सजन! शाबाश बच्चों!',
+  },
+  गजन: {
+    word: 'गजन',
+    parts: ['गज', 'न'],
+    meaning: 'हाथी की गर्जना',
+    audioKey: 'hindi_wb_gajan',
+    speech: 'गज, न, गजन! शाबाश बच्चों!',
+  },
+  पहल: {
+    word: 'पहल',
+    parts: ['पह', 'ल'],
+    meaning: 'शुरुआत करना',
+    audioKey: 'hindi_wb_pahal',
+    speech: 'पह, ल, पहल! अच्छे काम की पहल करनी चाहिए. शाबाश बच्चों!',
+  },
+  टहल: {
+    word: 'टहल',
+    parts: ['टह', 'ल'],
+    meaning: 'सैर करना / घूमना',
+    audioKey: 'hindi_wb_tahal',
+    speech: 'टह, ल, टहल! सुबह-सुबह टहलना सेहत के लिए अच्छा है. शाबाश बच्चों!',
+  },
+  महल: {
+    word: 'महल',
+    parts: ['मह', 'ल'],
+    meaning: 'राजा का बड़ा घर',
+    audioKey: 'hindi_wb_mahal',
+    speech: 'मह, ल, महल! राजा का सुंदर महल. शाबाश बच्चों!',
+  },
+  दहल: {
+    word: 'दहल',
+    parts: ['दह', 'ल'],
+    meaning: 'डर जाना / काँपना',
+    audioKey: 'hindi_wb_dahal',
+    speech: 'दह, ल, दहल! शाबाश बच्चों!',
+  },
+  मदन: {
+    word: 'मदन',
+    parts: ['मद', 'न'],
+    meaning: 'एक प्यारा नाम',
+    audioKey: 'hindi_wb_madan',
+    speech: 'मद, न, मदन! शाबाश बच्चों!',
+  },
+  बदन: {
+    word: 'बदन',
+    parts: ['बद', 'न'],
+    meaning: 'शरीर / तन',
+    audioKey: 'hindi_wb_badan',
+    speech: 'बद, न, बदन! बदन मतलब हमारा शरीर. शाबाश बच्चों!',
+  },
+  सदन: {
+    word: 'सदन',
+    parts: ['सद', 'न'],
+    meaning: 'घर / भवन',
+    audioKey: 'hindi_wb_sadan',
+    speech: 'सद, न, सदन! सदन मतलब घर या भवन. शाबाश बच्चों!',
+  },
+  ददन: {
+    word: 'ददन',
+    parts: ['दद', 'न'],
+    meaning: 'एक नाम',
+    audioKey: 'hindi_wb_dadan',
+    speech: 'दद, न, ददन! शाबाश बच्चों!',
+  },
+
+  // Level 3 (Aa ki Matra words)
+  शाम: {
+    word: 'शाम',
+    parts: ['शा', 'म'],
+    meaning: 'संध्या / शाम',
+    audioKey: 'hindi_wb_shaam',
+    speech: 'शा, म, शाम! सूरज ढलने के बाद शाम होती है. शाबाश बच्चों!',
+  },
+  दाम: {
+    word: 'दाम',
+    parts: ['दा', 'म'],
+    meaning: 'कीमत / मूल्य',
+    audioKey: 'hindi_wb_daam',
+    speech: 'दा, म, दाम! किसी चीज़ की कीमत को दाम कहते हैं. शाबाश बच्चों!',
+  },
+  बाम: {
+    word: 'बाम',
+    parts: ['बा', 'म'],
+    meaning: 'मरहम / बाम',
+    audioKey: 'hindi_wb_baam',
+    speech: 'बा, म, बाम! शाबाश बच्चों!',
+  },
+  जाम: {
+    word: 'जाम',
+    parts: ['जा', 'म'],
+    meaning: 'जाम / मीठा रस',
+    audioKey: 'hindi_wb_jaam',
+    speech: 'जा, म, जाम! शाबाश बच्चों!',
+  },
+  जान: {
+    word: 'जान',
+    parts: ['जा', 'न'],
+    meaning: 'प्राण / जीवन',
+    audioKey: 'hindi_wb_jaan',
+    speech: 'जा, न, जान! शाबाश बच्चों!',
+  },
+  दान: {
+    word: 'दान',
+    parts: ['दा', 'न'],
+    meaning: 'जरूरतमंद को देना',
+    audioKey: 'hindi_wb_daan',
+    speech: 'दा, न, दान! ज़रूरतमंदों को दान देना अच्छा होता है. शाबाश बच्चों!',
+  },
+  पान: {
+    word: 'पान',
+    parts: ['पा', 'न'],
+    meaning: 'पान का पत्ता',
+    audioKey: 'hindi_wb_paan',
+    speech: 'पा, न, पान! शाबाश बच्चों!',
+  },
+  बान: {
+    word: 'बान',
+    parts: ['बा', 'न'],
+    meaning: 'आदत / बाण',
+    audioKey: 'hindi_wb_baan',
+    speech: 'बा, न, बान! शाबाश बच्चों!',
+  },
+  राजा: {
+    word: 'राजा',
+    parts: ['रा', 'जा'],
+    meaning: 'राजा / नरेश',
+    audioKey: 'hindi_wb_raja',
+    speech: 'रा, जा, राजा! राजा महल में रहता है. शाबाश बच्चों!',
+  },
+  बाजा: {
+    word: 'बाजा',
+    parts: ['बा', 'जा'],
+    meaning: 'बजाने वाला बाजा',
+    audioKey: 'hindi_wb_baaja',
+    speech: 'बा, जा, बाजा! बाजा बजता है तो बहुत मज़ा आता है. शाबाश बच्चों!',
+  },
+  ताजा: {
+    word: 'ताजा',
+    parts: ['ता', 'जा'],
+    meaning: 'ताज़ा फल व खाना',
+    audioKey: 'hindi_wb_taaja',
+    speech: 'ता, जा, ताजा! हमें हमेशा ताज़ा खाना खाना चाहिए. शाबाश बच्चों!',
+  },
+  माजा: {
+    word: 'माजा',
+    parts: ['मा', 'जा'],
+    meaning: 'आम का रस / माजा',
+    audioKey: 'hindi_wb_maaja',
+    speech: 'मा, जा, माजा! शाबाश बच्चों!',
+  },
+  जाना: {
+    word: 'जाना',
+    parts: ['जा', 'ना'],
+    meaning: 'कहीं जाना',
+    audioKey: 'hindi_wb_jaana',
+    speech: 'जा, ना, जाना! समय पर स्कूल जाना चाहिए. शाबाश बच्चों!',
+  },
+  माना: {
+    word: 'माना',
+    parts: ['मा', 'ना'],
+    meaning: 'बात मान लेना',
+    audioKey: 'hindi_wb_maana',
+    speech: 'मा, ना, माना! बड़ों की बात मानना अच्छा होता है. शाबाश बच्चों!',
+  },
+  दाना: {
+    word: 'दाना',
+    parts: ['दा', 'ना'],
+    meaning: 'अनाज का दाना',
+    audioKey: 'hindi_wb_daana',
+    speech: 'दा, ना, दाना! चिड़िया अनाज का दाना चुगती है. शाबाश बच्चों!',
+  },
+  लाना: {
+    word: 'लाना',
+    parts: ['ला', 'ना'],
+    meaning: 'लेकर आना',
+    audioKey: 'hindi_wb_laana',
+    speech: 'ला, ना, लाना! शाबाश बच्चों!',
+  },
+
+  // Level 4 (I ki Matra words)
+  सिल: {
+    word: 'सिल',
+    parts: ['सि', 'ल'],
+    meaning: 'मसाला पीसने की सिल',
+    audioKey: 'hindi_wb_sil',
+    speech: 'सि, ल, सिल! पत्थर की सिल पर मसाला पीसते हैं. शाबाश बच्चों!',
+  },
+  निल: {
+    word: 'निल',
+    parts: ['नि', 'ल'],
+    meaning: 'नील / शून्य',
+    audioKey: 'hindi_wb_nil',
+    speech: 'नि, ल, निल! शाबाश बच्चों!',
+  },
+  किल: {
+    word: 'किल',
+    parts: ['कि', 'ल'],
+    meaning: 'कील / शब्द',
+    audioKey: 'hindi_wb_kil',
+    speech: 'कि, ल, किल! शाबाश बच्चों!',
+  },
+  बिल: {
+    word: 'बिल',
+    parts: ['बि', 'ल'],
+    meaning: 'चूहे का बिल',
+    audioKey: 'hindi_wb_bil',
+    speech: 'बि, ल, बिल! चूहा अपने बिल में रहता है. शाबाश बच्चों!',
+  },
+  पिला: {
+    word: 'पिला',
+    parts: ['पि', 'ला'],
+    meaning: 'पानी पिलाना',
+    audioKey: 'hindi_wb_pila',
+    speech: 'पि, ला, पिला! प्यासे को पानी पिलाना अच्छा काम है. शाबाश बच्चों!',
+  },
+  जिला: {
+    word: 'जिला',
+    parts: ['जि', 'ला'],
+    meaning: 'जनपद / जिला',
+    audioKey: 'hindi_wb_jila',
+    speech: 'जि, ला, जिला! शाबाश बच्चों!',
+  },
+  किला: {
+    word: 'किला',
+    parts: ['कि', 'ला'],
+    meaning: 'राजा का दुर्ग / किला',
+    audioKey: 'hindi_wb_kila',
+    speech: 'कि, ला, किला! राजा का किला बहुत बड़ा होता है. शाबाश बच्चों!',
+  },
+  मिला: {
+    word: 'मिला',
+    parts: ['मि', 'ला'],
+    meaning: 'मिलना / प्राप्त होना',
+    audioKey: 'hindi_wb_mila',
+    speech: 'मि, ला, मिला! मुझे मेरा दोस्त मिल गया. शाबाश बच्चों!',
+  },
+  गिरा: {
+    word: 'गिरा',
+    parts: ['गि', 'रा'],
+    meaning: 'नीचे गिर जाना',
+    audioKey: 'hindi_wb_gira',
+    speech: 'गि, रा, गिरा! पेड़ से पत्ता नीचे गिरा. शाबाश बच्चों!',
+  },
+  सिरा: {
+    word: 'सिरा',
+    parts: ['सि', 'रा'],
+    meaning: 'किनारा / छोर',
+    audioKey: 'hindi_wb_sira',
+    speech: 'सि, रा, सिरा! रस्सी का एक सिरा पकड़ो. शाबाश बच्चों!',
+  },
+  घिरा: {
+    word: 'घिरा',
+    parts: ['घि', 'रा'],
+    meaning: 'चारों ओर से घिरा',
+    audioKey: 'hindi_wb_ghira',
+    speech: 'घि, रा, घिरा! आसमान बादलों से घिरा है. शाबाश बच्चों!',
+  },
+  फ़िरा: {
+    word: 'फ़िरा',
+    parts: ['फ़ि', 'रा'],
+    meaning: 'घूमा-फिरा',
+    audioKey: 'hindi_wb_fira',
+    speech: 'फि, रा, फिरा! शाबाश बच्चों!',
+  },
+  धनीया: {
+    word: 'धनीया',
+    parts: ['धनी', 'या'],
+    meaning: 'हरा धनिया',
+    audioKey: 'hindi_wb_dhaniya',
+    speech: 'धनी, या, धनिया! सब्जी में हरा धनिया डालते हैं. शाबाश बच्चों!',
+  },
+  बनीया: {
+    word: 'बनीया',
+    parts: ['बनी', 'या'],
+    meaning: 'दुकानदार / व्यापारी',
+    audioKey: 'hindi_wb_baniya',
+    speech: 'बनी, या, बनिया! दुकान पर सामान मिलता है. शाबाश बच्चों!',
+  },
+  तकिया: {
+    word: 'तकिया',
+    parts: ['तकि', 'या'],
+    meaning: 'सिरहाना / तकिया',
+    audioKey: 'hindi_wb_takiya',
+    speech: 'तकि, या, तकिया! सोते समय सिर के नीचे तकिया लगाते हैं. शाबाश बच्चों!',
+  },
+  टिकीया: {
+    word: 'टिकीया',
+    parts: ['टिकी', 'या'],
+    meaning: 'आलू की टिकिया',
+    audioKey: 'hindi_wb_tikiya',
+    speech: 'टिकी, या, टिकिया! आलू की स्वादिष्ट टिकिया. शाबाश बच्चों!',
+  },
+
+  // Level 5 (Ee ki Matra words)
+  सीता: {
+    word: 'सीता',
+    parts: ['सी', 'ता'],
+    meaning: 'सीता माता / नाम',
+    audioKey: 'hindi_wb_sita',
+    speech: 'सी, ता, सीता! शाबाश बच्चों!',
+  },
+  रीता: {
+    word: 'रीता',
+    parts: ['री', 'ता'],
+    meaning: 'खाली / एक नाम',
+    audioKey: 'hindi_wb_rita',
+    speech: 'री, ता, रीता! शाबाश बच्चों!',
+  },
+  गीता: {
+    word: 'गीता',
+    parts: ['गी', 'ता'],
+    meaning: 'पवित्र पुस्तक / नाम',
+    audioKey: 'hindi_wb_gita',
+    speech: 'गी, ता, गीता! शाबाश बच्चों!',
+  },
+  नीता: {
+    word: 'नीता',
+    parts: ['नी', 'ता'],
+    meaning: 'एक प्यारा नाम',
+    audioKey: 'hindi_wb_nita',
+    speech: 'नी, ता, नीता! शाबाश बच्चों!',
+  },
+  मीरा: {
+    word: 'मीरा',
+    parts: ['मी', 'रा'],
+    meaning: 'एक प्यारा नाम',
+    audioKey: 'hindi_wb_mira',
+    speech: 'मी, रा, मीरा! शाबाश बच्चों!',
+  },
+  खीरा: {
+    word: 'खीरा',
+    parts: ['खी', 'रा'],
+    meaning: 'ताज़ा हरी सब्ज़ी खीरा',
+    audioKey: 'hindi_wb_khira',
+    speech: 'खी, रा, खीरा! खीरा खाना सेहत के लिए बहुत अच्छा होता है. शाबाश बच्चों!',
+  },
+  जीरा: {
+    word: 'जीरा',
+    parts: ['जी', 'रा'],
+    meaning: 'रसोई का मसाला जीरा',
+    audioKey: 'hindi_wb_jira',
+    speech: 'जी, रा, जीरा! रसोई में जीरा तड़के में काम आता है. शाबाश बच्चों!',
+  },
+  बीरा: {
+    word: 'बीरा',
+    parts: ['बी', 'रा'],
+    meaning: 'भाई / बीड़ा',
+    audioKey: 'hindi_wb_bira',
+    speech: 'बी, रा, बीरा! शाबाश बच्चों!',
+  },
+  डाली: {
+    word: 'डाली',
+    parts: ['डा', 'ली'],
+    meaning: 'पेड़ की टहनी / डाली',
+    audioKey: 'hindi_wb_dali',
+    speech: 'डा, ली, डाली! पेड़ की डाली पर चिड़िया बैठी है. शाबाश बच्चों!',
+  },
+  गाली: {
+    word: 'गाली',
+    parts: ['गा', 'ली'],
+    meaning: 'बुरी बात (न बोलें)',
+    audioKey: 'hindi_wb_gali',
+    speech: 'गा, ली, गाली! हमें कभी गाली नहीं देनी चाहिए, हमेशा मीठा बोलना चाहिए. शाबाश बच्चों!',
+  },
+  नाली: {
+    word: 'नाली',
+    parts: ['ना', 'ली'],
+    meaning: 'पानी बहने की नाली',
+    audioKey: 'hindi_wb_nali',
+    speech: 'ना, ली, नाली! शाबाश बच्चों!',
+  },
+  ताली: {
+    word: 'ताली',
+    parts: ['ता', 'ली'],
+    meaning: 'हाथ से ताली बजाना',
+    audioKey: 'hindi_wb_tali',
+    speech: 'ता, ली, ताली! सब मिलकर ज़ोर से ताली बजाओ. शाबाश बच्चों!',
+  },
+  शीला: {
+    word: 'शीला',
+    parts: ['शी', 'ला'],
+    meaning: 'एक प्यारा नाम',
+    audioKey: 'hindi_wb_shila',
+    speech: 'शी, ला, शीला! शाबाश बच्चों!',
+  },
+  टीला: {
+    word: 'टीला',
+    parts: ['टी', 'ला'],
+    meaning: 'मिट्टी या रेत का टीला',
+    audioKey: 'hindi_wb_tila',
+    speech: 'टी, ला, टीला! रेत का ऊँचा टीला. शाबाश बच्चों!',
+  },
+  गीला: {
+    word: 'गीला',
+    parts: ['गी', 'ला'],
+    meaning: 'पानी से भीगा हुआ',
+    audioKey: 'hindi_wb_gila',
+    speech: 'गी, ला, गीला! पानी गिरने से कपड़ा गीला हो गया. शाबाश बच्चों!',
+  },
+  नीला: {
+    word: 'नीला',
+    parts: ['नी', 'ला'],
+    meaning: 'आसमान जैसा नीला रंग',
+    audioKey: 'hindi_wb_nila',
+    speech: 'नी, ला, नीला! आसमान का रंग नीला होता है. शाबाश बच्चों!',
   },
 };
