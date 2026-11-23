@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { LetterTile, GameMode, AppScreen, HindiGameMode, MathGameMode } from './types';
 import { SUFFIX_GROUPS } from './data/wordData';
 import { HeaderBar } from './components/HeaderBar';
@@ -12,21 +12,48 @@ import { SubjectSelectScreen } from './components/SubjectSelectScreen';
 import { HomeScreen } from './components/HomeScreen';
 import { HindiHomeScreen } from './components/HindiHomeScreen';
 import { MathHomeScreen } from './components/MathHomeScreen';
-import { MathClickNumberStage } from './components/MathClickNumberStage';
-import { MathFillInBlankStage } from './components/MathFillInBlankStage';
-import { MathBalloonPopStage } from './components/MathBalloonPopStage';
-import { MathMatchWordStage } from './components/MathMatchWordStage';
-import { FillInTheBlankStage } from './components/FillInTheBlankStage';
-import { BalloonPopStage } from './components/BalloonPopStage';
-import { ClickLetterStage } from './components/ClickLetterStage';
-import { MatchWordStage } from './components/MatchWordStage';
-import { HindiBalloonPopStage } from './components/HindiBalloonPopStage';
-import { HindiMatchWordStage } from './components/HindiMatchWordStage';
-import { HindiFillInTheBlankStage } from './components/HindiFillInTheBlankStage';
-import { HindiWordBuilderStage } from './components/HindiWordBuilderStage';
-import { DrawingStage } from './components/DrawingStage';
 import { LandscapeWrapper } from './components/LandscapeWrapper';
 import { sounds } from './utils/audio';
+
+const MathClickNumberStage = lazy(() =>
+  import('./components/MathClickNumberStage').then((m) => ({ default: m.MathClickNumberStage }))
+);
+const MathFillInBlankStage = lazy(() =>
+  import('./components/MathFillInBlankStage').then((m) => ({ default: m.MathFillInBlankStage }))
+);
+const MathBalloonPopStage = lazy(() =>
+  import('./components/MathBalloonPopStage').then((m) => ({ default: m.MathBalloonPopStage }))
+);
+const MathMatchWordStage = lazy(() =>
+  import('./components/MathMatchWordStage').then((m) => ({ default: m.MathMatchWordStage }))
+);
+const FillInTheBlankStage = lazy(() =>
+  import('./components/FillInTheBlankStage').then((m) => ({ default: m.FillInTheBlankStage }))
+);
+const BalloonPopStage = lazy(() =>
+  import('./components/BalloonPopStage').then((m) => ({ default: m.BalloonPopStage }))
+);
+const ClickLetterStage = lazy(() =>
+  import('./components/ClickLetterStage').then((m) => ({ default: m.ClickLetterStage }))
+);
+const MatchWordStage = lazy(() =>
+  import('./components/MatchWordStage').then((m) => ({ default: m.MatchWordStage }))
+);
+const HindiBalloonPopStage = lazy(() =>
+  import('./components/HindiBalloonPopStage').then((m) => ({ default: m.HindiBalloonPopStage }))
+);
+const HindiMatchWordStage = lazy(() =>
+  import('./components/HindiMatchWordStage').then((m) => ({ default: m.HindiMatchWordStage }))
+);
+const HindiFillInTheBlankStage = lazy(() =>
+  import('./components/HindiFillInTheBlankStage').then((m) => ({ default: m.HindiFillInTheBlankStage }))
+);
+const HindiWordBuilderStage = lazy(() =>
+  import('./components/HindiWordBuilderStage').then((m) => ({ default: m.HindiWordBuilderStage }))
+);
+const DrawingStage = lazy(() =>
+  import('./components/DrawingStage').then((m) => ({ default: m.DrawingStage }))
+);
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<AppScreen>('START');
@@ -159,10 +186,12 @@ export default function App() {
           onToggleSound={() => setSoundEnabled((prev) => !prev)}
         />
       ) : currentScreen === 'ARTS_GAME_PLAY' ? (
-        <DrawingStage
-          onHome={() => setCurrentScreen('SUBJECT_SELECT')}
-          soundEnabled={soundEnabled}
-        />
+        <Suspense fallback={<div className="w-full h-full flex items-center justify-center text-yellow-300 font-bold text-lg">Loading...</div>}>
+          <DrawingStage
+            onHome={() => setCurrentScreen('SUBJECT_SELECT')}
+            soundEnabled={soundEnabled}
+          />
+        </Suspense>
       ) : currentScreen === 'ENGLISH_MENU' ? (
         <HomeScreen
           onStartGame={handleStartGame}
@@ -185,91 +214,103 @@ export default function App() {
           onToggleSound={() => setSoundEnabled((prev) => !prev)}
         />
       ) : currentScreen === 'MATH_GAME_PLAY' ? (
-        mathGameMode === 'MATH_BALLOON_POP' ? (
-          <MathBalloonPopStage
-            soundEnabled={soundEnabled}
-            onToggleSound={() => setSoundEnabled((prev) => !prev)}
-            onBack={() => setCurrentScreen('MATH_MENU')}
-          />
-        ) : mathGameMode === 'MATH_FILL_BLANK' ? (
-          <MathFillInBlankStage
-            soundEnabled={soundEnabled}
-            onToggleSound={() => setSoundEnabled((prev) => !prev)}
-            onBack={() => setCurrentScreen('MATH_MENU')}
-          />
-        ) : mathGameMode === 'MATH_MATCH_WORD' ? (
-          <MathMatchWordStage
-            soundEnabled={soundEnabled}
-            onToggleSound={() => setSoundEnabled((prev) => !prev)}
-            onHome={() => setCurrentScreen('MATH_MENU')}
-          />
-        ) : (
-          <MathClickNumberStage
-            soundEnabled={soundEnabled}
-            onToggleSound={() => setSoundEnabled((prev) => !prev)}
-            onBack={() => setCurrentScreen('MATH_MENU')}
-          />
-        )
+        <Suspense fallback={<div className="w-full h-full flex items-center justify-center text-yellow-300 font-bold text-lg">Loading...</div>}>
+          {mathGameMode === 'MATH_BALLOON_POP' ? (
+            <MathBalloonPopStage
+              soundEnabled={soundEnabled}
+              onToggleSound={() => setSoundEnabled((prev) => !prev)}
+              onBack={() => setCurrentScreen('MATH_MENU')}
+            />
+          ) : mathGameMode === 'MATH_FILL_BLANK' ? (
+            <MathFillInBlankStage
+              soundEnabled={soundEnabled}
+              onToggleSound={() => setSoundEnabled((prev) => !prev)}
+              onBack={() => setCurrentScreen('MATH_MENU')}
+            />
+          ) : mathGameMode === 'MATH_MATCH_WORD' ? (
+            <MathMatchWordStage
+              soundEnabled={soundEnabled}
+              onToggleSound={() => setSoundEnabled((prev) => !prev)}
+              onHome={() => setCurrentScreen('MATH_MENU')}
+            />
+          ) : (
+            <MathClickNumberStage
+              soundEnabled={soundEnabled}
+              onToggleSound={() => setSoundEnabled((prev) => !prev)}
+              onBack={() => setCurrentScreen('MATH_MENU')}
+            />
+          )}
+        </Suspense>
       ) : currentScreen === 'HINDI_GAME_PLAY' ? (
-        hindiGameMode === 'HINDI_WORD_BUILDER' ? (
-          <HindiWordBuilderStage
+        <Suspense fallback={<div className="w-full h-full flex items-center justify-center text-yellow-300 font-bold text-lg">Loading...</div>}>
+          {hindiGameMode === 'HINDI_WORD_BUILDER' ? (
+            <HindiWordBuilderStage
+              soundEnabled={soundEnabled}
+              onHome={() => setCurrentScreen('HINDI_MENU')}
+              onToggleSound={() => setSoundEnabled((prev) => !prev)}
+            />
+          ) : hindiGameMode === 'HINDI_BALLOON_POP' ? (
+            <HindiBalloonPopStage
+              soundEnabled={soundEnabled}
+              onHome={() => setCurrentScreen('HINDI_MENU')}
+              onToggleSound={() => setSoundEnabled((prev) => !prev)}
+            />
+          ) : hindiGameMode === 'HINDI_MATCH_WORD' ? (
+            <HindiMatchWordStage
+              soundEnabled={soundEnabled}
+              onHome={() => setCurrentScreen('HINDI_MENU')}
+              onToggleSound={() => setSoundEnabled((prev) => !prev)}
+            />
+          ) : hindiGameMode === 'HINDI_FILL_BLANK' ? (
+            <HindiFillInTheBlankStage
+              soundEnabled={soundEnabled}
+              onHome={() => setCurrentScreen('HINDI_MENU')}
+              onToggleSound={() => setSoundEnabled((prev) => !prev)}
+            />
+          ) : (
+            <ClickLetterStage
+              soundEnabled={soundEnabled}
+              onHome={() => setCurrentScreen('HINDI_MENU')}
+              onToggleSound={() => setSoundEnabled((prev) => !prev)}
+              initialPageIndex={0}
+              defaultLanguage="HINDI"
+            />
+          )}
+        </Suspense>
+      ) : gameMode === 'FILL_BLANK' ? (
+        <Suspense fallback={<div className="w-full h-full flex items-center justify-center text-yellow-300 font-bold text-lg">Loading...</div>}>
+          <FillInTheBlankStage
             soundEnabled={soundEnabled}
-            onHome={() => setCurrentScreen('HINDI_MENU')}
+            onHome={() => setCurrentScreen('ENGLISH_MENU')}
             onToggleSound={() => setSoundEnabled((prev) => !prev)}
           />
-        ) : hindiGameMode === 'HINDI_BALLOON_POP' ? (
-          <HindiBalloonPopStage
+        </Suspense>
+      ) : gameMode === 'BALLOON_POP' ? (
+        <Suspense fallback={<div className="w-full h-full flex items-center justify-center text-yellow-300 font-bold text-lg">Loading...</div>}>
+          <BalloonPopStage
             soundEnabled={soundEnabled}
-            onHome={() => setCurrentScreen('HINDI_MENU')}
+            onHome={() => setCurrentScreen('ENGLISH_MENU')}
             onToggleSound={() => setSoundEnabled((prev) => !prev)}
           />
-        ) : hindiGameMode === 'HINDI_MATCH_WORD' ? (
-          <HindiMatchWordStage
-            soundEnabled={soundEnabled}
-            onHome={() => setCurrentScreen('HINDI_MENU')}
-            onToggleSound={() => setSoundEnabled((prev) => !prev)}
-          />
-        ) : hindiGameMode === 'HINDI_FILL_BLANK' ? (
-          <HindiFillInTheBlankStage
-            soundEnabled={soundEnabled}
-            onHome={() => setCurrentScreen('HINDI_MENU')}
-            onToggleSound={() => setSoundEnabled((prev) => !prev)}
-          />
-        ) : (
+        </Suspense>
+      ) : gameMode === 'CLICK_LETTER' ? (
+        <Suspense fallback={<div className="w-full h-full flex items-center justify-center text-yellow-300 font-bold text-lg">Loading...</div>}>
           <ClickLetterStage
             soundEnabled={soundEnabled}
-            onHome={() => setCurrentScreen('HINDI_MENU')}
+            onHome={() => setCurrentScreen('ENGLISH_MENU')}
             onToggleSound={() => setSoundEnabled((prev) => !prev)}
-            initialPageIndex={0}
-            defaultLanguage="HINDI"
+            initialPageIndex={2}
+            defaultLanguage="ENGLISH"
           />
-        )
-      ) : gameMode === 'FILL_BLANK' ? (
-        <FillInTheBlankStage
-          soundEnabled={soundEnabled}
-          onHome={() => setCurrentScreen('ENGLISH_MENU')}
-          onToggleSound={() => setSoundEnabled((prev) => !prev)}
-        />
-      ) : gameMode === 'BALLOON_POP' ? (
-        <BalloonPopStage
-          soundEnabled={soundEnabled}
-          onHome={() => setCurrentScreen('ENGLISH_MENU')}
-          onToggleSound={() => setSoundEnabled((prev) => !prev)}
-        />
-      ) : gameMode === 'CLICK_LETTER' ? (
-        <ClickLetterStage
-          soundEnabled={soundEnabled}
-          onHome={() => setCurrentScreen('ENGLISH_MENU')}
-          onToggleSound={() => setSoundEnabled((prev) => !prev)}
-          initialPageIndex={2}
-          defaultLanguage="ENGLISH"
-        />
+        </Suspense>
       ) : gameMode === 'MATCH_WORD' ? (
-        <MatchWordStage
-          soundEnabled={soundEnabled}
-          onHome={() => setCurrentScreen('ENGLISH_MENU')}
-          onToggleSound={() => setSoundEnabled((prev) => !prev)}
-        />
+        <Suspense fallback={<div className="w-full h-full flex items-center justify-center text-yellow-300 font-bold text-lg">Loading...</div>}>
+          <MatchWordStage
+            soundEnabled={soundEnabled}
+            onHome={() => setCurrentScreen('ENGLISH_MENU')}
+            onToggleSound={() => setSoundEnabled((prev) => !prev)}
+          />
+        </Suspense>
       ) : (
         <>
           {/* Game Header */}

@@ -12,6 +12,7 @@ export interface HindiWordBuilderLevel {
   level: number;
   title: string;
   subtitle: string;
+  isPrefixOnRight?: boolean;
   suffixGroups: SuffixGroup[];
   gridTiles: { letter: string; groupId: string }[][];
 }
@@ -375,6 +376,79 @@ export const HINDI_LEVEL5_GRID_TILES: { letter: string; groupId: string }[][] = 
   ],
 ];
 
+// Level 6: उ की मात्रा वाले शब्द (Right-side box first -> Left-side column unlocks!)
+// Left 4x4 grid (exact screenshot zaq7_73d58845.PNG):
+// Row 1: ल, बला, लाब, रूप
+// Row 2: कार, कान, डिया, चाल
+// Row 3: रुष, धारू, जारा, पुत्र
+// Row 4: नीत, बारा, मान, टील
+// Right 1x4 column: पु, दु, गु, कु
+export const HINDI_LEVEL6_SUFFIX_GROUPS: SuffixGroup[] = [
+  {
+    id: 'ल6-पु',
+    text: 'पु',
+    prefixes: ['ल', 'कार', 'रुष', 'नीत'],
+    validWords: ['पुल', 'पुकार', 'पुरुष', 'पुनीत'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल6-दु',
+    text: 'दु',
+    prefixes: ['बला', 'कान', 'धारू', 'बारा'],
+    validWords: ['दुबला', 'दुकान', 'दुधारू', 'दुबारा'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल6-गु',
+    text: 'गु',
+    prefixes: ['लाब', 'डिया', 'जारा', 'मान'],
+    validWords: ['गुलाब', 'गुडिया', 'गुजारा', 'गुमान'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल6-कु',
+    text: 'कु',
+    prefixes: ['रूप', 'चाल', 'पुत्र', 'टील'],
+    validWords: ['कुरूप', 'कुचाल', 'कुपुत्र', 'कुटील'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+];
+
+export const HINDI_LEVEL6_GRID_TILES: { letter: string; groupId: string }[][] = [
+  [
+    { letter: 'ल', groupId: 'ल6-पु' },
+    { letter: 'बला', groupId: 'ल6-दु' },
+    { letter: 'लाब', groupId: 'ल6-गु' },
+    { letter: 'रूप', groupId: 'ल6-कु' },
+  ],
+  [
+    { letter: 'कार', groupId: 'ल6-पु' },
+    { letter: 'कान', groupId: 'ल6-दु' },
+    { letter: 'डिया', groupId: 'ल6-गु' },
+    { letter: 'चाल', groupId: 'ल6-कु' },
+  ],
+  [
+    { letter: 'रुष', groupId: 'ल6-पु' },
+    { letter: 'धारू', groupId: 'ल6-दु' },
+    { letter: 'जारा', groupId: 'ल6-गु' },
+    { letter: 'पुत्र', groupId: 'ल6-कु' },
+  ],
+  [
+    { letter: 'नीत', groupId: 'ल6-पु' },
+    { letter: 'बारा', groupId: 'ल6-दु' },
+    { letter: 'मान', groupId: 'ल6-गु' },
+    { letter: 'टील', groupId: 'ल6-कु' },
+  ],
+];
+
 export const HINDI_WORD_BUILDER_LEVELS: HindiWordBuilderLevel[] = [
   {
     level: 1,
@@ -410,6 +484,14 @@ export const HINDI_WORD_BUILDER_LEVELS: HindiWordBuilderLevel[] = [
     subtitle: 'ता, रा, ली, ला वाले ई की मात्रा के शब्द',
     suffixGroups: HINDI_LEVEL5_SUFFIX_GROUPS,
     gridTiles: HINDI_LEVEL5_GRID_TILES,
+  },
+  {
+    level: 6,
+    title: 'स्तर 6 · उ की मात्रा',
+    subtitle: 'पहले दाईं ओर से पु, दु, गु, कु रखें फिर बाईं लाइन जोड़ें',
+    isPrefixOnRight: true,
+    suffixGroups: HINDI_LEVEL6_SUFFIX_GROUPS,
+    gridTiles: HINDI_LEVEL6_GRID_TILES,
   },
 ];
 
@@ -989,5 +1071,119 @@ export const HINDI_WORD_DETAILS: Record<string, HindiWordInfo> = {
     meaning: 'आसमान जैसा नीला रंग',
     audioKey: 'hindi_wb_nila',
     speech: 'नी, ला, नीला! आसमान का रंग नीला होता है. शाबाश बच्चों!',
+  },
+
+  // Level 6 (U ki Matra words: right box first + left column tile)
+  पुल: {
+    word: 'पुल',
+    parts: ['पु', 'ल'],
+    meaning: 'नदी पर बना पुल',
+    audioKey: 'hindi_wb_pul',
+    speech: 'पु, ल, पुल! नदी पार करने के लिए पुल बनाते हैं. शाबाश बच्चों!',
+  },
+  पुकार: {
+    word: 'पुकार',
+    parts: ['पु', 'कार'],
+    meaning: 'आवाज़ लगाना / पुकारना',
+    audioKey: 'hindi_wb_pukar',
+    speech: 'पु, कार, पुकार! शाबाश बच्चों!',
+  },
+  पुरुष: {
+    word: 'पुरुष',
+    parts: ['पु', 'रुष'],
+    meaning: 'आदमी / पुरुष',
+    audioKey: 'hindi_wb_purush',
+    speech: 'पु, रुष, पुरुष! शाबाश बच्चों!',
+  },
+  पुनीत: {
+    word: 'पुनीत',
+    parts: ['पु', 'नीत'],
+    meaning: 'पवित्र / पावन',
+    audioKey: 'hindi_wb_punit',
+    speech: 'पु, नीत, पुनीत! शाबाश बच्चों!',
+  },
+  दुबला: {
+    word: 'दुबला',
+    parts: ['दु', 'बला'],
+    meaning: 'पतला / दुबला',
+    audioKey: 'hindi_wb_dubla',
+    speech: 'दु, बला, दुबला! शाबाश बच्चों!',
+  },
+  दुकान: {
+    word: 'दुकान',
+    parts: ['दु', 'कान'],
+    meaning: 'सामान की दुकान',
+    audioKey: 'hindi_wb_dukan',
+    speech: 'दु, कान, दुकान! दुकान से हम ज़रूरत का सामान लाते हैं. शाबाश बच्चों!',
+  },
+  दुधारू: {
+    word: 'दुधारू',
+    parts: ['दु', 'धारू'],
+    meaning: 'दूध देने वाले पशु',
+    audioKey: 'hindi_wb_dudharu',
+    speech: 'दु, धारू, दुधारू! गाय और भैंस दुधारू पशु हैं. शाबाश बच्चों!',
+  },
+  दुबारा: {
+    word: 'दुबारा',
+    parts: ['दु', 'बारा'],
+    meaning: 'फिर से / दोबारा',
+    audioKey: 'hindi_wb_dubara',
+    speech: 'दु, बारा, दुबारा! शाबाश बच्चों!',
+  },
+  गुलाब: {
+    word: 'गुलाब',
+    parts: ['गु', 'लाब'],
+    meaning: 'गुलाब का फूल',
+    audioKey: 'hindi_wb_gulab',
+    speech: 'गु, लाब, गुलाब! गुलाब का फूल बहुत सुंदर होता है. शाबाश बच्चों!',
+  },
+  गुडिया: {
+    word: 'गुडिया',
+    parts: ['गु', 'डिया'],
+    meaning: 'खेलने की गुड़िया',
+    audioKey: 'hindi_wb_gudiya',
+    speech: 'गु, डिया, गुड़िया! प्यारी गुड़िया से बच्चे खेलते हैं. शाबाश बच्चों!',
+  },
+  गुजारा: {
+    word: 'गुजारा',
+    parts: ['गु', 'जारा'],
+    meaning: 'जीवन यापन / गुजारा',
+    audioKey: 'hindi_wb_gujara',
+    speech: 'गु, जारा, गुजारा! शाबाश बच्चों!',
+  },
+  गुमान: {
+    word: 'गुमान',
+    parts: ['गु', 'मान'],
+    meaning: 'गर्व / अभिमान',
+    audioKey: 'hindi_wb_guman',
+    speech: 'गु, मान, गुमान! हमें कभी गुमान नहीं करना चाहिए. शाबाश बच्चों!',
+  },
+  कुरूप: {
+    word: 'कुरूप',
+    parts: ['कु', 'रूप'],
+    meaning: 'जो सुंदर न हो',
+    audioKey: 'hindi_wb_kurup',
+    speech: 'कु, रूप, कुरूप! शाबाश बच्चों!',
+  },
+  कुचाल: {
+    word: 'कुचाल',
+    parts: ['कु', 'चाल'],
+    meaning: 'बुरी चाल / गलत रास्ता',
+    audioKey: 'hindi_wb_kuchal',
+    speech: 'कु, चाल, कुचाल! हमें हमेशा अच्छे रास्ते पर चलना चाहिए. शाबाश बच्चों!',
+  },
+  कुपुत्र: {
+    word: 'कुपुत्र',
+    parts: ['कु', 'पुत्र'],
+    meaning: 'बुरा बेटा',
+    audioKey: 'hindi_wb_kuputra',
+    speech: 'कु, पुत्र, कुपुत्र! शाबाश बच्चों!',
+  },
+  कुटील: {
+    word: 'कुटील',
+    parts: ['कु', 'टील'],
+    meaning: 'छली / कुटिल',
+    audioKey: 'hindi_wb_kutil',
+    speech: 'कु, टील, कुटिल! शाबाश बच्चों!',
   },
 };

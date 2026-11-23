@@ -100,16 +100,24 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
     };
   }, [isGameWon, soundEnabled]);
 
-  // Evaluate formed Hindi word when prefix & suffix are both placed
+  const isPrefixOnRight = Boolean(currentLevel.isPrefixOnRight);
+
+  // Evaluate formed Hindi word when both slots are placed
   useEffect(() => {
     if (!currentPrefix || !activeSuffixGroup || isDestroying) return;
 
-    const formedWord = `${currentPrefix.letter}${activeSuffixGroup.text}`;
+    const formedWord = isPrefixOnRight
+      ? `${activeSuffixGroup.text}${currentPrefix.letter}`
+      : `${currentPrefix.letter}${activeSuffixGroup.text}`;
 
     if (activeSuffixGroup.validWords.includes(formedWord)) {
       setIsDestroying(true);
       setDestroyingWord(formedWord);
-      setDestroyingParts([currentPrefix.letter, activeSuffixGroup.text]);
+      setDestroyingParts(
+        isPrefixOnRight
+          ? [activeSuffixGroup.text, currentPrefix.letter]
+          : [currentPrefix.letter, activeSuffixGroup.text]
+      );
 
       const details = HINDI_WORD_DETAILS[formedWord];
       if (details) {
@@ -124,28 +132,44 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
       }
 
       const targetTileId = `${activeSuffixGroup.id}-${currentPrefix.letter}`;
+      const activeGroupSnapshot = activeSuffixGroup;
 
       if (destroyTimerRef.current) {
         window.clearTimeout(destroyTimerRef.current);
       }
 
       destroyTimerRef.current = window.setTimeout(() => {
-        setDestroyedTiles((prev) => new Set(prev).add(targetTileId));
+        setDestroyedTiles((prev) => {
+          const next = new Set(prev).add(targetTileId);
+          if (isPrefixOnRight) {
+            const allDoneInGroup = activeGroupSnapshot.prefixes.every((p) =>
+              next.has(`${activeGroupSnapshot.id}-${p}`)
+            );
+            if (allDoneInGroup) {
+              setActiveSuffixId(null);
+              setSuffixExplicitlyPicked(false);
+            }
+          }
+          return next;
+        });
         setScore((prev) => prev + 100);
         setCurrentPrefix(null);
-        setSuffixExplicitlyPicked(false);
+        if (!isPrefixOnRight) {
+          setSuffixExplicitlyPicked(false);
+        }
         setIsDestroying(false);
         setDestroyingWord(null);
         setDestroyingParts(null);
       }, 2700);
     }
-  }, [currentPrefix, activeSuffixGroup, isDestroying, soundEnabled]);
+  }, [currentPrefix, activeSuffixGroup, isDestroying, isPrefixOnRight, soundEnabled]);
 
   const handleSwitchLevel = (newIndex: number) => {
     if (newIndex < 0 || newIndex >= HINDI_WORD_BUILDER_LEVELS.length) return;
     if (destroyTimerRef.current) {
       window.clearTimeout(destroyTimerRef.current);
     }
+    const nextLvl = HINDI_WORD_BUILDER_LEVELS[newIndex];
     setLevelIndex(newIndex);
     setActiveSuffixId(null);
     setSuffixExplicitlyPicked(false);
@@ -154,11 +178,25 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
     setIsDestroying(false);
     setDestroyingWord(null);
     setDestroyingParts(null);
-    sounds.playSnap(soundEnabled);
+    if (nextLvl?.isPrefixOnRight) {
+      sounds.speakHindiWordBuilderRightFirstIntro(soundEnabled);
+    } else {
+      sounds.playSnap(soundEnabled);
+    }
   };
 
   const handleSelectSuffix = (suffixId: string) => {
     if (isDestroying) return;
+    if (isPrefixOnRight && activeSuffixId && activeSuffixId !== suffixId) {
+      // In Level 6, keep the active right box locked until all 4 of its column words finish (or user clears slot)
+      const activeDone = activeSuffixGroup?.prefixes.every((p) =>
+        destroyedTiles.has(`${activeSuffixGroup.id}-${p}`)
+      );
+      if (!activeDone) {
+        sounds.playFreezeError(soundEnabled);
+        return;
+      }
+    }
     if (activeSuffixId === suffixId && suffixExplicitlyPicked) return;
     setActiveSuffixId(suffixId);
     setSuffixExplicitlyPicked(true);
@@ -168,6 +206,17 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
 
   const handleSelectPrefixTile = (tile: LetterTile) => {
     if (isDestroying || destroyedTiles.has(tile.id)) return;
+
+    if (isPrefixOnRight) {
+      // Level 6 rule: right-column tile must be placed first, and ONLY that column's 4 tiles are enabled
+      if (!activeSuffixId || tile.groupId !== activeSuffixId) {
+        sounds.playFreezeError(soundEnabled);
+        return;
+      }
+      setCurrentPrefix(tile);
+      sounds.playSnap(soundEnabled);
+      return;
+    }
 
     // If user explicitly picked a suffix from the right column first:
     if (suffixExplicitlyPicked && activeSuffixGroup) {
@@ -284,6 +333,12 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
   const percentage = Math.round((destroyedTiles.size / TOTAL_WORDS) * 100);
   const wordDetails = destroyingWord ? HINDI_WORD_DETAILS[destroyingWord] : null;
   const isTwoCharPrefix = currentLevel.level === 2 || currentLevel.level === 4;
+  const isThreeCharPrefix = currentLevel.level === 6;
+  const nextSuggestedRightGroupId = isPrefixOnRight
+    ? suffixGroups.find((g) =>
+        g.prefixes.some((p) => !destroyedTiles.has(`${g.id}-${p}`))
+      )?.id || null
+    : null;
 
   return (
     <div id="hindi-word-builder-wrapper" className="w-full h-full flex flex-col select-none overflow-hidden">
@@ -421,9 +476,14 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
                   isCompleted: isDestroyed,
                 };
 
-                const sizeClasses = isTwoCharPrefix
+                const sizeClasses = isThreeCharPrefix
+                  ? 'w-14 h-11 sm:w-18 sm:h-14 md:w-22 md:h-16 lg:w-26 lg:h-19 text-base sm:text-xl md:text-2xl lg:text-3xl'
+                  : isTwoCharPrefix
                   ? 'w-14 h-11 sm:w-18 sm:h-14 md:w-22 md:h-16 lg:w-26 lg:h-19 text-lg sm:text-2xl md:text-3xl'
                   : 'w-13 h-11 sm:w-16 sm:h-14 md:w-20 md:h-16 lg:w-24 lg:h-19 text-2xl sm:text-3xl md:text-4xl';
+
+                const isLeftTileEnabled =
+                  !isPrefixOnRight || (activeSuffixId !== null && item.groupId === activeSuffixId);
 
                 if (isDestroyed) {
                   return (
@@ -438,17 +498,27 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
                   <motion.button
                     type="button"
                     key={`hindi-tile-l${currentLevel.level}-${tileId}-${rowIndex}-${colIndex}`}
-                    drag
+                    drag={isLeftTileEnabled}
                     dragSnapToOrigin
                     dragElastic={0}
                     dragMomentum={false}
-                    whileDrag={{ scale: 1.2, zIndex: 9999 }}
-                    whileHover={{ scale: 1.06 }}
-                    whileTap={{ scale: 0.95 }}
-                    onDragStart={() => sounds.playPop(soundEnabled)}
-                    onDragEnd={(_e, info) => handlePrefixDragEnd(tile, info.point.x, info.point.y)}
+                    whileDrag={isLeftTileEnabled ? { scale: 1.2, zIndex: 9999 } : undefined}
+                    whileHover={isLeftTileEnabled ? { scale: 1.06 } : undefined}
+                    whileTap={isLeftTileEnabled ? { scale: 0.95 } : { scale: 0.98 }}
+                    onDragStart={() => {
+                      if (isLeftTileEnabled) sounds.playPop(soundEnabled);
+                    }}
+                    onDragEnd={(_e, info) => {
+                      if (isLeftTileEnabled) handlePrefixDragEnd(tile, info.point.x, info.point.y);
+                    }}
                     onClick={() => handleSelectPrefixTile(tile)}
-                    className={`${sizeClasses} rounded-xl sm:rounded-2xl bg-red-600 border-2 sm:border-4 border-white flex items-center justify-center text-yellow-300 font-black shadow-xl cursor-grab active:cursor-grabbing hover:bg-red-500 select-none touch-none whitespace-nowrap`}
+                    className={`${sizeClasses} rounded-xl sm:rounded-2xl bg-red-600 border-2 sm:border-4 border-white flex items-center justify-center text-yellow-300 font-black shadow-xl select-none touch-none whitespace-nowrap transition-opacity ${
+                      !isLeftTileEnabled
+                        ? 'opacity-45 grayscale-[30%] cursor-not-allowed'
+                        : isPrefixOnRight
+                        ? 'ring-2 sm:ring-3 ring-yellow-300 cursor-grab active:cursor-grabbing hover:bg-red-500 shadow-[0_0_16px_rgba(253,224,71,0.5)]'
+                        : 'cursor-grab active:cursor-grabbing hover:bg-red-500'
+                    }`}
                     style={{
                       boxShadow:
                         'inset 0 3px 6px rgba(255,255,255,0.4), 0 6px 14px rgba(0,0,0,0.3)',
@@ -483,47 +553,77 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
                 '0 12px 28px rgba(0,0,0,0.35), inset 0 3px 6px rgba(255,255,255,0.7)',
             }}
           >
-            {/* Left Slot: First Part (Prefix) */}
+            {/* Left Slot: Shows currentPrefix in levels 1-5, or right-column prefix (पु/दु/गु/कु) in Level 6 */}
             <button
               type="button"
               id="hindi-slot-prefix"
-              onClick={handleClearPrefix}
-              title={currentPrefix ? 'हटाने के लिए दबाएं' : undefined}
+              onClick={isPrefixOnRight ? handleClearSuffix : handleClearPrefix}
+              title={
+                (isPrefixOnRight ? activeSuffixGroup : currentPrefix)
+                  ? 'हटाने के लिए दबाएं'
+                  : undefined
+              }
               className={`${
-                isTwoCharPrefix
+                isPrefixOnRight
+                  ? 'w-14 h-12 sm:w-20 sm:h-16 md:w-24 md:h-20 lg:w-28 lg:h-22 text-2xl sm:text-4xl md:text-5xl'
+                  : isTwoCharPrefix
                   ? 'w-16 h-12 sm:w-22 sm:h-16 md:w-28 md:h-20 lg:w-32 lg:h-22 text-xl sm:text-3xl md:text-4xl'
                   : 'w-14 h-12 sm:w-20 sm:h-16 md:w-24 md:h-20 lg:w-28 lg:h-22 text-2xl sm:text-4xl md:text-5xl'
               } rounded-xl sm:rounded-2xl bg-red-600 border-2 sm:border-4 border-white flex items-center justify-center text-yellow-300 font-black shadow-lg transition-all whitespace-nowrap ${
-                currentPrefix ? 'cursor-pointer hover:bg-red-500' : 'cursor-default'
+                (isPrefixOnRight ? activeSuffixGroup : currentPrefix)
+                  ? 'cursor-pointer hover:bg-red-500'
+                  : 'cursor-default'
               }`}
               style={{
                 boxShadow:
                   'inset 0 3px 6px rgba(255,255,255,0.4), 0 4px 10px rgba(0,0,0,0.3)',
               }}
             >
-              {currentPrefix ? currentPrefix.letter : ''}
+              {isPrefixOnRight
+                ? activeSuffixGroup
+                  ? activeSuffixGroup.text
+                  : ''
+                : currentPrefix
+                ? currentPrefix.letter
+                : ''}
             </button>
 
-            {/* Right Slot: Second Part (Suffix) */}
+            {/* Right Slot: Shows activeSuffixGroup in levels 1-5, or left-column word part in Level 6 */}
             <button
               type="button"
               id="hindi-slot-suffix"
-              onClick={handleClearSuffix}
-              title={activeSuffixGroup ? 'हटाने के लिए दबाएं' : undefined}
-              className={`w-14 h-12 sm:w-20 sm:h-16 md:w-24 md:h-20 lg:w-28 lg:h-22 rounded-xl sm:rounded-2xl bg-red-600 border-2 sm:border-4 border-white flex items-center justify-center text-yellow-300 font-black text-2xl sm:text-4xl md:text-5xl shadow-lg transition-all whitespace-nowrap ${
-                activeSuffixGroup ? 'cursor-pointer hover:bg-red-500' : 'cursor-default'
+              onClick={isPrefixOnRight ? handleClearPrefix : handleClearSuffix}
+              title={
+                (isPrefixOnRight ? currentPrefix : activeSuffixGroup)
+                  ? 'हटाने के लिए दबाएं'
+                  : undefined
+              }
+              className={`${
+                isPrefixOnRight
+                  ? 'w-18 h-12 sm:w-24 sm:h-16 md:w-30 md:h-20 lg:w-34 lg:h-22 text-lg sm:text-2xl md:text-4xl'
+                  : 'w-14 h-12 sm:w-20 sm:h-16 md:w-24 md:h-20 lg:w-28 lg:h-22 text-2xl sm:text-4xl md:text-5xl'
+              } rounded-xl sm:rounded-2xl bg-red-600 border-2 sm:border-4 border-white flex items-center justify-center text-yellow-300 font-black shadow-lg transition-all whitespace-nowrap ${
+                (isPrefixOnRight ? currentPrefix : activeSuffixGroup)
+                  ? 'cursor-pointer hover:bg-red-500'
+                  : 'cursor-default'
               }`}
               style={{
                 boxShadow:
                   'inset 0 3px 6px rgba(255,255,255,0.4), 0 4px 10px rgba(0,0,0,0.3)',
               }}
             >
-              {activeSuffixGroup ? activeSuffixGroup.text : ''}
+              {isPrefixOnRight
+                ? currentPrefix
+                  ? currentPrefix.letter
+                  : ''
+                : activeSuffixGroup
+                ? activeSuffixGroup.text
+                : ''}
             </button>
           </div>
         </div>
 
-        {/* RIGHT COLUMN: 4 Suffix Tiles */}
+        {/* RIGHT COLUMN: 4 Suffix/Prefix Tiles */}
         <div
           id="hindi-right-suffix-container"
           className="relative z-30 flex flex-col justify-center items-center select-none overflow-visible touch-none"
@@ -539,30 +639,40 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
                 destroyedTiles.has(id)
               ).length;
               const isGroupAllCompleted = completedCount === group.prefixes.length;
+              const isRightTileLocked =
+                isPrefixOnRight && activeSuffixId !== null && !isActive && !isGroupAllCompleted;
+              const isNextSuggested =
+                isPrefixOnRight && activeSuffixId === null && group.id === nextSuggestedRightGroupId;
 
               return (
                 <motion.button
                   type="button"
                   key={`hindi-suffix-${group.id}`}
                   id={`hindi-suffix-btn-${group.id}`}
-                  drag={!isGroupAllCompleted}
+                  drag={!isGroupAllCompleted && !isRightTileLocked}
                   dragSnapToOrigin
                   dragElastic={0}
                   dragMomentum={false}
-                  whileDrag={{ scale: 1.2, zIndex: 9999 }}
-                  whileHover={{ scale: 1.06 }}
-                  whileTap={{ scale: 0.94 }}
-                  onDragStart={() => sounds.playPop(soundEnabled)}
-                  onDragEnd={(_e, info) =>
-                    handleSuffixDragEnd(group.id, info.point.x, info.point.y)
-                  }
+                  whileDrag={!isRightTileLocked ? { scale: 1.2, zIndex: 9999 } : undefined}
+                  whileHover={!isRightTileLocked ? { scale: 1.06 } : undefined}
+                  whileTap={!isRightTileLocked ? { scale: 0.94 } : undefined}
+                  onDragStart={() => {
+                    if (!isRightTileLocked) sounds.playPop(soundEnabled);
+                  }}
+                  onDragEnd={(_e, info) => {
+                    if (!isRightTileLocked) handleSuffixDragEnd(group.id, info.point.x, info.point.y);
+                  }}
                   onClick={() => handleSelectSuffix(group.id)}
-                  className={`w-14 h-11 sm:w-20 sm:h-14 md:w-24 md:h-17 lg:w-28 lg:h-19 rounded-xl sm:rounded-2xl border-2 sm:border-4 border-white flex items-center justify-center font-black text-2xl sm:text-3xl md:text-4xl shadow-xl cursor-grab active:cursor-grabbing select-none touch-none ${
+                  className={`w-14 h-11 sm:w-20 sm:h-14 md:w-24 md:h-17 lg:w-28 lg:h-19 rounded-xl sm:rounded-2xl border-2 sm:border-4 border-white flex items-center justify-center font-black text-2xl sm:text-3xl md:text-4xl shadow-xl select-none touch-none whitespace-nowrap ${
                     isGroupAllCompleted
                       ? 'bg-red-950/60 text-yellow-300/40 border-white/50 opacity-50 pointer-events-none'
+                      : isRightTileLocked
+                      ? 'bg-red-600 text-yellow-300 opacity-45 cursor-not-allowed'
                       : isActive
-                      ? 'bg-red-600 text-yellow-300 ring-4 ring-yellow-300 scale-105 shadow-yellow-400/50'
-                      : 'bg-red-600 text-yellow-300 hover:bg-red-500'
+                      ? 'bg-red-600 text-yellow-300 ring-4 ring-yellow-300 scale-105 shadow-yellow-400/50 cursor-grab active:cursor-grabbing'
+                      : isNextSuggested
+                      ? 'bg-red-600 text-yellow-300 ring-4 ring-yellow-300 animate-pulse cursor-grab active:cursor-grabbing hover:bg-red-500'
+                      : 'bg-red-600 text-yellow-300 hover:bg-red-500 cursor-grab active:cursor-grabbing'
                   }`}
                   style={{
                     boxShadow:

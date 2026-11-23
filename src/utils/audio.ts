@@ -1186,13 +1186,22 @@ class SoundManager {
     this.playAudio(`drawing_next_${stage}`, text);
   }
 
-  // 11. Hindi Word Builder (शब्द जोड़): Shikshika Voice for 2-letter Hindi words
+  // 11. Hindi Word Builder (शब्द जोड़): Shikshika Voice for Hindi words
   speakHindiWordBuilderIntro(soundEnabled = true) {
     if (!soundEnabled) return;
     this.playPop(soundEnabled);
     this.playAudio(
       'hindi_wb_intro',
       'बच्चों, बाईं ओर से अक्षर और दाईं ओर से अक्षर जोड़कर नया हिंदी शब्द बनाओ!'
+    );
+  }
+
+  speakHindiWordBuilderRightFirstIntro(soundEnabled = true) {
+    if (!soundEnabled) return;
+    this.playPop(soundEnabled);
+    this.playAudio(
+      'hindi_wb_l6_intro',
+      'बच्चों, पहले दाईं ओर से पु, दु, गु या कु को बॉक्स में रखो, फिर बाईं ओर की उस लाइन के चार शब्द जोड़ो!'
     );
   }
 
