@@ -449,6 +449,225 @@ export const HINDI_LEVEL6_GRID_TILES: { letter: string; groupId: string }[][] = 
   ],
 ];
 
+// Level 7: ऊ की मात्रा वाले शब्द (Right-side box first -> Left-side column unlocks!)
+// Left 4x4 grid:
+// Row 1: रा, जा, खा, रत
+// Row 2: झाना, ना, लना, रज
+// Row 3: ढ़ापा, रब, तिया, जन
+// Row 4: टी, नम, टा, राही
+// Right 1x4 column: बू, पू, भू, सू
+export const HINDI_LEVEL7_SUFFIX_GROUPS: SuffixGroup[] = [
+  {
+    id: 'ल7-बू',
+    text: 'बू',
+    prefixes: ['रा', 'झाना', 'ढ़ापा', 'टी'],
+    validWords: ['बूरा', 'बूझाना', 'बूढ़ापा', 'बूटी'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल7-पू',
+    text: 'पू',
+    prefixes: ['जा', 'ना', 'रब', 'नम'],
+    validWords: ['पूजा', 'पूना', 'पूरब', 'पूनम'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल7-भू',
+    text: 'भू',
+    prefixes: ['खा', 'लना', 'तिया', 'टा'],
+    validWords: ['भूखा', 'भूलना', 'भूतिया', 'भूटा'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल7-सू',
+    text: 'सू',
+    prefixes: ['रत', 'रज', 'जन', 'राही'],
+    validWords: ['सूरत', 'सूरज', 'सूजन', 'सूराही'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+];
+
+export const HINDI_LEVEL7_GRID_TILES: { letter: string; groupId: string }[][] = [
+  [
+    { letter: 'रा', groupId: 'ल7-बू' },
+    { letter: 'जा', groupId: 'ल7-पू' },
+    { letter: 'खा', groupId: 'ल7-भू' },
+    { letter: 'रत', groupId: 'ल7-सू' },
+  ],
+  [
+    { letter: 'झाना', groupId: 'ल7-बू' },
+    { letter: 'ना', groupId: 'ल7-पू' },
+    { letter: 'लना', groupId: 'ल7-भू' },
+    { letter: 'रज', groupId: 'ल7-सू' },
+  ],
+  [
+    { letter: 'ढ़ापा', groupId: 'ल7-बू' },
+    { letter: 'रब', groupId: 'ल7-पू' },
+    { letter: 'तिया', groupId: 'ल7-भू' },
+    { letter: 'जन', groupId: 'ल7-सू' },
+  ],
+  [
+    { letter: 'टी', groupId: 'ल7-बू' },
+    { letter: 'नम', groupId: 'ल7-पू' },
+    { letter: 'टा', groupId: 'ल7-भू' },
+    { letter: 'राही', groupId: 'ल7-सू' },
+  ],
+];
+
+// Level 8: ए की मात्रा वाले शब्द (Right-side box first -> Left-side column unlocks!)
+// Left 4x4 grid:
+// Row 1: ब, ला, ब, ला
+// Row 2: ल, सर, वा, नका
+// Row 3: वर, वट, मी, मना
+// Row 4: ठानी, तलि, हत, घ
+// Right 1x4 column: जे, के, से, मे
+export const HINDI_LEVEL8_SUFFIX_GROUPS: SuffixGroup[] = [
+  {
+    id: 'ल8-जे',
+    text: 'जे',
+    prefixes: ['ब', 'ल', 'वर', 'ठानी'],
+    validWords: ['जेब', 'जेल', 'जेवर', 'जेठानी'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल8-के',
+    text: 'के',
+    prefixes: ['ला', 'सर', 'वट', 'तलि'],
+    validWords: ['केला', 'केसर', 'केवट', 'केतलि'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल8-से',
+    text: 'से',
+    prefixes: ['ब', 'वा', 'मी', 'हत'],
+    validWords: ['सेब', 'सेवा', 'सेमी', 'सेहत'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल8-मे',
+    text: 'मे',
+    prefixes: ['ला', 'नका', 'मना', 'घ'],
+    validWords: ['मेला', 'मेनका', 'मेमना', 'मेघ'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+];
+
+export const HINDI_LEVEL8_GRID_TILES: { letter: string; groupId: string }[][] = [
+  [
+    { letter: 'ब', groupId: 'ल8-जे' },
+    { letter: 'ला', groupId: 'ल8-के' },
+    { letter: 'ब', groupId: 'ल8-से' },
+    { letter: 'ला', groupId: 'ल8-मे' },
+  ],
+  [
+    { letter: 'ल', groupId: 'ल8-जे' },
+    { letter: 'सर', groupId: 'ल8-के' },
+    { letter: 'वा', groupId: 'ल8-से' },
+    { letter: 'नका', groupId: 'ल8-मे' },
+  ],
+  [
+    { letter: 'वर', groupId: 'ल8-जे' },
+    { letter: 'वट', groupId: 'ल8-के' },
+    { letter: 'मी', groupId: 'ल8-से' },
+    { letter: 'मना', groupId: 'ल8-मे' },
+  ],
+  [
+    { letter: 'ठानी', groupId: 'ल8-जे' },
+    { letter: 'तलि', groupId: 'ल8-के' },
+    { letter: 'हत', groupId: 'ल8-से' },
+    { letter: 'घ', groupId: 'ल8-मे' },
+  ],
+];
+
+// Level 9: ऐ की मात्रा वाले शब्द (Right-side box first -> Left-side column unlocks!)
+// Left 4x4 grid:
+// Row 1: प, ल, र, ना
+// Row 2: च, ठक, सा, तुन
+// Row 3: ना, टरी, गाम, केट
+// Row 4: दा, साखी, तरा, बुन
+// Right 1x4 column: मै, बै, पै, जै
+export const HINDI_LEVEL9_SUFFIX_GROUPS: SuffixGroup[] = [
+  {
+    id: 'ल9-मै',
+    text: 'मै',
+    prefixes: ['प', 'च', 'ना', 'दा'],
+    validWords: ['मैप', 'मैच', 'मैना', 'मैदा'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल9-बै',
+    text: 'बै',
+    prefixes: ['ल', 'ठक', 'टरी', 'साखी'],
+    validWords: ['बैल', 'बैठक', 'बैटरी', 'बैसाखी'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल9-पै',
+    text: 'पै',
+    prefixes: ['र', 'सा', 'गाम', 'तरा'],
+    validWords: ['पैर', 'पैसा', 'पैगाम', 'पैतरा'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल9-जै',
+    text: 'जै',
+    prefixes: ['ना', 'तुन', 'केट', 'बुन'],
+    validWords: ['जैना', 'जैतुन', 'जैकेट', 'जैबुन'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+];
+
+export const HINDI_LEVEL9_GRID_TILES: { letter: string; groupId: string }[][] = [
+  [
+    { letter: 'प', groupId: 'ल9-मै' },
+    { letter: 'ल', groupId: 'ल9-बै' },
+    { letter: 'र', groupId: 'ल9-पै' },
+    { letter: 'ना', groupId: 'ल9-जै' },
+  ],
+  [
+    { letter: 'च', groupId: 'ल9-मै' },
+    { letter: 'ठक', groupId: 'ल9-बै' },
+    { letter: 'सा', groupId: 'ल9-पै' },
+    { letter: 'तुन', groupId: 'ल9-जै' },
+  ],
+  [
+    { letter: 'ना', groupId: 'ल9-मै' },
+    { letter: 'टरी', groupId: 'ल9-बै' },
+    { letter: 'गाम', groupId: 'ल9-पै' },
+    { letter: 'केट', groupId: 'ल9-जै' },
+  ],
+  [
+    { letter: 'दा', groupId: 'ल9-मै' },
+    { letter: 'साखी', groupId: 'ल9-बै' },
+    { letter: 'तरा', groupId: 'ल9-पै' },
+    { letter: 'बुन', groupId: 'ल9-जै' },
+  ],
+];
+
 export const HINDI_WORD_BUILDER_LEVELS: HindiWordBuilderLevel[] = [
   {
     level: 1,
@@ -492,6 +711,30 @@ export const HINDI_WORD_BUILDER_LEVELS: HindiWordBuilderLevel[] = [
     isPrefixOnRight: true,
     suffixGroups: HINDI_LEVEL6_SUFFIX_GROUPS,
     gridTiles: HINDI_LEVEL6_GRID_TILES,
+  },
+  {
+    level: 7,
+    title: 'स्तर 7 · ऊ की मात्रा',
+    subtitle: 'पहले दाईं ओर से बू, पू, भू, सू रखें फिर बाईं लाइन जोड़ें',
+    isPrefixOnRight: true,
+    suffixGroups: HINDI_LEVEL7_SUFFIX_GROUPS,
+    gridTiles: HINDI_LEVEL7_GRID_TILES,
+  },
+  {
+    level: 8,
+    title: 'स्तर 8 · ए की मात्रा',
+    subtitle: 'पहले दाईं ओर से जे, के, से, मे रखें फिर बाईं लाइन जोड़ें',
+    isPrefixOnRight: true,
+    suffixGroups: HINDI_LEVEL8_SUFFIX_GROUPS,
+    gridTiles: HINDI_LEVEL8_GRID_TILES,
+  },
+  {
+    level: 9,
+    title: 'स्तर 9 · ऐ की मात्रा',
+    subtitle: 'पहले दाईं ओर से मै, बै, पै, जै रखें फिर बाईं लाइन जोड़ें',
+    isPrefixOnRight: true,
+    suffixGroups: HINDI_LEVEL9_SUFFIX_GROUPS,
+    gridTiles: HINDI_LEVEL9_GRID_TILES,
   },
 ];
 
@@ -1185,5 +1428,347 @@ export const HINDI_WORD_DETAILS: Record<string, HindiWordInfo> = {
     meaning: 'छली / कुटिल',
     audioKey: 'hindi_wb_kutil',
     speech: 'कु, टील, कुटिल! शाबाश बच्चों!',
+  },
+
+  // Level 7 (Oo ki Matra words: right box first + left column tile)
+  बूरा: {
+    word: 'बूरा',
+    parts: ['बू', 'रा'],
+    meaning: 'मीठा बूरा / शक्कर',
+    audioKey: 'hindi_wb_bura',
+    speech: 'बू, रा, बूरा! लड्डू बनाने में मीठा बूरा इस्तेमाल होता है. शाबाश बच्चों!',
+  },
+  बूझाना: {
+    word: 'बूझाना',
+    parts: ['बू', 'झाना'],
+    meaning: 'पहेली बुझाना / आग बुझाना',
+    audioKey: 'hindi_wb_bujhana',
+    speech: 'बू, झाना, बुझाना! शाबाश बच्चों!',
+  },
+  बूढ़ापा: {
+    word: 'बूढ़ापा',
+    parts: ['बू', 'ढ़ापा'],
+    meaning: 'वृद्धावस्था / बुढ़ापा',
+    audioKey: 'hindi_wb_budhapa',
+    speech: 'बू, ढापा, बुढ़ापा! हमें बड़े-बुज़ुर्गों की सेवा करनी चाहिए. शाबाश बच्चों!',
+  },
+  बूटी: {
+    word: 'बूटी',
+    parts: ['बू', 'टी'],
+    meaning: 'जड़ी-बूटी / औषधि',
+    audioKey: 'hindi_wb_buti',
+    speech: 'बू, टी, बूटी! जड़ी-बूटी से दवाई बनती है. शाबाश बच्चों!',
+  },
+  पूजा: {
+    word: 'पूजा',
+    parts: ['पू', 'जा'],
+    meaning: 'ईश्वर की प्रार्थना / पूजा',
+    audioKey: 'hindi_wb_puja',
+    speech: 'पू, जा, पूजा! सुबह-शाम पूजा और प्रार्थना करनी चाहिए. शाबाश बच्चों!',
+  },
+  पूना: {
+    word: 'पूना',
+    parts: ['पू', 'ना'],
+    meaning: 'पुणे शहर',
+    audioKey: 'hindi_wb_puna',
+    speech: 'पू, ना, पूना! शाबाश बच्चों!',
+  },
+  पूरब: {
+    word: 'पूरब',
+    parts: ['पू', 'रब'],
+    meaning: 'पूर्व दिशा',
+    audioKey: 'hindi_wb_purab',
+    speech: 'पू, रब, पूरब! सूरज पूरब दिशा से निकलता है. शाबाश बच्चों!',
+  },
+  पूनम: {
+    word: 'पूनम',
+    parts: ['पू', 'नम'],
+    meaning: 'पूर्णिमा की चाँदनी रात',
+    audioKey: 'hindi_wb_punam',
+    speech: 'पू, नम, पूनम! पूनम की रात में पूरा चाँद चमकता है. शाबाश बच्चों!',
+  },
+  भूखा: {
+    word: 'भूखा',
+    parts: ['भू', 'खा'],
+    meaning: 'जिसे भूख लगी हो',
+    audioKey: 'hindi_wb_bhukha',
+    speech: 'भू, खा, भूखा! भूखे को खाना खिलाना पुण्य का काम है. शाबाश बच्चों!',
+  },
+  भूलना: {
+    word: 'भूलना',
+    parts: ['भू', 'लना'],
+    meaning: 'याद न रहना',
+    audioKey: 'hindi_wb_bhulna',
+    speech: 'भू, लना, भूलना! हमें पढ़ा हुआ पाठ नहीं भूलना चाहिए. शाबाश बच्चों!',
+  },
+  भूतिया: {
+    word: 'भूतिया',
+    parts: ['भू', 'तिया'],
+    meaning: 'कहानी का डरावना',
+    audioKey: 'hindi_wb_bhutiya',
+    speech: 'भू, तिया, भूतिया! शाबाश बच्चों!',
+  },
+  भूटा: {
+    word: 'भूटा',
+    parts: ['भू', 'टा'],
+    meaning: 'मक्का / भुट्टा',
+    audioKey: 'hindi_wb_bhuta',
+    speech: 'भू, टा, भुट्टा! बारिश में मीठा भुट्टा खाने में बहुत मज़ा आता है. शाबाश बच्चों!',
+  },
+  सूरत: {
+    word: 'सूरत',
+    parts: ['सू', 'रत'],
+    meaning: 'चेहरा / सूरत शहर',
+    audioKey: 'hindi_wb_surat',
+    speech: 'सू, रत, सूरत! शाबाश बच्चों!',
+  },
+  सूरज: {
+    word: 'सूरज',
+    parts: ['सू', 'रज'],
+    meaning: 'सूर्य / सूरज दादा',
+    audioKey: 'hindi_wb_suraj',
+    speech: 'सू, रज, सूरज! सूरज हमें रोशनी और गर्मी देता है. शाबाश बच्चों!',
+  },
+  सूजन: {
+    word: 'सूजन',
+    parts: ['सू', 'जन'],
+    meaning: 'चोट लगने पर सूजना',
+    audioKey: 'hindi_wb_sujan',
+    speech: 'सू, जन, सूजन! शाबाश बच्चों!',
+  },
+  सूराही: {
+    word: 'सूराही',
+    parts: ['सू', 'राही'],
+    meaning: 'ठंडा पानी रखने की सुराही',
+    audioKey: 'hindi_wb_surahi',
+    speech: 'सू, राही, सुराही! मिट्टी की सुराही में पानी ठंडा रहता है. शाबाश बच्चों!',
+  },
+
+  // Level 8 (E ki Matra words: right box first + left column tile)
+  जेब: {
+    word: 'जेब',
+    parts: ['जे', 'ब'],
+    meaning: 'कपड़े की जेब',
+    audioKey: 'hindi_wb_jeb',
+    speech: 'जे, ब, जेब! जेब में हम रुमाल या सिक्के रखते हैं. शाबाश बच्चों!',
+  },
+  जेल: {
+    word: 'जेल',
+    parts: ['जे', 'ल'],
+    meaning: 'कारागार / जेल',
+    audioKey: 'hindi_wb_jel',
+    speech: 'जे, ल, जेल! शाबाश बच्चों!',
+  },
+  जेवर: {
+    word: 'जेवर',
+    parts: ['जे', 'वर'],
+    meaning: 'गहने / आभूषण',
+    audioKey: 'hindi_wb_jewar',
+    speech: 'जे, वर, जेवर! जेवर मतलब सुंदर गहने. शाबाश बच्चों!',
+  },
+  जेठानी: {
+    word: 'जेठानी',
+    parts: ['जे', 'ठानी'],
+    meaning: 'बड़े भाई की पत्नी',
+    audioKey: 'hindi_wb_jethani',
+    speech: 'जे, ठानी, जेठानी! शाबाश बच्चों!',
+  },
+  केला: {
+    word: 'केला',
+    parts: ['के', 'ला'],
+    meaning: 'मीठा पीला फल केला',
+    audioKey: 'hindi_wb_kela',
+    speech: 'के, ला, केला! केला खाने से हमें ताकत मिलती है. शाबाश बच्चों!',
+  },
+  केसर: {
+    word: 'केसर',
+    parts: ['के', 'सर'],
+    meaning: 'खुशबूदार केसर',
+    audioKey: 'hindi_wb_kesar',
+    speech: 'के, सर, केसर! खीर में केसर डालने से अच्छी खुशबू आती है. शाबाश बच्चों!',
+  },
+  केवट: {
+    word: 'केवट',
+    parts: ['के', 'वट'],
+    meaning: 'नाव चलाने वाला नाविक',
+    audioKey: 'hindi_wb_kewat',
+    speech: 'के, वट, केवट! केवट नदी में नाव चलाता है. शाबाश बच्चों!',
+  },
+  केतलि: {
+    word: 'केतलि',
+    parts: ['के', 'तलि'],
+    meaning: 'चाय रखने की केतली',
+    audioKey: 'hindi_wb_ketli',
+    speech: 'के, तलि, केतली! केतली में गरम चाय रखते हैं. शाबाश बच्चों!',
+  },
+  सेब: {
+    word: 'सेब',
+    parts: ['से', 'ब'],
+    meaning: 'लाल मीठा फल सेब',
+    audioKey: 'hindi_wb_seb',
+    speech: 'से, ब, सेब! रोज़ एक सेब खाना सेहत के लिए बहुत अच्छा है. शाबाश बच्चों!',
+  },
+  सेवा: {
+    word: 'सेवा',
+    parts: ['से', 'वा'],
+    meaning: 'मदद / सेवा करना',
+    audioKey: 'hindi_wb_sewa',
+    speech: 'से, वा, सेवा! हमें माता-पिता और बड़ों की सेवा करनी चाहिए. शाबाश बच्चों!',
+  },
+  सेमी: {
+    word: 'सेमी',
+    parts: ['से', 'मी'],
+    meaning: 'हरी सब्ज़ी / सेमी',
+    audioKey: 'hindi_wb_semi',
+    speech: 'से, मी, सेमी! शाबाश बच्चों!',
+  },
+  सेहत: {
+    word: 'सेहत',
+    parts: ['से', 'हत'],
+    meaning: 'स्वास्थ्य / तंदुरुस्ती',
+    audioKey: 'hindi_wb_sehat',
+    speech: 'से, हत, सेहत! अच्छा भोजन और खेलकूद सेहत को अच्छा रखते हैं. शाबाश बच्चों!',
+  },
+  मेला: {
+    word: 'मेला',
+    parts: ['मे', 'ला'],
+    meaning: 'रंग-बिरंगा मेला',
+    audioKey: 'hindi_wb_mela',
+    speech: 'मे, ला, मेला! मेले में झूले और खिलौने देखने में बहुत मज़ा आता है. शाबाश बच्चों!',
+  },
+  मेनका: {
+    word: 'मेनका',
+    parts: ['मे', 'नका'],
+    meaning: 'एक नाम / अप्सरा',
+    audioKey: 'hindi_wb_menaka',
+    speech: 'मे, नका, मेनका! शाबाश बच्चों!',
+  },
+  मेमना: {
+    word: 'मेमना',
+    parts: ['मे', 'मना'],
+    meaning: 'बकरी का प्यारा बच्चा',
+    audioKey: 'hindi_wb_memna',
+    speech: 'मे, मना, मेमना! बकरी का छोटा बच्चा मेमना कहलाता है. शाबाश बच्चों!',
+  },
+  मेघ: {
+    word: 'मेघ',
+    parts: ['मे', 'घ'],
+    meaning: 'बारिश के बादल',
+    audioKey: 'hindi_wb_megh',
+    speech: 'मे, घ, मेघ! मेघ मतलब आसमान के बादल. शाबाश बच्चों!',
+  },
+
+  // Level 9 (Ai ki Matra words: right box first + left column tile)
+  मैप: {
+    word: 'मैप',
+    parts: ['मै', 'प'],
+    meaning: 'नक्शा / मानचित्र',
+    audioKey: 'hindi_wb_maip',
+    speech: 'मै, प, मैप! मैप मतलब जगह दिखाने वाला नक्शा. शाबाश बच्चों!',
+  },
+  मैच: {
+    word: 'मैच',
+    parts: ['मै', 'च'],
+    meaning: 'खेल का मुकाबला / मैच',
+    audioKey: 'hindi_wb_maich',
+    speech: 'मै, च, मैच! क्रिकेट का मैच देखने में बड़ा मज़ा आता है. शाबाश बच्चों!',
+  },
+  मैना: {
+    word: 'मैना',
+    parts: ['मै', 'ना'],
+    meaning: 'प्यारी चिड़िया मैना',
+    audioKey: 'hindi_wb_maina',
+    speech: 'मै, ना, मैना! मैना एक प्यारी और मीठा बोलने वाली चिड़िया है. शाबाश बच्चों!',
+  },
+  मैदा: {
+    word: 'मैदा',
+    parts: ['मै', 'दा'],
+    meaning: 'बारीक सफेद आटा / मैदा',
+    audioKey: 'hindi_wb_maida',
+    speech: 'मै, दा, मैदा! शाबाश बच्चों!',
+  },
+  बैल: {
+    word: 'बैल',
+    parts: ['बै', 'ल'],
+    meaning: 'खेत जोतने वाला बैल',
+    audioKey: 'hindi_wb_bail',
+    speech: 'बै, ल, बैल! बैल खेत जोतने में किसान की मदद करता है. शाबाश बच्चों!',
+  },
+  बैठक: {
+    word: 'बैठक',
+    parts: ['बै', 'ठक'],
+    meaning: 'बैठने का कमरा / सभा',
+    audioKey: 'hindi_wb_baithak',
+    speech: 'बै, ठक, बैठक! मेहमान घर की बैठक में बैठते हैं. शाबाश बच्चों!',
+  },
+  बैटरी: {
+    word: 'बैटरी',
+    parts: ['बै', 'टरी'],
+    meaning: 'बिजली देने वाली बैटरी',
+    audioKey: 'hindi_wb_battery',
+    speech: 'बै, टरी, बैटरी! टॉर्च और खिलौने बैटरी से चलते हैं. शाबाश बच्चों!',
+  },
+  बैसाखी: {
+    word: 'बैसाखी',
+    parts: ['बै', 'साखी'],
+    meaning: 'बैसाखी का त्योहार / सहारा',
+    audioKey: 'hindi_wb_baisakhi',
+    speech: 'बै, साखी, बैसाखी! बैसाखी फसल कटने की खुशी का त्योहार है. शाबाश बच्चों!',
+  },
+  पैर: {
+    word: 'पैर',
+    parts: ['पै', 'र'],
+    meaning: 'हमारे पैर / चरण',
+    audioKey: 'hindi_wb_pair',
+    speech: 'पै, र, पैर! हम अपने पैरों से चलते और दौड़ते हैं. शाबाश बच्चों!',
+  },
+  पैसा: {
+    word: 'पैसा',
+    parts: ['पै', 'सा'],
+    meaning: 'रुपया-पैसा / धन',
+    audioKey: 'hindi_wb_paisa',
+    speech: 'पै, सा, पैसा! हमें पैसे की बचत करनी चाहिए. शाबाश बच्चों!',
+  },
+  पैगाम: {
+    word: 'पैगाम',
+    parts: ['पै', 'गाम'],
+    meaning: 'संदेश / ख़बर',
+    audioKey: 'hindi_wb_paigam',
+    speech: 'पै, गाम, पैगाम! पैगाम मतलब संदेश या चिट्ठी. शाबाश बच्चों!',
+  },
+  पैतरा: {
+    word: 'पैतरा',
+    parts: ['पै', 'तरा'],
+    meaning: 'खेल या कुश्ती का पैंतरा',
+    audioKey: 'hindi_wb_paitra',
+    speech: 'पै, तरा, पैतरा! शाबाश बच्चों!',
+  },
+  जैना: {
+    word: 'जैना',
+    parts: ['जै', 'ना'],
+    meaning: 'एक प्यारा नाम',
+    audioKey: 'hindi_wb_jaina',
+    speech: 'जै, ना, जैना! शाबाश बच्चों!',
+  },
+  जैतुन: {
+    word: 'जैतुन',
+    parts: ['जै', 'तुन'],
+    meaning: 'जैतून का फल और तेल',
+    audioKey: 'hindi_wb_jaitun',
+    speech: 'जै, तुन, जैतून! जैतून का तेल सेहत के लिए अच्छा होता है. शाबाश बच्चों!',
+  },
+  जैकेट: {
+    word: 'जैकेट',
+    parts: ['जै', 'केट'],
+    meaning: 'सर्दी में पहनने की जैकेट',
+    audioKey: 'hindi_wb_jacket',
+    speech: 'जै, केट, जैकेट! सर्दियों में ठंड से बचने के लिए जैकेट पहनते हैं. शाबाश बच्चों!',
+  },
+  जैबुन: {
+    word: 'जैबुन',
+    parts: ['जै', 'बुन'],
+    meaning: 'एक नाम / जैबुन',
+    audioKey: 'hindi_wb_jaibun',
+    speech: 'जै, बुन, जैबुन! शाबाश बच्चों!',
   },
 };

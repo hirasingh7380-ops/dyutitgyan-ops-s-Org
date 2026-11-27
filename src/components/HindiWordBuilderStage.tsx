@@ -179,7 +179,7 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
     setDestroyingWord(null);
     setDestroyingParts(null);
     if (nextLvl?.isPrefixOnRight) {
-      sounds.speakHindiWordBuilderRightFirstIntro(soundEnabled);
+      sounds.speakHindiWordBuilderRightFirstIntro(soundEnabled, nextLvl.level);
     } else {
       sounds.playSnap(soundEnabled);
     }
@@ -333,7 +333,7 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
   const percentage = Math.round((destroyedTiles.size / TOTAL_WORDS) * 100);
   const wordDetails = destroyingWord ? HINDI_WORD_DETAILS[destroyingWord] : null;
   const isTwoCharPrefix = currentLevel.level === 2 || currentLevel.level === 4;
-  const isThreeCharPrefix = currentLevel.level === 6;
+  const isThreeCharPrefix = isPrefixOnRight;
   const nextSuggestedRightGroupId = isPrefixOnRight
     ? suffixGroups.find((g) =>
         g.prefixes.some((p) => !destroyedTiles.has(`${g.id}-${p}`))

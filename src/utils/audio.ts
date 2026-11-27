@@ -1196,9 +1196,30 @@ class SoundManager {
     );
   }
 
-  speakHindiWordBuilderRightFirstIntro(soundEnabled = true) {
+  speakHindiWordBuilderRightFirstIntro(soundEnabled = true, level = 6) {
     if (!soundEnabled) return;
     this.playPop(soundEnabled);
+    if (level === 9) {
+      this.playAudio(
+        'hindi_wb_l9_intro',
+        'बच्चों, पहले दाईं ओर से मै, बै, पै या जै को बॉक्स में रखो, फिर बाईं ओर की उस लाइन के चार शब्द जोड़ो!'
+      );
+      return;
+    }
+    if (level === 8) {
+      this.playAudio(
+        'hindi_wb_l8_intro',
+        'बच्चों, पहले दाईं ओर से जे, के, से या मे को बॉक्स में रखो, फिर बाईं ओर की उस लाइन के चार शब्द जोड़ो!'
+      );
+      return;
+    }
+    if (level === 7) {
+      this.playAudio(
+        'hindi_wb_l7_intro',
+        'बच्चों, पहले दाईं ओर से बू, पू, भू या सू को बॉक्स में रखो, फिर बाईं ओर की उस लाइन के चार शब्द जोड़ो!'
+      );
+      return;
+    }
     this.playAudio(
       'hindi_wb_l6_intro',
       'बच्चों, पहले दाईं ओर से पु, दु, गु या कु को बॉक्स में रखो, फिर बाईं ओर की उस लाइन के चार शब्द जोड़ो!'
