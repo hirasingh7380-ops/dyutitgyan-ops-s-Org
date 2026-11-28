@@ -1199,6 +1199,20 @@ class SoundManager {
   speakHindiWordBuilderRightFirstIntro(soundEnabled = true, level = 6) {
     if (!soundEnabled) return;
     this.playPop(soundEnabled);
+    if (level === 11) {
+      this.playAudio(
+        'hindi_wb_l11_intro',
+        'बच्चों, पहले दाईं ओर से कौ, बौ, सौ या मौ को बॉक्स में रखो, फिर बाईं ओर की उस लाइन के चार शब्द जोड़ो!'
+      );
+      return;
+    }
+    if (level === 10) {
+      this.playAudio(
+        'hindi_wb_l10_intro',
+        'बच्चों, पहले दाईं ओर से ओ, मो, जो या पो को बॉक्स में रखो, फिर बाईं ओर की उस लाइन के चार शब्द जोड़ो!'
+      );
+      return;
+    }
     if (level === 9) {
       this.playAudio(
         'hindi_wb_l9_intro',

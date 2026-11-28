@@ -668,6 +668,152 @@ export const HINDI_LEVEL9_GRID_TILES: { letter: string; groupId: string }[][] = 
   ],
 ];
 
+// Level 10: ओ की मात्रा वाले शब्द (Right-side box first -> Left-side column unlocks!)
+// Left 4x4 grid:
+// Row 1: स, ती, डा, खर
+// Row 2: ला, नु, कर, षण
+// Row 3: ढनि, हन, तना, शाक
+// Row 4: खली, दक, खिम, टली
+// Right 1x4 column: ओ, मो, जो, पो
+export const HINDI_LEVEL10_SUFFIX_GROUPS: SuffixGroup[] = [
+  {
+    id: 'ल10-ओ',
+    text: 'ओ',
+    prefixes: ['स', 'ला', 'ढनि', 'खली'],
+    validWords: ['ओस', 'ओला', 'ओढनि', 'ओखली'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल10-मो',
+    text: 'मो',
+    prefixes: ['ती', 'नु', 'हन', 'दक'],
+    validWords: ['मोती', 'मोनु', 'मोहन', 'मोदक'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल10-जो',
+    text: 'जो',
+    prefixes: ['डा', 'कर', 'तना', 'खिम'],
+    validWords: ['जोडा', 'जोकर', 'जोतना', 'जोखिम'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल10-पो',
+    text: 'पो',
+    prefixes: ['खर', 'षण', 'शाक', 'टली'],
+    validWords: ['पोखर', 'पोषण', 'पोशाक', 'पोटली'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+];
+
+export const HINDI_LEVEL10_GRID_TILES: { letter: string; groupId: string }[][] = [
+  [
+    { letter: 'स', groupId: 'ल10-ओ' },
+    { letter: 'ती', groupId: 'ल10-मो' },
+    { letter: 'डा', groupId: 'ल10-जो' },
+    { letter: 'खर', groupId: 'ल10-पो' },
+  ],
+  [
+    { letter: 'ला', groupId: 'ल10-ओ' },
+    { letter: 'नु', groupId: 'ल10-मो' },
+    { letter: 'कर', groupId: 'ल10-जो' },
+    { letter: 'षण', groupId: 'ल10-पो' },
+  ],
+  [
+    { letter: 'ढनि', groupId: 'ल10-ओ' },
+    { letter: 'हन', groupId: 'ल10-मो' },
+    { letter: 'तना', groupId: 'ल10-जो' },
+    { letter: 'शाक', groupId: 'ल10-पो' },
+  ],
+  [
+    { letter: 'खली', groupId: 'ल10-ओ' },
+    { letter: 'दक', groupId: 'ल10-मो' },
+    { letter: 'खिम', groupId: 'ल10-जो' },
+    { letter: 'टली', groupId: 'ल10-पो' },
+  ],
+];
+
+// Level 11: औ की मात्रा वाले शब्द (Right-side box first -> Left-side column unlocks!)
+// Left 4x4 grid:
+// Row 1: आ, ना, गात, का
+// Row 2: नक, राहा, पना, लाना
+// Row 3: शल, छार, तेला, जूद
+// Row 4: मुदी, ध, दा, खिक
+// Right 1x4 column: कौ, बौ, सौ, मौ
+export const HINDI_LEVEL11_SUFFIX_GROUPS: SuffixGroup[] = [
+  {
+    id: 'ल11-कौ',
+    text: 'कौ',
+    prefixes: ['आ', 'नक', 'शल', 'मुदी'],
+    validWords: ['कौआ', 'कौनक', 'कौशल', 'कौमुदी'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल11-बौ',
+    text: 'बौ',
+    prefixes: ['ना', 'राहा', 'छार', 'ध'],
+    validWords: ['बौना', 'बौराहा', 'बौछार', 'बौध'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल11-सौ',
+    text: 'सौ',
+    prefixes: ['गात', 'पना', 'तेला', 'दा'],
+    validWords: ['सौगात', 'सौपना', 'सौतेला', 'सौदा'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल11-मौ',
+    text: 'मौ',
+    prefixes: ['का', 'लाना', 'जूद', 'खिक'],
+    validWords: ['मौका', 'मौलाना', 'मौजूद', 'मौखिक'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+];
+
+export const HINDI_LEVEL11_GRID_TILES: { letter: string; groupId: string }[][] = [
+  [
+    { letter: 'आ', groupId: 'ल11-कौ' },
+    { letter: 'ना', groupId: 'ल11-बौ' },
+    { letter: 'गात', groupId: 'ल11-सौ' },
+    { letter: 'का', groupId: 'ल11-मौ' },
+  ],
+  [
+    { letter: 'नक', groupId: 'ल11-कौ' },
+    { letter: 'राहा', groupId: 'ल11-बौ' },
+    { letter: 'पना', groupId: 'ल11-सौ' },
+    { letter: 'लाना', groupId: 'ल11-मौ' },
+  ],
+  [
+    { letter: 'शल', groupId: 'ल11-कौ' },
+    { letter: 'छार', groupId: 'ल11-बौ' },
+    { letter: 'तेला', groupId: 'ल11-सौ' },
+    { letter: 'जूद', groupId: 'ल11-मौ' },
+  ],
+  [
+    { letter: 'मुदी', groupId: 'ल11-कौ' },
+    { letter: 'ध', groupId: 'ल11-बौ' },
+    { letter: 'दा', groupId: 'ल11-सौ' },
+    { letter: 'खिक', groupId: 'ल11-मौ' },
+  ],
+];
+
 export const HINDI_WORD_BUILDER_LEVELS: HindiWordBuilderLevel[] = [
   {
     level: 1,
@@ -735,6 +881,22 @@ export const HINDI_WORD_BUILDER_LEVELS: HindiWordBuilderLevel[] = [
     isPrefixOnRight: true,
     suffixGroups: HINDI_LEVEL9_SUFFIX_GROUPS,
     gridTiles: HINDI_LEVEL9_GRID_TILES,
+  },
+  {
+    level: 10,
+    title: 'स्तर 10 · ओ की मात्रा',
+    subtitle: 'पहले दाईं ओर से ओ, मो, जो, पो रखें फिर बाईं लाइन जोड़ें',
+    isPrefixOnRight: true,
+    suffixGroups: HINDI_LEVEL10_SUFFIX_GROUPS,
+    gridTiles: HINDI_LEVEL10_GRID_TILES,
+  },
+  {
+    level: 11,
+    title: 'स्तर 11 · औ की मात्रा',
+    subtitle: 'पहले दाईं ओर से कौ, बौ, सौ, मौ रखें फिर बाईं लाइन जोड़ें',
+    isPrefixOnRight: true,
+    suffixGroups: HINDI_LEVEL11_SUFFIX_GROUPS,
+    gridTiles: HINDI_LEVEL11_GRID_TILES,
   },
 ];
 
@@ -1770,5 +1932,233 @@ export const HINDI_WORD_DETAILS: Record<string, HindiWordInfo> = {
     meaning: 'एक नाम / जैबुन',
     audioKey: 'hindi_wb_jaibun',
     speech: 'जै, बुन, जैबुन! शाबाश बच्चों!',
+  },
+
+  // Level 10 (O ki Matra words: right box first + left column tile)
+  ओस: {
+    word: 'ओस',
+    parts: ['ओ', 'स'],
+    meaning: 'सुबह घास पर पड़ी ओस की बूँदें',
+    audioKey: 'hindi_wb_os',
+    speech: 'ओ, स, ओस! सुबह-सुबह हरी घास पर ओस की बूँदें चमकती हैं. शाबाश बच्चों!',
+  },
+  ओला: {
+    word: 'ओला',
+    parts: ['ओ', 'ला'],
+    meaning: 'बर्फ का ओला',
+    audioKey: 'hindi_wb_ola',
+    speech: 'ओ, ला, ओला! बारिश के साथ कभी-कभी आसमान से ओले गिरते हैं. शाबाश बच्चों!',
+  },
+  ओढनि: {
+    word: 'ओढनि',
+    parts: ['ओ', 'ढनि'],
+    meaning: 'रंगीन ओढ़नी / दुपट्टा',
+    audioKey: 'hindi_wb_odhni',
+    speech: 'ओ, ढनि, ओढ़नी! शाबाश बच्चों!',
+  },
+  ओखली: {
+    word: 'ओखली',
+    parts: ['ओ', 'खली'],
+    meaning: 'अनाज कूटने की ओखली',
+    audioKey: 'hindi_wb_okhli',
+    speech: 'ओ, खली, ओखली! ओखली में मसाला या अनाज कूटते हैं. शाबाश बच्चों!',
+  },
+  मोती: {
+    word: 'मोती',
+    parts: ['मो', 'ती'],
+    meaning: 'सफेद चमकदार मोती',
+    audioKey: 'hindi_wb_moti',
+    speech: 'मो, ती, मोती! समुद्र की सीप में सुंदर मोती मिलता है. शाबाश बच्चों!',
+  },
+  मोनु: {
+    word: 'मोनु',
+    parts: ['मो', 'नु'],
+    meaning: 'एक प्यारा नाम मोनू',
+    audioKey: 'hindi_wb_monu',
+    speech: 'मो, नु, मोनू! शाबाश बच्चों!',
+  },
+  मोहन: {
+    word: 'मोहन',
+    parts: ['मो', 'हन'],
+    meaning: 'श्री कृष्ण / एक नाम मोहन',
+    audioKey: 'hindi_wb_mohan',
+    speech: 'मो, हन, मोहन! शाबाश बच्चों!',
+  },
+  मोदक: {
+    word: 'मोदक',
+    parts: ['मो', 'दक'],
+    meaning: 'गणेश जी का प्रिय मीठा मोदक',
+    audioKey: 'hindi_wb_modak',
+    speech: 'मो, दक, मोदक! मोदक गणेश जी का सबसे प्रिय लड्डू है. शाबाश बच्चों!',
+  },
+  जोडा: {
+    word: 'जोडा',
+    parts: ['जो', 'डा'],
+    meaning: 'दो चीज़ों का जोड़ा',
+    audioKey: 'hindi_wb_joda',
+    speech: 'जो, डा, जोड़ा! जूतों का एक जोड़ा. शाबाश बच्चों!',
+  },
+  जोकर: {
+    word: 'जोकर',
+    parts: ['जो', 'कर'],
+    meaning: 'सर्कस में हँसाने वाला जोकर',
+    audioKey: 'hindi_wb_joker',
+    speech: 'जो, कर, जोकर! जोकर सर्कस में सबको खूब हँसाता है. शाबाश बच्चों!',
+  },
+  जोतना: {
+    word: 'जोतना',
+    parts: ['जो', 'तना'],
+    meaning: 'हल से खेत जोतना',
+    audioKey: 'hindi_wb_jotna',
+    speech: 'जो, तना, जोतना! किसान हल से खेत जोतता है. शाबाश बच्चों!',
+  },
+  जोखिम: {
+    word: 'जोखिम',
+    parts: ['जो', 'खिम'],
+    meaning: 'खतरा / जोखिम',
+    audioKey: 'hindi_wb_jokhim',
+    speech: 'जो, खिम, जोखिम! हमें हमेशा सावधानी रखनी चाहिए और जोखिम से बचना चाहिए. शाबाश बच्चों!',
+  },
+  पोखर: {
+    word: 'पोखर',
+    parts: ['पो', 'खर'],
+    meaning: 'छोटा तालाब / पोखर',
+    audioKey: 'hindi_wb_pokhar',
+    speech: 'पो, खर, पोखर! गाँव के पास पानी से भरा छोटा पोखर है. शाबाश बच्चों!',
+  },
+  पोषण: {
+    word: 'पोषण',
+    parts: ['पो', 'षण'],
+    meaning: 'अच्छे भोजन से मिलने वाला पोषण',
+    audioKey: 'hindi_wb_poshan',
+    speech: 'पो, षण, पोषण! दूध, फल और हरी सब्ज़ियों से शरीर को अच्छा पोषण मिलता है. शाबाश बच्चों!',
+  },
+  पोशाक: {
+    word: 'पोशाक',
+    parts: ['पो', 'शाक'],
+    meaning: 'सुंदर कपड़े / पोशाक',
+    audioKey: 'hindi_wb_poshak',
+    speech: 'पो, शाक, पोशाक! त्योहार पर सब नई और सुंदर पोशाक पहनते हैं. शाबाश बच्चों!',
+  },
+  पोटली: {
+    word: 'पोटली',
+    parts: ['पो', 'टली'],
+    meaning: 'कपड़े की छोटी पोटली',
+    audioKey: 'hindi_wb_potli',
+    speech: 'पो, टली, पोटली! कपड़े में सामान बाँधकर पोटली बनाते हैं. शाबाश बच्चों!',
+  },
+
+  // Level 11 (Au ki Matra words: right box first + left column tile)
+  कौआ: {
+    word: 'कौआ',
+    parts: ['कौ', 'आ'],
+    meaning: 'काला पक्षी कौआ',
+    audioKey: 'hindi_wb_kaua',
+    speech: 'कौ, आ, कौआ! कौआ काँव-काँव बोलता है. शाबाश बच्चों!',
+  },
+  कौनक: {
+    word: 'कौनक',
+    parts: ['कौ', 'नक'],
+    meaning: 'एक प्यारा शब्द / नाम',
+    audioKey: 'hindi_wb_kaunak',
+    speech: 'कौ, नक, कौनक! शाबाश बच्चों!',
+  },
+  कौशल: {
+    word: 'कौशल',
+    parts: ['कौ', 'शल'],
+    meaning: 'हुनर / निपुणता / कौशल',
+    audioKey: 'hindi_wb_kaushal',
+    speech: 'कौ, शल, कौशल! सीखने और काम करने का हुनर कौशल कहलाता है. शाबाश बच्चों!',
+  },
+  कौमुदी: {
+    word: 'कौमुदी',
+    parts: ['कौ', 'मुदी'],
+    meaning: 'चाँद की चाँदनी',
+    audioKey: 'hindi_wb_kaumudi',
+    speech: 'कौ, मुदी, कौमुदी! कौमुदी मतलब चाँद की सुंदर चाँदनी. शाबाश बच्चों!',
+  },
+  बौना: {
+    word: 'बौना',
+    parts: ['बौ', 'ना'],
+    meaning: 'छोटे कद का व्यक्ति / पौधा',
+    audioKey: 'hindi_wb_bauna',
+    speech: 'बौ, ना, बौना! शाबाश बच्चों!',
+  },
+  बौराहा: {
+    word: 'बौराहा',
+    parts: ['बौ', 'राहा'],
+    meaning: 'अत्यधिक उत्साहित / बौराया हुआ',
+    audioKey: 'hindi_wb_bauraha',
+    speech: 'बौ, राहा, बौराहा! शाबाश बच्चों!',
+  },
+  बौछार: {
+    word: 'बौछार',
+    parts: ['बौ', 'छार'],
+    meaning: 'बारिश की हल्की फुहार',
+    audioKey: 'hindi_wb_bauchhar',
+    speech: 'बौ, छार, बौछार! बारिश की ठंडी बौछार बहुत अच्छी लगती है. शाबाश बच्चों!',
+  },
+  बौध: {
+    word: 'बौध',
+    parts: ['बौ', 'ध'],
+    meaning: 'बौद्ध धर्म / ज्ञान से जुड़ा',
+    audioKey: 'hindi_wb_baudh',
+    speech: 'बौ, ध, बौध! शाबाश बच्चों!',
+  },
+  सौगात: {
+    word: 'सौगात',
+    parts: ['सौ', 'गात'],
+    meaning: 'सुंदर उपहार / तोहफ़ा',
+    audioKey: 'hindi_wb_saugat',
+    speech: 'सौ, गात, सौगात! सौगात मतलब प्यार भरा उपहार. शाबाश बच्चों!',
+  },
+  सौपना: {
+    word: 'सौपना',
+    parts: ['सौ', 'पना'],
+    meaning: 'जिम्मेदारी से दे देना',
+    audioKey: 'hindi_wb_saupna',
+    speech: 'सौ, पना, सौंपना! किसी को कोई काम जिम्मेदारी से सौंपना. शाबाश बच्चों!',
+  },
+  सौतेला: {
+    word: 'सौतेला',
+    parts: ['सौ', 'तेला'],
+    meaning: 'सौतेला भाई या रिश्ता',
+    audioKey: 'hindi_wb_sautela',
+    speech: 'सौ, तेला, सौतेला! शाबाश बच्चों!',
+  },
+  सौदा: {
+    word: 'सौदा',
+    parts: ['सौ', 'दा'],
+    meaning: 'बाज़ार से सामान खरीदना',
+    audioKey: 'hindi_wb_sauda',
+    speech: 'सौ, दा, सौदा! दुकान से सामान खरीदना सौदा कहलाता है. शाबाश बच्चों!',
+  },
+  मौका: {
+    word: 'मौका',
+    parts: ['मौ', 'का'],
+    meaning: 'अवसर / सही समय',
+    audioKey: 'hindi_wb_mauka',
+    speech: 'मौ, का, मौका! हमें हर अच्छे काम का मौका पकड़ना चाहिए. शाबाश बच्चों!',
+  },
+  मौलाना: {
+    word: 'मौलाना',
+    parts: ['मौ', 'लाना'],
+    meaning: 'विद्वान / आदरणीय गुरु',
+    audioKey: 'hindi_wb_maulana',
+    speech: 'मौ, लाना, मौलाना! शाबाश बच्चों!',
+  },
+  मौजूद: {
+    word: 'मौजूद',
+    parts: ['मौ', 'जूद'],
+    meaning: 'उपस्थित / हाज़िर',
+    audioKey: 'hindi_wb_maujud',
+    speech: 'मौ, जूद, मौजूद! आज कक्षा में सभी बच्चे मौजूद हैं. शाबाश बच्चों!',
+  },
+  मौखिक: {
+    word: 'मौखिक',
+    parts: ['मौ', 'खिक'],
+    meaning: 'मुँह से बोलकर किया गया',
+    audioKey: 'hindi_wb_maukhik',
+    speech: 'मौ, खिक, मौखिक! बिना लिखे बोलकर उत्तर देना मौखिक कहलाता है. शाबाश बच्चों!',
   },
 };
