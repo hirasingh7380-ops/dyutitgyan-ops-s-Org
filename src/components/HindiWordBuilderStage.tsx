@@ -334,6 +334,7 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
   const wordDetails = destroyingWord ? HINDI_WORD_DETAILS[destroyingWord] : null;
   const isTwoCharPrefix = currentLevel.level === 2 || currentLevel.level === 4;
   const isThreeCharPrefix = isPrefixOnRight;
+  const isLongLeftTile = currentLevel.level === 13;
   const nextSuggestedRightGroupId = isPrefixOnRight
     ? suffixGroups.find((g) =>
         g.prefixes.some((p) => !destroyedTiles.has(`${g.id}-${p}`))
@@ -476,7 +477,9 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
                   isCompleted: isDestroyed,
                 };
 
-                const sizeClasses = isThreeCharPrefix
+                const sizeClasses = isLongLeftTile
+                  ? 'w-15 h-11 sm:w-19 sm:h-14 md:w-23 md:h-16 lg:w-28 lg:h-19 text-sm sm:text-lg md:text-2xl lg:text-3xl'
+                  : isThreeCharPrefix
                   ? 'w-14 h-11 sm:w-18 sm:h-14 md:w-22 md:h-16 lg:w-26 lg:h-19 text-base sm:text-xl md:text-2xl lg:text-3xl'
                   : isTwoCharPrefix
                   ? 'w-14 h-11 sm:w-18 sm:h-14 md:w-22 md:h-16 lg:w-26 lg:h-19 text-lg sm:text-2xl md:text-3xl'
@@ -566,6 +569,8 @@ export const HindiWordBuilderStage: React.FC<HindiWordBuilderStageProps> = ({
               className={`${
                 isPrefixOnRight
                   ? 'w-14 h-12 sm:w-20 sm:h-16 md:w-24 md:h-20 lg:w-28 lg:h-22 text-2xl sm:text-4xl md:text-5xl'
+                  : isLongLeftTile
+                  ? 'w-18 h-12 sm:w-24 sm:h-16 md:w-30 md:h-20 lg:w-34 lg:h-22 text-base sm:text-2xl md:text-3xl lg:text-4xl'
                   : isTwoCharPrefix
                   ? 'w-16 h-12 sm:w-22 sm:h-16 md:w-28 md:h-20 lg:w-32 lg:h-22 text-xl sm:text-3xl md:text-4xl'
                   : 'w-14 h-12 sm:w-20 sm:h-16 md:w-24 md:h-20 lg:w-28 lg:h-22 text-2xl sm:text-4xl md:text-5xl'

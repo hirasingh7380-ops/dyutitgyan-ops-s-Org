@@ -1199,6 +1199,13 @@ class SoundManager {
   speakHindiWordBuilderRightFirstIntro(soundEnabled = true, level = 6) {
     if (!soundEnabled) return;
     this.playPop(soundEnabled);
+    if (level === 12) {
+      this.playAudio(
+        'hindi_wb_l12_intro',
+        'बच्चों, पहले दाईं ओर से अं, मं या पं को बॉक्स में रखो, फिर बाईं ओर की उस लाइन के चार शब्द जोड़ो!'
+      );
+      return;
+    }
     if (level === 11) {
       this.playAudio(
         'hindi_wb_l11_intro',

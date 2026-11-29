@@ -744,7 +744,7 @@ export const HINDI_LEVEL10_GRID_TILES: { letter: string; groupId: string }[][] =
 // Level 11: औ की मात्रा वाले शब्द (Right-side box first -> Left-side column unlocks!)
 // Left 4x4 grid:
 // Row 1: आ, ना, गात, का
-// Row 2: नक, राहा, पना, लाना
+// Row 2: तुक, राहा, पना, लाना
 // Row 3: शल, छार, तेला, जूद
 // Row 4: मुदी, ध, दा, खिक
 // Right 1x4 column: कौ, बौ, सौ, मौ
@@ -752,8 +752,8 @@ export const HINDI_LEVEL11_SUFFIX_GROUPS: SuffixGroup[] = [
   {
     id: 'ल11-कौ',
     text: 'कौ',
-    prefixes: ['आ', 'नक', 'शल', 'मुदी'],
-    validWords: ['कौआ', 'कौनक', 'कौशल', 'कौमुदी'],
+    prefixes: ['आ', 'तुक', 'शल', 'मुदी'],
+    validWords: ['कौआ', 'कौतुक', 'कौशल', 'कौमुदी'],
     color: 'from-red-600 to-red-700',
     borderColor: 'border-white',
     bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
@@ -795,7 +795,7 @@ export const HINDI_LEVEL11_GRID_TILES: { letter: string; groupId: string }[][] =
     { letter: 'का', groupId: 'ल11-मौ' },
   ],
   [
-    { letter: 'नक', groupId: 'ल11-कौ' },
+    { letter: 'तुक', groupId: 'ल11-कौ' },
     { letter: 'राहा', groupId: 'ल11-बौ' },
     { letter: 'पना', groupId: 'ल11-सौ' },
     { letter: 'लाना', groupId: 'ल11-मौ' },
@@ -811,6 +811,152 @@ export const HINDI_LEVEL11_GRID_TILES: { letter: string; groupId: string }[][] =
     { letter: 'ध', groupId: 'ल11-बौ' },
     { letter: 'दा', groupId: 'ल11-सौ' },
     { letter: 'खिक', groupId: 'ल11-मौ' },
+  ],
+];
+
+// Level 12: अं की मात्रा वाले शब्द (Right-side box first -> Left-side column unlocks!)
+// Left 4x4 grid:
+// Row 1: गुर, गल, छी, क
+// Row 2: जीर, दिर, खा, कुर
+// Row 3: धेरा, जन, जर, ग
+// Row 4: गूठी, जिल, कज, डा
+// Right 1x4 column: अं, मं, पं, अं
+export const HINDI_LEVEL12_SUFFIX_GROUPS: SuffixGroup[] = [
+  {
+    id: 'ल12-अं-1',
+    text: 'अं',
+    prefixes: ['गुर', 'जीर', 'धेरा', 'गूठी'],
+    validWords: ['अंगुर', 'अंजीर', 'अंधेरा', 'अंगूठी'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल12-मं',
+    text: 'मं',
+    prefixes: ['गल', 'दिर', 'जन', 'जिल'],
+    validWords: ['मंगल', 'मंदिर', 'मंजन', 'मंजिल'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल12-पं',
+    text: 'पं',
+    prefixes: ['छी', 'खा', 'जर', 'कज'],
+    validWords: ['पंछी', 'पंखा', 'पंजर', 'पंकज'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल12-अं-2',
+    text: 'अं',
+    prefixes: ['क', 'कुर', 'ग', 'डा'],
+    validWords: ['अंक', 'अंकुर', 'अंग', 'अंडा'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+];
+
+export const HINDI_LEVEL12_GRID_TILES: { letter: string; groupId: string }[][] = [
+  [
+    { letter: 'गुर', groupId: 'ल12-अं-1' },
+    { letter: 'गल', groupId: 'ल12-मं' },
+    { letter: 'छी', groupId: 'ल12-पं' },
+    { letter: 'क', groupId: 'ल12-अं-2' },
+  ],
+  [
+    { letter: 'जीर', groupId: 'ल12-अं-1' },
+    { letter: 'दिर', groupId: 'ल12-मं' },
+    { letter: 'खा', groupId: 'ल12-पं' },
+    { letter: 'कुर', groupId: 'ल12-अं-2' },
+  ],
+  [
+    { letter: 'धेरा', groupId: 'ल12-अं-1' },
+    { letter: 'जन', groupId: 'ल12-मं' },
+    { letter: 'जर', groupId: 'ल12-पं' },
+    { letter: 'ग', groupId: 'ल12-अं-2' },
+  ],
+  [
+    { letter: 'गूठी', groupId: 'ल12-अं-1' },
+    { letter: 'जिल', groupId: 'ल12-मं' },
+    { letter: 'कज', groupId: 'ल12-पं' },
+    { letter: 'डा', groupId: 'ल12-अं-2' },
+  ],
+];
+
+// Level 13: अः की मात्रा (विसर्ग) वाले शब्द (Level 1 style: left + right!)
+// Left 4x4 grid:
+// Row 1: अ, फल, न, क्रम
+// Row 2: प्रा, मुल, रा, कल
+// Row 3: स्व, विशेष, नमा, गणे
+// Row 4: अंत, मुख्य, श्या, महे
+// Right 1x4 column: तः, तः, मः, शः
+export const HINDI_LEVEL13_SUFFIX_GROUPS: SuffixGroup[] = [
+  {
+    id: 'ल13-तः-1',
+    text: 'तः',
+    prefixes: ['अ', 'प्रा', 'स्व', 'अंत'],
+    validWords: ['अतः', 'प्रातः', 'स्वतः', 'अंततः'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल13-तः-2',
+    text: 'तः',
+    prefixes: ['फल', 'मुल', 'विशेष', 'मुख्य'],
+    validWords: ['फलतः', 'मुलतः', 'विशेषतः', 'मुख्यतः'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल13-मः',
+    text: 'मः',
+    prefixes: ['न', 'रा', 'नमा', 'श्या'],
+    validWords: ['नमः', 'रामः', 'नमामः', 'श्यामः'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+  {
+    id: 'ल13-शः',
+    text: 'शः',
+    prefixes: ['क्रम', 'कल', 'गणे', 'महे'],
+    validWords: ['क्रमशः', 'कलशः', 'गणेशः', 'महेशः'],
+    color: 'from-red-600 to-red-700',
+    borderColor: 'border-white',
+    bgGradient: 'bg-gradient-to-br from-red-600 to-red-700',
+  },
+];
+
+export const HINDI_LEVEL13_GRID_TILES: { letter: string; groupId: string }[][] = [
+  [
+    { letter: 'अ', groupId: 'ल13-तः-1' },
+    { letter: 'फल', groupId: 'ल13-तः-2' },
+    { letter: 'न', groupId: 'ल13-मः' },
+    { letter: 'क्रम', groupId: 'ल13-शः' },
+  ],
+  [
+    { letter: 'प्रा', groupId: 'ल13-तः-1' },
+    { letter: 'मुल', groupId: 'ल13-तः-2' },
+    { letter: 'रा', groupId: 'ल13-मः' },
+    { letter: 'कल', groupId: 'ल13-शः' },
+  ],
+  [
+    { letter: 'स्व', groupId: 'ल13-तः-1' },
+    { letter: 'विशेष', groupId: 'ल13-तः-2' },
+    { letter: 'नमा', groupId: 'ल13-मः' },
+    { letter: 'गणे', groupId: 'ल13-शः' },
+  ],
+  [
+    { letter: 'अंत', groupId: 'ल13-तः-1' },
+    { letter: 'मुख्य', groupId: 'ल13-तः-2' },
+    { letter: 'श्या', groupId: 'ल13-मः' },
+    { letter: 'महे', groupId: 'ल13-शः' },
   ],
 ];
 
@@ -897,6 +1043,21 @@ export const HINDI_WORD_BUILDER_LEVELS: HindiWordBuilderLevel[] = [
     isPrefixOnRight: true,
     suffixGroups: HINDI_LEVEL11_SUFFIX_GROUPS,
     gridTiles: HINDI_LEVEL11_GRID_TILES,
+  },
+  {
+    level: 12,
+    title: 'स्तर 12 · अं की मात्रा',
+    subtitle: 'पहले दाईं ओर से अं, मं, पं, अं रखें फिर बाईं लाइन जोड़ें',
+    isPrefixOnRight: true,
+    suffixGroups: HINDI_LEVEL12_SUFFIX_GROUPS,
+    gridTiles: HINDI_LEVEL12_GRID_TILES,
+  },
+  {
+    level: 13,
+    title: 'स्तर 13 · अः की मात्रा',
+    subtitle: 'तः, तः, मः, शः वाले अः (विसर्ग) की मात्रा के शब्द',
+    suffixGroups: HINDI_LEVEL13_SUFFIX_GROUPS,
+    gridTiles: HINDI_LEVEL13_GRID_TILES,
   },
 ];
 
@@ -2056,12 +2217,12 @@ export const HINDI_WORD_DETAILS: Record<string, HindiWordInfo> = {
     audioKey: 'hindi_wb_kaua',
     speech: 'कौ, आ, कौआ! कौआ काँव-काँव बोलता है. शाबाश बच्चों!',
   },
-  कौनक: {
-    word: 'कौनक',
-    parts: ['कौ', 'नक'],
-    meaning: 'एक प्यारा शब्द / नाम',
-    audioKey: 'hindi_wb_kaunak',
-    speech: 'कौ, नक, कौनक! शाबाश बच्चों!',
+  कौतुक: {
+    word: 'कौतुक',
+    parts: ['कौ', 'तुक'],
+    meaning: 'अचरज / मज़ेदार खेल',
+    audioKey: 'hindi_wb_kautuk',
+    speech: 'कौ, तुक, कौतुक! कौतुक मतलब अचरज या मज़ेदार खेल. शाबाश बच्चों!',
   },
   कौशल: {
     word: 'कौशल',
@@ -2160,5 +2321,233 @@ export const HINDI_WORD_DETAILS: Record<string, HindiWordInfo> = {
     meaning: 'मुँह से बोलकर किया गया',
     audioKey: 'hindi_wb_maukhik',
     speech: 'मौ, खिक, मौखिक! बिना लिखे बोलकर उत्तर देना मौखिक कहलाता है. शाबाश बच्चों!',
+  },
+
+  // Level 12 (An ki Matra / Anusvara words: right box first + left column tile)
+  अंगुर: {
+    word: 'अंगुर',
+    parts: ['अं', 'गुर'],
+    meaning: 'रसीला हरा और मीठा अंगूर',
+    audioKey: 'hindi_wb_angur',
+    speech: 'अं, गुर, अंगूर! खट्टे-मीठे अंगूर खाने में बहुत स्वादिष्ट होते हैं. शाबाश बच्चों!',
+  },
+  अंजीर: {
+    word: 'अंजीर',
+    parts: ['अं', 'जीर'],
+    meaning: 'पौष्टिक सूखा मेवा अंजीर',
+    audioKey: 'hindi_wb_anjeer',
+    speech: 'अं, जीर, अंजीर! अंजीर सेहत के लिए बहुत फायदेमंद फल है. शाबाश बच्चों!',
+  },
+  अंधेरा: {
+    word: 'अंधेरा',
+    parts: ['अं', 'धेरा'],
+    meaning: 'रात का अंधेरा / तम',
+    audioKey: 'hindi_wb_andhera',
+    speech: 'अं, धेरा, अंधेरा! सूरज ढलने के बाद अंधेरा हो जाता है. शाबाश बच्चों!',
+  },
+  अंगूठी: {
+    word: 'अंगूठी',
+    parts: ['अं', 'गूठी'],
+    meaning: 'उँगली में पहनने की अंगूठी',
+    audioKey: 'hindi_wb_anguthi',
+    speech: 'अं, गूठी, अंगूठी! उँगली में चमकती हुई अंगूठी पहनते हैं. शाबाश बच्चों!',
+  },
+  मंगल: {
+    word: 'मंगल',
+    parts: ['मं', 'गल'],
+    meaning: 'मंगलवार / शुभ और कल्याणकारी',
+    audioKey: 'hindi_wb_mangal',
+    speech: 'मं, गल, मंगल! मंगल मतलब शुभ और मंगलवार का दिन. शाबाश बच्चों!',
+  },
+  मंदिर: {
+    word: 'मंदिर',
+    parts: ['मं', 'दिर'],
+    meaning: 'पूजा करने का पवित्र मंदिर',
+    audioKey: 'hindi_wb_mandir',
+    speech: 'मं, दिर, मंदिर! मंदिर में भगवान की पूजा और आरती होती है. शाबाश बच्चों!',
+  },
+  मंजन: {
+    word: 'मंजन',
+    parts: ['मं', 'जन'],
+    meaning: 'दाँत साफ करने का मंजन',
+    audioKey: 'hindi_wb_manjan',
+    speech: 'मं, जन, मंजन! रोज़ सुबह दाँतों पर मंजन करना चाहिए. शाबाश बच्चों!',
+  },
+  मंजिल: {
+    word: 'मंजिल',
+    parts: ['मं', 'जिल'],
+    meaning: 'लक्ष्य / घर की मंजिल',
+    audioKey: 'hindi_wb_manzil',
+    speech: 'मं, जिल, मंजिल! मेहनत करने वालों को अपनी मंजिल ज़रूर मिलती है. शाबाश बच्चों!',
+  },
+  पंछी: {
+    word: 'पंछी',
+    parts: ['पं', 'छी'],
+    meaning: 'आसमान में उड़ने वाले पक्षी',
+    audioKey: 'hindi_wb_panchhi',
+    speech: 'पं, छी, पंछी! नीले आसमान में पंछी उड़ते हैं. शाबाश बच्चों!',
+  },
+  पंखा: {
+    word: 'पंखा',
+    parts: ['पं', 'खा'],
+    meaning: 'ठंडी हवा देने वाला पंखा',
+    audioKey: 'hindi_wb_pankha',
+    speech: 'पं, खा, पंखा! गर्मी में पंखा हमें ठंडी हवा देता है. शाबाश बच्चों!',
+  },
+  पंजर: {
+    word: 'पंजर',
+    parts: ['पं', 'जर'],
+    meaning: 'हड्डियों का ढाँचा / पिंजर',
+    audioKey: 'hindi_wb_panjar',
+    speech: 'पं, जर, पंजर! शाबाश बच्चों!',
+  },
+  पंकज: {
+    word: 'पंकज',
+    parts: ['पं', 'कज'],
+    meaning: 'कमल का सुंदर फूल / पंकज',
+    audioKey: 'hindi_wb_pankaj',
+    speech: 'पं, कज, पंकज! पंकज का मतलब कमल का फूल होता है. शाबाश बच्चों!',
+  },
+  अंक: {
+    word: 'अंक',
+    parts: ['अं', 'क'],
+    meaning: 'गिनती के नंबर / अंक',
+    audioKey: 'hindi_wb_ank',
+    speech: 'अं, क, अंक! एक, दो, तीन गिनती के अंक हैं. शाबाश बच्चों!',
+  },
+  अंकुर: {
+    word: 'अंकुर',
+    parts: ['अं', 'कुर'],
+    meaning: 'बीज से निकलता छोटा पौधा',
+    audioKey: 'hindi_wb_ankur',
+    speech: 'अं, कुर, अंकुर! मिट्टी में बीज बोने पर छोटा-सा अंकुर फूटता है. शाबाश बच्चों!',
+  },
+  अंग: {
+    word: 'अंग',
+    parts: ['अं', 'ग'],
+    meaning: 'शरीर के भाग / अंग',
+    audioKey: 'hindi_wb_ang',
+    speech: 'अं, ग, अंग! हाथ, पैर, आँख, कान हमारे शरीर के अंग हैं. शाबाश बच्चों!',
+  },
+  अंडा: {
+    word: 'अंडा',
+    parts: ['अं', 'डा'],
+    meaning: 'सफेद गोल अंडा',
+    audioKey: 'hindi_wb_anda',
+    speech: 'अं, डा, अंडा! चिड़िया घोंसले में अंडा देती है. शाबाश बच्चों!',
+  },
+
+  // Level 13 (Ah ki Matra / Visarga words: left + right)
+  अतः: {
+    word: 'अतः',
+    parts: ['अ', 'तः'],
+    meaning: 'इसलिए / इस कारण',
+    audioKey: 'hindi_wb_atah',
+    speech: 'अ, तः, अतः! अतः मतलब इसलिए. शाबाश बच्चों!',
+  },
+  प्रातः: {
+    word: 'प्रातः',
+    parts: ['प्रा', 'तः'],
+    meaning: 'सुबह / भोर का समय',
+    audioKey: 'hindi_wb_pratah',
+    speech: 'प्रा, तः, प्रातः! हमें प्रातः जल्दी उठना चाहिए. शाबाश बच्चों!',
+  },
+  स्वतः: {
+    word: 'स्वतः',
+    parts: ['स्व', 'तः'],
+    meaning: 'अपने आप / स्वयं',
+    audioKey: 'hindi_wb_swatah',
+    speech: 'स्व, तः, स्वतः! स्वतः मतलब अपने आप. शाबाश बच्चों!',
+  },
+  अंततः: {
+    word: 'अंततः',
+    parts: ['अंत', 'तः'],
+    meaning: 'आखिर में / अंत में',
+    audioKey: 'hindi_wb_antatah',
+    speech: 'अंत, तः, अंततः! अंततः मतलब आखिर में. शाबाश बच्चों!',
+  },
+  फलतः: {
+    word: 'फलतः',
+    parts: ['फल', 'तः'],
+    meaning: 'परिणामस्वरूप / नतीजतन',
+    audioKey: 'hindi_wb_faltah',
+    speech: 'फल, तः, फलतः! अच्छी मेहनत का परिणाम फलतः सफलता होता है. शाबाश बच्चों!',
+  },
+  मुलतः: {
+    word: 'मुलतः',
+    parts: ['मुल', 'तः'],
+    meaning: 'असल में / मूल रूप से',
+    audioKey: 'hindi_wb_multah',
+    speech: 'मुल, तः, मूलतः! शाबाश बच्चों!',
+  },
+  विशेषतः: {
+    word: 'विशेषतः',
+    parts: ['विशेष', 'तः'],
+    meaning: 'खास तौर पर',
+    audioKey: 'hindi_wb_visheshtah',
+    speech: 'विशेष, तः, विशेषतः! विशेषतः मतलब खास तौर पर. शाबाश बच्चों!',
+  },
+  मुख्यतः: {
+    word: 'मुख्यतः',
+    parts: ['मुख्य', 'तः'],
+    meaning: 'मुख्य रूप से',
+    audioKey: 'hindi_wb_mukhyatah',
+    speech: 'मुख्य, तः, मुख्यतः! मुख्यतः मतलब मुख्य रूप से. शाबाश बच्चों!',
+  },
+  नमः: {
+    word: 'नमः',
+    parts: ['न', 'मः'],
+    meaning: 'प्रणाम / नमन',
+    audioKey: 'hindi_wb_namah',
+    speech: 'न, मः, नमः! नमः मतलब प्रणाम या नमस्कार. शाबाश बच्चों!',
+  },
+  रामः: {
+    word: 'रामः',
+    parts: ['रा', 'मः'],
+    meaning: 'श्री राम',
+    audioKey: 'hindi_wb_ramah',
+    speech: 'रा, मः, रामः! शाबाश बच्चों!',
+  },
+  नमामः: {
+    word: 'नमामः',
+    parts: ['नमा', 'मः'],
+    meaning: 'हम प्रणाम करते हैं',
+    audioKey: 'hindi_wb_namamah',
+    speech: 'नमा, मः, नमामः! हम सब मिलकर प्रणाम करते हैं. शाबाश बच्चों!',
+  },
+  श्यामः: {
+    word: 'श्यामः',
+    parts: ['श्या', 'मः'],
+    meaning: 'श्री कृष्ण / श्याम',
+    audioKey: 'hindi_wb_shyamah',
+    speech: 'श्या, मः, श्यामः! शाबाश बच्चों!',
+  },
+  क्रमशः: {
+    word: 'क्रमशः',
+    parts: ['क्रम', 'शः'],
+    meaning: 'एक के बाद एक / सिलसिलेवार',
+    audioKey: 'hindi_wb_kramshah',
+    speech: 'क्रम, शः, क्रमशः! क्रमशः मतलब एक के बाद एक. शाबाश बच्चों!',
+  },
+  कलशः: {
+    word: 'कलशः',
+    parts: ['कल', 'शः'],
+    meaning: 'पूजा का मंगल कलश',
+    audioKey: 'hindi_wb_kalashah',
+    speech: 'कल, शः, कलशः! शाबाश बच्चों!',
+  },
+  गणेशः: {
+    word: 'गणेशः',
+    parts: ['गणे', 'शः'],
+    meaning: 'श्री गणेश जी',
+    audioKey: 'hindi_wb_ganeshah',
+    speech: 'गणे, शः, गणेशः! शाबाश बच्चों!',
+  },
+  महेशः: {
+    word: 'महेशः',
+    parts: ['महे', 'शः'],
+    meaning: 'भगवान शिव / महेश',
+    audioKey: 'hindi_wb_maheshah',
+    speech: 'महे, शः, महेशः! शाबाश बच्चों!',
   },
 };
