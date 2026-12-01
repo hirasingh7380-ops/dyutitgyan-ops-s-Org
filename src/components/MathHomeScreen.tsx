@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, Volume2, VolumeX, Sparkles, ArrowLeft, Trophy, MousePointerClick, Hash, GitCommit } from 'lucide-react';
+import { Play, Volume2, VolumeX, Sparkles, ArrowLeft, Trophy, MousePointerClick, Hash, GitCommit, BookOpen } from 'lucide-react';
 import { motion } from 'motion/react';
 import { sounds } from '../utils/audio';
 import { MathGameMode } from '../types';
@@ -54,7 +54,7 @@ export const MathHomeScreen: React.FC<MathHomeScreenProps> = ({
 
           <div className="flex items-center gap-1 bg-black/60 px-2.5 sm:px-3 py-1 rounded-full border border-white/20">
             <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-yellow-300" />
-            <span className="text-[11px] sm:text-sm font-bold text-yellow-300">गणित: 4 खेल (1 से 50)</span>
+            <span className="text-[11px] sm:text-sm font-bold text-yellow-300">गणित: 5 खेल (1 से 50)</span>
           </div>
 
           <div className="hidden sm:flex items-center gap-1.5 bg-blue-950/70 px-2.5 py-1 rounded-full border border-blue-400/50 text-blue-200 text-xs font-medium">
@@ -107,14 +107,14 @@ export const MathHomeScreen: React.FC<MathHomeScreenProps> = ({
           1 से 50 तक संख्याएं सीखें, खाली स्थान भरें, शब्द मिलाएं और गुब्बारे फोड़ें!
         </p>
 
-        {/* 4 Game Modes Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3.5 w-full max-w-5xl mt-2.5 sm:mt-4">
+        {/* 5 Game Modes Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3 w-full max-w-6xl mt-2.5 sm:mt-4">
           {/* Card 1: अंक पहचान (1 - 50 Click Number Game) */}
           <motion.div
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => handleSelectMode('MATH_CLICK_NUMBER')}
-            className="group relative cursor-pointer bg-gradient-to-br from-blue-700/90 to-indigo-900/90 backdrop-blur-md border-2 sm:border-3 border-blue-400/80 hover:border-yellow-300 rounded-2xl p-2.5 sm:p-3.5 text-left shadow-xl transition-all flex flex-col justify-between"
+            className="group relative cursor-pointer bg-gradient-to-br from-blue-700/90 to-indigo-900/90 backdrop-blur-md border-2 sm:border-3 border-blue-400/80 hover:border-yellow-300 rounded-2xl p-2.5 sm:p-3 text-left shadow-xl transition-all flex flex-col justify-between"
           >
             <div className="flex items-center justify-between mb-1.5">
               <span className="bg-yellow-400 text-blue-950 text-[9px] sm:text-[11px] font-black px-2 py-0.5 rounded-full shadow-sm">
@@ -135,6 +135,37 @@ export const MathHomeScreen: React.FC<MathHomeScreenProps> = ({
             </div>
 
             <div className="mt-2 pt-1.5 border-t border-blue-400/30 flex items-center justify-between text-xs font-bold text-yellow-300">
+              <span>Play</span>
+              <Play className="w-3 h-3 fill-yellow-300 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </motion.div>
+
+          {/* Card 2: 1 - 20 Spelling Click Game */}
+          <motion.div
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={() => handleSelectMode('MATH_SPELLING_CLICK')}
+            className="group relative cursor-pointer bg-gradient-to-br from-rose-600/90 to-pink-900/90 backdrop-blur-md border-2 sm:border-3 border-rose-300/80 hover:border-yellow-300 rounded-2xl p-2.5 sm:p-3 text-left shadow-xl transition-all flex flex-col justify-between"
+          >
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="bg-yellow-400 text-rose-950 text-[9px] sm:text-[11px] font-black px-2 py-0.5 rounded-full shadow-sm">
+                One – Twenty
+              </span>
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-rose-500/40 border border-rose-300/50 flex items-center justify-center text-yellow-300">
+                <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              </div>
+            </div>
+
+            <div>
+              <h2 className="text-sm sm:text-base font-black text-white group-hover:text-yellow-300 transition-colors">
+                1–20 Spelling
+              </h2>
+              <p className="text-[10px] sm:text-[11px] text-rose-100 mt-0.5 line-clamp-2">
+                O, N, E — One मीन्स एक! क्लिक करके स्पेलिंग सीखें।
+              </p>
+            </div>
+
+            <div className="mt-2 pt-1.5 border-t border-rose-400/30 flex items-center justify-between text-xs font-bold text-yellow-300">
               <span>Play</span>
               <Play className="w-3 h-3 fill-yellow-300 group-hover:translate-x-1 transition-transform" />
             </div>

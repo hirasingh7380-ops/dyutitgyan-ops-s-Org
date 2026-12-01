@@ -7,6 +7,7 @@ interface MathClickNumberStageProps {
   soundEnabled: boolean;
   onToggleSound: () => void;
   onBack: () => void;
+  onOpenSpelling?: () => void;
 }
 
 interface NumberInfo {
@@ -59,6 +60,7 @@ export const MathClickNumberStage: React.FC<MathClickNumberStageProps> = ({
   soundEnabled,
   onToggleSound,
   onBack,
+  onOpenSpelling,
 }) => {
   // Page 0 = Numbers 1 to 25; Page 1 = Numbers 26 to 50
   const [pageIndex, setPageIndex] = useState<number>(0);
@@ -145,6 +147,17 @@ export const MathClickNumberStage: React.FC<MathClickNumberStageProps> = ({
           >
             26 से 50 (Part 2)
           </button>
+          {onOpenSpelling && (
+            <button
+              onClick={() => {
+                sounds.playSnap(soundEnabled);
+                onOpenSpelling();
+              }}
+              className="px-2.5 sm:px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r from-rose-500 to-pink-600 text-yellow-200 hover:brightness-110 transition-all cursor-pointer ml-1 border border-yellow-300/70"
+            >
+              1–20 Spelling
+            </button>
+          )}
         </div>
 
         {/* Score & Sound */}

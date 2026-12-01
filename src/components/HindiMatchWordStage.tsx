@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sparkles, Check, ArrowLeft, Trophy, Play } from 'lucide-react';
+import { Sparkles, Check, Play } from 'lucide-react';
 import { sounds } from '../utils/audio';
-import { HINDI_MATCH_LEVELS, HindiMatchItem, HindiMatchLevel } from '../data/hindiWordData';
+import { HINDI_MATCH_LEVELS, HindiMatchItem } from '../data/hindiWordData';
 
 import appleImg from '../assets/images/shiny_red_apple_1785687700388.jpg';
 import mangoImg from '../assets/images/fresh_mango_3d_1785735420713.jpg';
@@ -28,518 +28,108 @@ import ediImg from '../assets/images/edi_heel_real_1789055248369.jpg';
 import auratMaaImg from '../assets/images/aurat_maa_real_1789055263893.jpg';
 import shatkonImg from '../assets/images/shatkon_hexagon_1789055297870.jpg';
 
+import oonImg from '../assets/images/real_oon.jpg';
+import ainakImg from '../assets/images/real_ainak.jpg';
+import pratahImg from '../assets/images/real_pratah.jpg';
+import gamlaImg from '../assets/images/real_gamla.jpg';
+import chammachImg from '../assets/images/real_chammach.jpg';
+import jahazImg from '../assets/images/real_jahaz.jpg';
+import jhandaImg from '../assets/images/real_jhanda.jpg';
+import thattheraImg from '../assets/images/real_thatthera.jpg';
+import damruImg from '../assets/images/real_damru.jpg';
+import dhakkanImg from '../assets/images/real_dhakkan.jpg';
+import tarboojImg from '../assets/images/real_tarbooj.jpg';
+import thermasImg from '../assets/images/real_thermas.jpg';
+import dawatImg from '../assets/images/real_dawat.jpg';
+import dhanushImg from '../assets/images/real_dhanush.jpg';
+import nalImg from '../assets/images/real_nal.jpg';
+import battakhImg from '../assets/images/real_battakh.jpg';
+import bhaluImg from '../assets/images/real_bhalu.jpg';
+import yagyaImg from '../assets/images/real_yagya.jpg';
+import rathImg from '../assets/images/real_rath.jpg';
+import lattooImg from '../assets/images/real_lattoo.jpg';
+import vakImg from '../assets/images/real_vak.jpg';
+import shaljamImg from '../assets/images/real_shaljam.jpg';
+import kshatriyaImg from '../assets/images/real_kshatriya.jpg';
+import trishulImg from '../assets/images/real_trishul.jpg';
+
 interface HindiMatchWordStageProps {
   soundEnabled: boolean;
   onHome: () => void;
   onToggleSound: () => void;
 }
 
-// 100% Realistic image illustrations for all Hindi objects
-const HindiIllustration: React.FC<{ type: string; wordName: string }> = ({ type, wordName }) => {
-  const photoMap: Record<string, string> = {
-    // स्वर (Swar) - Realistic Photos
-    anar: pomegranateImg,
-    aam: mangoImg,
-    imli: tamarindImg,
-    eekh: sugarcaneImg,
-    ullu: owlImg,
-    oon: 'https://images.unsplash.com/photo-1584992236310-6edddc08acff?w=400&auto=format&fit=crop&q=80',
-    rishi: rishiMuniImg,
-    edi: ediImg,
-    aidi: ediImg,
-    ainak: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&auto=format&fit=crop&q=80',
-    okhli: okhliImg,
-    aurat: auratMaaImg,
-    angoor: grapesImg,
+const PHOTO_MAP: Record<string, { src: string; mode: 'cover' | 'contain' }> = {
+  // स्वर (Swar: अ - अः)
+  anar: { src: pomegranateImg, mode: 'cover' },
+  aam: { src: mangoImg, mode: 'contain' },
+  imli: { src: tamarindImg, mode: 'cover' },
+  eekh: { src: sugarcaneImg, mode: 'cover' },
+  ullu: { src: owlImg, mode: 'cover' },
+  oon: { src: oonImg, mode: 'contain' },
+  rishi: { src: rishiMuniImg, mode: 'cover' },
+  edi: { src: ediImg, mode: 'cover' },
+  ainak: { src: ainakImg, mode: 'contain' },
+  okhli: { src: okhliImg, mode: 'cover' },
+  aurat: { src: auratMaaImg, mode: 'cover' },
+  angoor: { src: grapesImg, mode: 'contain' },
+  pratah: { src: pratahImg, mode: 'cover' },
 
-    // व्यंजन (Vyanjan) - Realistic Photos
-    kabootar: pigeonImg,
-    khargosh: rabbitImg,
-    gamla: 'https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=400&auto=format&fit=crop&q=80',
-    ghadi: watchImg,
-    chammach: 'https://images.unsplash.com/photo-1619472348577-4b7ebec8ee5a?w=400&auto=format&fit=crop&q=80',
-    chhatri: umbrellaImg,
-    jahaz: 'https://images.unsplash.com/photo-1548574505-5e239809ee19?w=400&auto=format&fit=crop&q=80',
-    jhanda: 'https://images.unsplash.com/photo-1532375810709-75b1da00537c?w=400&auto=format&fit=crop&q=80',
-    tamatar: tomatoImg,
-    thatthera: 'https://images.unsplash.com/photo-1584905066893-7d5c142ba4e1?w=400&auto=format&fit=crop&q=80',
-    damru: 'https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?w=400&auto=format&fit=crop&q=80',
-    dhakkan: 'https://images.unsplash.com/photo-1584269600464-37b1b58a9fe7?w=400&auto=format&fit=crop&q=80',
-    tarbooj: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400&auto=format&fit=crop&q=80',
-    thermas: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=400&auto=format&fit=crop&q=80',
-    dawat: 'https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?w=400&auto=format&fit=crop&q=80',
-    dhanush: 'https://images.unsplash.com/photo-1511367461989-f85a21fda167?w=400&auto=format&fit=crop&q=80',
-    nal: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=400&auto=format&fit=crop&q=80',
-    patang: kiteImg,
-    phal: orangeImg,
-    battakh: 'https://images.unsplash.com/photo-1555857385-802f1b0a0f73?w=400&auto=format&fit=crop&q=80',
-    bhalu: 'https://images.unsplash.com/photo-1530595467537-0b5996c41f2d?w=400&auto=format&fit=crop&q=80',
-    machhli: fishImg,
-    yagya: 'https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?w=400&auto=format&fit=crop&q=80',
-    rath: 'https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?w=400&auto=format&fit=crop&q=80',
-    lattoo: 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?w=400&auto=format&fit=crop&q=80',
-    vak: 'https://images.unsplash.com/photo-1548767797-d8c844163c4c?w=400&auto=format&fit=crop&q=80',
-    seb: appleImg,
-    shatkon: shatkonImg,
-    haathi: elephantImg,
-    shaljam: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=400&auto=format&fit=crop&q=80',
-    kshatriya: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=400&auto=format&fit=crop&q=80',
-    trishul: 'https://images.unsplash.com/photo-1567095761054-7a02e69e5c43?w=400&auto=format&fit=crop&q=80',
-    gyani: 'https://images.unsplash.com/photo-1532012164546-f432f2e3edd4?w=400&auto=format&fit=crop&q=80',
-  };
+  // व्यंजन (Vyanjan: क - त्र)
+  kabootar: { src: pigeonImg, mode: 'cover' },
+  khargosh: { src: rabbitImg, mode: 'cover' },
+  gamla: { src: gamlaImg, mode: 'contain' },
+  ghadi: { src: watchImg, mode: 'contain' },
+  chammach: { src: chammachImg, mode: 'contain' },
+  chhatri: { src: umbrellaImg, mode: 'contain' },
+  jahaz: { src: jahazImg, mode: 'cover' },
+  jhanda: { src: jhandaImg, mode: 'cover' },
+  tamatar: { src: tomatoImg, mode: 'cover' },
+  thatthera: { src: thattheraImg, mode: 'cover' },
+  damru: { src: damruImg, mode: 'contain' },
+  dhakkan: { src: dhakkanImg, mode: 'contain' },
+  tarbooj: { src: tarboojImg, mode: 'contain' },
+  thermas: { src: thermasImg, mode: 'contain' },
+  dawat: { src: dawatImg, mode: 'contain' },
+  dhanush: { src: dhanushImg, mode: 'contain' },
+  nal: { src: nalImg, mode: 'contain' },
+  patang: { src: kiteImg, mode: 'contain' },
+  phal: { src: orangeImg, mode: 'contain' },
+  battakh: { src: battakhImg, mode: 'contain' },
+  bhalu: { src: bhaluImg, mode: 'contain' },
+  machhli: { src: fishImg, mode: 'contain' },
+  yagya: { src: yagyaImg, mode: 'contain' },
+  rath: { src: rathImg, mode: 'contain' },
+  lattoo: { src: lattooImg, mode: 'contain' },
+  vak: { src: vakImg, mode: 'contain' },
+  shaljam: { src: shaljamImg, mode: 'contain' },
+  shatkon: { src: shatkonImg, mode: 'cover' },
+  seb: { src: appleImg, mode: 'contain' },
+  haathi: { src: elephantImg, mode: 'contain' },
+  kshatriya: { src: kshatriyaImg, mode: 'contain' },
+  trishul: { src: trishulImg, mode: 'contain' },
+};
 
-  if (photoMap[type]) {
+const HindiRealObjectImage: React.FC<{ type: string; wordName: string }> = ({ type, wordName }) => {
+  const entry = PHOTO_MAP[type];
+  if (entry) {
     return (
       <img
-        src={photoMap[type]}
+        src={entry.src}
         alt={wordName}
         referrerPolicy="no-referrer"
-        className="w-full h-full object-cover rounded-xl pointer-events-none drop-shadow-md"
+        className={`w-full h-full ${
+          entry.mode === 'contain' ? 'object-contain bg-white p-0.5' : 'object-cover'
+        } rounded-lg sm:rounded-xl pointer-events-none drop-shadow-sm`}
       />
     );
   }
 
-  // Custom vector graphics for classic Hindi Varnamala items
-  switch (type) {
-    case 'anar':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <circle cx="50" cy="54" r="36" fill="#dc2626" />
-          <circle cx="50" cy="54" r="32" fill="#ef4444" />
-          {/* Pomegranate Crown */}
-          <polygon points="40,22 45,12 50,18 55,12 60,22 50,26" fill="#b91c1c" />
-          {/* Shiny Seeds Inside */}
-          <circle cx="42" cy="48" r="5" fill="#fef2f2" opacity="0.85" />
-          <circle cx="55" cy="46" r="4.5" fill="#fef2f2" opacity="0.85" />
-          <circle cx="48" cy="62" r="4" fill="#fef2f2" opacity="0.8" />
-        </svg>
-      );
-
-    case 'imli':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          {/* Curved Tamarind Pod */}
-          <path d="M 25 75 C 30 50, 45 35, 75 25 C 80 40, 50 65, 30 85 Z" fill="#854d0e" />
-          <circle cx="38" cy="62" r="9" fill="#a16207" />
-          <circle cx="52" cy="48" r="9" fill="#a16207" />
-          <circle cx="66" cy="35" r="8" fill="#a16207" />
-          <path d="M 75 25 Q 85 20, 88 15" stroke="#4d7c0f" strokeWidth="4" fill="none" />
-        </svg>
-      );
-
-    case 'eekh':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          {/* Sugarcane stalks */}
-          <rect x="42" y="15" width="16" height="72" rx="4" fill="#15803d" />
-          <line x1="42" y1="32" x2="58" y2="32" stroke="#facc15" strokeWidth="3" />
-          <line x1="42" y1="52" x2="58" y2="52" stroke="#facc15" strokeWidth="3" />
-          <line x1="42" y1="70" x2="58" y2="70" stroke="#facc15" strokeWidth="3" />
-          {/* Leaves */}
-          <path d="M 50 15 C 30 5, 20 15, 10 20" stroke="#22c55e" strokeWidth="4" fill="none" />
-          <path d="M 50 15 C 70 5, 80 15, 90 20" stroke="#22c55e" strokeWidth="4" fill="none" />
-        </svg>
-      );
-
-    case 'ullu':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          {/* Owl body */}
-          <ellipse cx="50" cy="55" rx="30" ry="36" fill="#854d0e" />
-          <ellipse cx="50" cy="60" rx="20" ry="24" fill="#fef08a" />
-          {/* Big Owl Eyes */}
-          <circle cx="38" cy="42" r="14" fill="#fff" stroke="#451a03" strokeWidth="2" />
-          <circle cx="62" cy="42" r="14" fill="#fff" stroke="#451a03" strokeWidth="2" />
-          <circle cx="38" cy="42" r="6" fill="#000" />
-          <circle cx="62" cy="42" r="6" fill="#000" />
-          <circle cx="36" cy="40" r="2.5" fill="#fff" />
-          <circle cx="60" cy="40" r="2.5" fill="#fff" />
-          {/* Beak & Ears */}
-          <polygon points="46,49 54,49 50,58" fill="#ea580c" />
-          <polygon points="26,30 35,20 40,32" fill="#78350f" />
-          <polygon points="74,30 65,20 60,32" fill="#78350f" />
-        </svg>
-      );
-
-    case 'oon':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          {/* Ball of Wool */}
-          <circle cx="50" cy="52" r="32" fill="#db2777" />
-          <path d="M 28 40 Q 50 30, 72 40" stroke="#fbcfe8" strokeWidth="4" fill="none" />
-          <path d="M 22 55 Q 50 70, 78 55" stroke="#fbcfe8" strokeWidth="4" fill="none" />
-          <path d="M 38 25 Q 65 52, 40 80" stroke="#fbcfe8" strokeWidth="4" fill="none" />
-          {/* Needles */}
-          <line x1="18" y1="18" x2="78" y2="82" stroke="#cbd5e1" strokeWidth="4" strokeLinecap="round" />
-          <circle cx="18" cy="18" r="5" fill="#f59e0b" />
-        </svg>
-      );
-
-    case 'rishi':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <circle cx="50" cy="48" r="38" fill="#fef3c7" />
-          {/* Sage Head & Saffron Robe */}
-          <circle cx="50" cy="40" r="16" fill="#fed7aa" />
-          <path d="M 30 85 Q 50 60, 70 85" fill="#ea580c" />
-          {/* Sage Long Beard */}
-          <path d="M 40 46 Q 50 75, 60 46 Z" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
-          {/* Top knot bun */}
-          <circle cx="50" cy="22" r="8" fill="#7c2d12" />
-          <ellipse cx="50" cy="38" rx="2" ry="4" fill="#ea580c" />
-        </svg>
-      );
-
-    case 'edi':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <path d="M 30 20 L 30 65 Q 30 85, 55 85 Q 85 85, 85 70 Q 85 58, 65 58 L 52 58 L 52 20 Z" fill="#fbcfe8" stroke="#db2777" strokeWidth="3" />
-          <circle cx="42" cy="74" r="7" fill="#f43f5e" />
-        </svg>
-      );
-
-    case 'ainak':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          {/* Spectacles / Glasses */}
-          <circle cx="34" cy="50" r="18" fill="#e0f2fe" stroke="#0284c7" strokeWidth="5" />
-          <circle cx="66" cy="50" r="18" fill="#e0f2fe" stroke="#0284c7" strokeWidth="5" />
-          <path d="M 48 50 Q 50 44, 52 50" stroke="#0284c7" strokeWidth="5" fill="none" />
-          <line x1="16" y1="46" x2="6" y2="40" stroke="#0284c7" strokeWidth="4" />
-          <line x1="84" y1="46" x2="94" y2="40" stroke="#0284c7" strokeWidth="4" />
-        </svg>
-      );
-
-    case 'okhli':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          {/* Mortar */}
-          <path d="M 28 35 L 72 35 L 64 80 L 36 80 Z" fill="#78350f" stroke="#fef08a" strokeWidth="2" />
-          <ellipse cx="50" cy="35" rx="22" ry="8" fill="#92400e" />
-          {/* Pestle */}
-          <line x1="50" y1="18" x2="50" y2="60" stroke="#d97706" strokeWidth="8" strokeLinecap="round" />
-        </svg>
-      );
-
-    case 'aurat':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          {/* Indian Woman in Sari */}
-          <circle cx="50" cy="50" r="38" fill="#fdf2f8" />
-          <circle cx="50" cy="38" r="16" fill="#fed7aa" />
-          <circle cx="50" cy="35" r="3" fill="#dc2626" />
-          <path d="M 25 85 Q 50 55, 75 85" fill="#db2777" />
-          <path d="M 36 26 Q 50 16, 64 26" fill="#1e1b4b" />
-        </svg>
-      );
-
-    case 'kabootar':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <ellipse cx="52" cy="58" rx="28" ry="22" fill="#64748b" />
-          <circle cx="32" cy="40" r="14" fill="#94a3b8" />
-          <polygon points="18,42 26,38 26,46" fill="#f97316" />
-          <circle cx="30" cy="38" r="3" fill="#000" />
-          <circle cx="31" cy="37" r="1" fill="#fff" />
-          <path d="M 45 55 Q 65 50, 78 72" fill="#475569" />
-        </svg>
-      );
-
-    case 'khargosh':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          {/* Rabbit */}
-          <circle cx="50" cy="62" r="24" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
-          <circle cx="50" cy="45" r="18" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
-          {/* Long Ears */}
-          <ellipse cx="42" cy="20" rx="6" ry="16" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
-          <ellipse cx="42" cy="20" rx="3.5" ry="11" fill="#fbcfe8" />
-          <ellipse cx="58" cy="20" rx="6" ry="16" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
-          <ellipse cx="58" cy="20" rx="3.5" ry="11" fill="#fbcfe8" />
-          <circle cx="44" cy="43" r="3" fill="#db2777" />
-          <circle cx="56" cy="43" r="3" fill="#db2777" />
-          <polygon points="48,50 52,50 50,53" fill="#f43f5e" />
-        </svg>
-      );
-
-    case 'gamla':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          {/* Pot */}
-          <polygon points="30,55 70,55 64,88 36,88" fill="#ea580c" />
-          <rect x="26" y="48" width="48" height="8" rx="2" fill="#c2410c" />
-          {/* Flower */}
-          <circle cx="50" cy="30" r="10" fill="#facc15" />
-          <circle cx="50" cy="18" r="8" fill="#ec4899" />
-          <circle cx="62" cy="30" r="8" fill="#ec4899" />
-          <circle cx="50" cy="42" r="8" fill="#ec4899" />
-          <circle cx="38" cy="30" r="8" fill="#ec4899" />
-        </svg>
-      );
-
-    case 'chammach':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <ellipse cx="32" cy="32" rx="16" ry="20" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="3" transform="rotate(-30 32 32)" />
-          <line x1="42" y1="42" x2="82" y2="82" stroke="#94a3b8" strokeWidth="7" strokeLinecap="round" />
-          <line x1="42" y1="42" x2="82" y2="82" stroke="#f8fafc" strokeWidth="3" strokeLinecap="round" />
-        </svg>
-      );
-
-    case 'jahaz':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          {/* Water */}
-          <path d="M 10 75 Q 30 70, 50 75 T 90 75" stroke="#0284c7" strokeWidth="5" fill="none" />
-          {/* Ship */}
-          <polygon points="20,60 80,60 70,75 30,75" fill="#b91c1c" />
-          <rect x="35" y="40" width="30" height="20" fill="#ffffff" />
-          <rect x="42" y="24" width="10" height="16" fill="#f59e0b" />
-          <circle cx="42" cy="50" r="3" fill="#0284c7" />
-          <circle cx="58" cy="50" r="3" fill="#0284c7" />
-        </svg>
-      );
-
-    case 'jhanda':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          {/* Pole */}
-          <line x1="28" y1="15" x2="28" y2="88" stroke="#64748b" strokeWidth="5" strokeLinecap="round" />
-          {/* Indian Tiranga Flag */}
-          <rect x="29" y="20" width="48" height="12" fill="#ea580c" />
-          <rect x="29" y="32" width="48" height="12" fill="#ffffff" />
-          <rect x="29" y="44" width="48" height="12" fill="#16a34a" />
-          <circle cx="53" cy="38" r="4.5" fill="none" stroke="#1e3a8a" strokeWidth="1.5" />
-        </svg>
-      );
-
-    case 'tamatar':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <circle cx="50" cy="55" r="34" fill="#dc2626" />
-          <circle cx="42" cy="45" r="7" fill="#fca5a5" opacity="0.6" />
-          <polygon points="50,22 45,30 35,26 42,35 34,42 45,40 50,48 55,40 66,42 58,35 65,26 55,30" fill="#15803d" />
-          <line x1="50" y1="22" x2="50" y2="14" stroke="#15803d" strokeWidth="4" strokeLinecap="round" />
-        </svg>
-      );
-
-    case 'thatthera':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          {/* Metal Utensil */}
-          <ellipse cx="50" cy="62" rx="30" ry="24" fill="#d97706" />
-          <ellipse cx="50" cy="44" rx="18" ry="6" fill="#b45309" />
-          {/* Hammer */}
-          <line x1="20" y1="25" x2="55" y2="45" stroke="#78350f" strokeWidth="5" />
-          <rect x="14" y="20" width="16" height="10" fill="#64748b" transform="rotate(30 22 25)" />
-        </svg>
-      );
-
-    case 'damru':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          {/* Shiva's Damru */}
-          <polygon points="25,25 75,25 50,52" fill="#b91c1c" stroke="#fef08a" strokeWidth="2" />
-          <polygon points="25,80 75,80 50,52" fill="#b91c1c" stroke="#fef08a" strokeWidth="2" />
-          <ellipse cx="50" cy="25" rx="25" ry="7" fill="#fef08a" />
-          <ellipse cx="50" cy="80" rx="25" ry="7" fill="#fef08a" />
-          <circle cx="50" cy="52" r="6" fill="#f59e0b" />
-        </svg>
-      );
-
-    case 'dhakkan':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <ellipse cx="50" cy="58" rx="38" ry="18" fill="#94a3b8" stroke="#475569" strokeWidth="3" />
-          <ellipse cx="50" cy="54" rx="28" ry="12" fill="#cbd5e1" />
-          <circle cx="50" cy="38" r="8" fill="#ef4444" />
-          <line x1="50" y1="38" x2="50" y2="50" stroke="#475569" strokeWidth="4" />
-        </svg>
-      );
-
-    case 'tarbooj':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          {/* Watermelon slice */}
-          <path d="M 15 45 Q 50 90, 85 45 Z" fill="#15803d" />
-          <path d="M 20 45 Q 50 82, 80 45 Z" fill="#fef08a" />
-          <path d="M 23 45 Q 50 76, 77 45 Z" fill="#ef4444" />
-          {/* Seeds */}
-          <circle cx="42" cy="54" r="2.5" fill="#000" />
-          <circle cx="58" cy="54" r="2.5" fill="#000" />
-          <circle cx="50" cy="62" r="2.5" fill="#000" />
-        </svg>
-      );
-
-    case 'thermas':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <rect x="36" y="28" width="28" height="54" rx="8" fill="#0284c7" stroke="#38bdf8" strokeWidth="2" />
-          <rect x="42" y="16" width="16" height="12" rx="3" fill="#f59e0b" />
-          <path d="M 36 42 Q 22 55, 36 68" stroke="#f59e0b" strokeWidth="4" fill="none" />
-        </svg>
-      );
-
-    case 'dawat':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <polygon points="32,45 68,45 62,82 38,82" fill="#1e3a8a" />
-          <rect x="38" y="34" width="24" height="11" rx="2" fill="#f59e0b" />
-          {/* Feather Quill */}
-          <path d="M 72 20 Q 55 45, 52 50" stroke="#f8fafc" strokeWidth="4" fill="none" />
-        </svg>
-      );
-
-    case 'dhanush':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          {/* Bow */}
-          <path d="M 25 20 Q 65 50, 25 80" stroke="#d97706" strokeWidth="6" fill="none" />
-          <line x1="25" y1="20" x2="25" y2="80" stroke="#f8fafc" strokeWidth="2" />
-          {/* Arrow */}
-          <line x1="20" y1="50" x2="80" y2="50" stroke="#ef4444" strokeWidth="3" />
-          <polygon points="80,50 70,44 72,50 70,56" fill="#ef4444" />
-        </svg>
-      );
-
-    case 'nal':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <path d="M 25 45 L 60 45 L 60 62" stroke="#64748b" strokeWidth="10" fill="none" strokeLinecap="round" />
-          <line x1="60" y1="32" x2="60" y2="45" stroke="#ef4444" strokeWidth="6" />
-          <circle cx="60" cy="30" r="7" fill="#ef4444" />
-          {/* Water Drop */}
-          <circle cx="60" cy="74" r="4.5" fill="#38bdf8" />
-        </svg>
-      );
-
-    case 'battakh':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <ellipse cx="56" cy="62" rx="26" ry="18" fill="#facc15" />
-          <circle cx="36" cy="44" r="14" fill="#facc15" />
-          <polygon points="22,46 32,41 32,51" fill="#f97316" />
-          <circle cx="34" cy="42" r="2.5" fill="#000" />
-          <path d="M 15 78 Q 50 72, 85 78" stroke="#38bdf8" strokeWidth="4" fill="none" />
-        </svg>
-      );
-
-    case 'bhalu':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <circle cx="50" cy="52" r="30" fill="#78350f" />
-          <circle cx="30" cy="28" r="10" fill="#78350f" />
-          <circle cx="70" cy="28" r="10" fill="#78350f" />
-          <circle cx="50" cy="60" r="14" fill="#fed7aa" />
-          <ellipse cx="50" cy="56" rx="6" ry="4" fill="#000" />
-          <circle cx="40" cy="46" r="3" fill="#000" />
-          <circle cx="60" cy="46" r="3" fill="#000" />
-        </svg>
-      );
-
-    case 'yagya':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          {/* Havan Kund */}
-          <polygon points="20,62 80,62 68,85 32,85" fill="#b45309" />
-          <rect x="15" y="58" width="70" height="6" rx="2" fill="#d97706" />
-          {/* Holy Flame */}
-          <polygon points="50,20 62,45 38,45" fill="#ea580c" />
-          <polygon points="50,26 58,45 42,45" fill="#facc15" />
-        </svg>
-      );
-
-    case 'rath':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <rect x="25" y="45" width="46" height="25" rx="3" fill="#b91c1c" />
-          <polygon points="25,45 48,22 71,45" fill="#facc15" />
-          {/* Chariot Wheel */}
-          <circle cx="48" cy="74" r="14" fill="#d97706" stroke="#fef08a" strokeWidth="3" />
-        </svg>
-      );
-
-    case 'lattoo':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <ellipse cx="50" cy="40" rx="30" ry="12" fill="#ef4444" />
-          <polygon points="20,40 80,40 50,82" fill="#3b82f6" />
-          <line x1="50" y1="82" x2="50" y2="88" stroke="#475569" strokeWidth="4" />
-          <line x1="50" y1="26" x2="50" y2="34" stroke="#f59e0b" strokeWidth="6" strokeLinecap="round" />
-        </svg>
-      );
-
-    case 'vak':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <ellipse cx="52" cy="55" rx="22" ry="14" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
-          <path d="M 38 52 Q 30 40, 32 30" stroke="#ffffff" strokeWidth="5" fill="none" />
-          <circle cx="32" cy="28" r="8" fill="#ffffff" />
-          <polygon points="20,28 28,26 28,30" fill="#f97316" />
-          <line x1="46" y1="69" x2="46" y2="86" stroke="#ea580c" strokeWidth="3" />
-          <line x1="56" y1="69" x2="56" y2="86" stroke="#ea580c" strokeWidth="3" />
-        </svg>
-      );
-
-    case 'shaljam':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <circle cx="50" cy="60" r="28" fill="#fdf4ff" />
-          <path d="M 22 55 Q 50 35, 78 55 Z" fill="#9333ea" />
-          <path d="M 50 38 Q 42 16, 32 18" stroke="#16a34a" strokeWidth="4" fill="none" />
-          <path d="M 50 38 Q 58 16, 68 18" stroke="#16a34a" strokeWidth="4" fill="none" />
-        </svg>
-      );
-
-    case 'shatkon':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <polygon points="50,18 80,34 80,66 50,82 20,66 20,34" fill="#06b6d4" stroke="#facc15" strokeWidth="4" />
-        </svg>
-      );
-
-    case 'kshatriya':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <circle cx="50" cy="38" r="16" fill="#fed7aa" />
-          <polygon points="40,24 50,14 60,24" fill="#f59e0b" />
-          {/* Shield */}
-          <ellipse cx="68" cy="62" rx="14" ry="18" fill="#b91c1c" stroke="#fef08a" strokeWidth="3" />
-          {/* Sword */}
-          <line x1="28" y1="78" x2="42" y2="46" stroke="#cbd5e1" strokeWidth="4" />
-        </svg>
-      );
-
-    case 'trishul':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <line x1="50" y1="20" x2="50" y2="86" stroke="#f59e0b" strokeWidth="5" strokeLinecap="round" />
-          <polygon points="50,14 46,26 54,26" fill="#ea580c" />
-          <path d="M 32 30 Q 32 45, 50 45 Q 68 45, 68 30" stroke="#f59e0b" strokeWidth="4" fill="none" />
-          <polygon points="32,24 28,34 36,34" fill="#ea580c" />
-          <polygon points="68,24 64,34 72,34" fill="#ea580c" />
-        </svg>
-      );
-
-    case 'gyani':
-      return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 sm:w-16 sm:h-16">
-          <circle cx="50" cy="50" r="38" fill="#fef3c7" />
-          {/* Scholar with Holy Book */}
-          <circle cx="50" cy="35" r="14" fill="#fed7aa" />
-          <circle cx="50" cy="30" r="2" fill="#ea580c" />
-          {/* Open Book */}
-          <polygon points="26,62 50,56 74,62 70,82 50,76 30,82" fill="#f8fafc" stroke="#b45309" strokeWidth="2" />
-        </svg>
-      );
-
-    default:
-      return (
-        <div className="w-12 h-12 rounded-full bg-yellow-400 border-2 border-white flex items-center justify-center font-black text-red-900 text-lg">
-          {wordName[0]}
-        </div>
-      );
-  }
+  return (
+    <div className="w-12 h-12 rounded-full bg-yellow-400 border-2 border-white flex items-center justify-center font-black text-red-900 text-lg">
+      {wordName[0]}
+    </div>
+  );
 };
 
 export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
@@ -549,36 +139,22 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
   const [levelIndex, setLevelIndex] = useState(0);
   const currentSet = HINDI_MATCH_LEVELS[levelIndex];
 
-  // Top letter items
   const [letterItems, setLetterItems] = useState<HindiMatchItem[]>(currentSet.items);
-  // Bottom object cards
   const [objectItems, setObjectItems] = useState<HindiMatchItem[]>([]);
-
-  // State for matched pairs (store set of matched item IDs, e.g. 'अ')
   const [matchedIds, setMatchedIds] = useState<Set<string>>(new Set());
-  // Currently selected top letter ID
   const [selectedLetterId, setSelectedLetterId] = useState<string | null>(null);
-
-  // Score
   const [score, setScore] = useState(0);
   const [showLevelVictory, setShowLevelVictory] = useState(false);
 
-  // Container ref for measuring precise SVG line coordinates
   const containerRef = useRef<HTMLDivElement>(null);
   const letterRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
   const objectRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
-  // Line coordinates state: { id: string, x1: number, y1: number, x2: number, y2: number }
   const [lines, setLines] = useState<{ id: string; x1: number; y1: number; x2: number; y2: number }[]>([]);
-
-  // Live Line Drag state
   const [draggingFrom, setDraggingFrom] = useState<string | null>(null);
   const [dragLine, setDragLine] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
-
-  // Error shake animation state
   const [errorId, setErrorId] = useState<string | null>(null);
 
-  // Initialize level items and set bottom object cards order
   useEffect(() => {
     const items = HINDI_MATCH_LEVELS[levelIndex].items;
     setLetterItems(items);
@@ -601,11 +177,9 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
     setShowLevelVictory(false);
   }, [levelIndex]);
 
-  // Recalculate line coordinates
   const updateLineCoordinates = () => {
     if (!containerRef.current) return;
     const containerRect = containerRef.current.getBoundingClientRect();
-
     const newLines: { id: string; x1: number; y1: number; x2: number; y2: number }[] = [];
 
     matchedIds.forEach((id) => {
@@ -635,7 +209,6 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
     return () => window.removeEventListener('resize', updateLineCoordinates);
   }, [matchedIds, levelIndex, objectItems]);
 
-  // Pointer down on top letter -> start line
   const handleLetterPointerDown = (item: HindiMatchItem, e: React.PointerEvent) => {
     if (matchedIds.has(item.id)) return;
 
@@ -648,7 +221,7 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
         containerRef.current.setPointerCapture(e.pointerId);
       }
     } catch {
-      // Ignore
+      // Ignore if pointer capture is unsupported
     }
 
     const lEl = letterRefs.current[item.id];
@@ -674,12 +247,12 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
     setDragLine((prev) => (prev ? { ...prev, x2: currentX, y2: currentY } : null));
   };
 
-  const checkMatch = (letterId: string, targetObjectId: string) => {
+  const processMatchAttempt = (letterId: string, targetObjectId: string) => {
+    if (matchedIds.has(targetObjectId)) return;
     const item = letterItems.find((it) => it.id === letterId);
     if (!item) return;
 
     if (letterId === targetObjectId) {
-      // Correct match!
       sounds.speakHindiMatchPair(item.letter, item.wordName, soundEnabled);
       const nextMatched = new Set(matchedIds);
       nextMatched.add(letterId);
@@ -687,7 +260,6 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
       setScore((prev) => prev + 10);
       setSelectedLetterId(null);
 
-      // Check if level completed
       if (nextMatched.size === letterItems.length) {
         setTimeout(() => {
           sounds.playVictory(soundEnabled);
@@ -695,7 +267,6 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
         }, 1200);
       }
     } else {
-      // Wrong match
       sounds.speakMatchWrong(soundEnabled);
       setErrorId(targetObjectId);
       setTimeout(() => setErrorId(null), 500);
@@ -706,35 +277,68 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
   const handlePointerUp = (e: React.PointerEvent) => {
     if (!draggingFrom) return;
 
+    const activeLetterId = draggingFrom;
+    setDraggingFrom(null);
+    setDragLine(null);
+
+    let targetId: string | null = null;
     const elem = document.elementFromPoint(e.clientX, e.clientY);
     const objectCard = elem?.closest('[data-object-id]');
     if (objectCard) {
-      const targetId = objectCard.getAttribute('data-object-id');
-      if (targetId && !matchedIds.has(targetId)) {
-        checkMatch(draggingFrom, targetId);
+      targetId = objectCard.getAttribute('data-object-id');
+    }
+
+    // Mobile touch tolerance fallback
+    if (!targetId) {
+      for (const it of objectItems) {
+        const el = objectRefs.current[it.id];
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (
+            e.clientX >= rect.left - 30 &&
+            e.clientX <= rect.right + 30 &&
+            e.clientY >= rect.top - 30 &&
+            e.clientY <= rect.bottom + 30
+          ) {
+            targetId = it.id;
+            break;
+          }
+        }
       }
     }
 
-    setDraggingFrom(null);
-    setDragLine(null);
+    if (targetId && !matchedIds.has(targetId)) {
+      processMatchAttempt(activeLetterId, targetId);
+    }
   };
 
   const handleObjectClick = (item: HindiMatchItem) => {
     if (matchedIds.has(item.id)) return;
-    if (selectedLetterId) {
-      checkMatch(selectedLetterId, item.id);
+    if (!selectedLetterId) {
+      sounds.playSnap(soundEnabled);
+      return;
     }
+    processMatchAttempt(selectedLetterId, item.id);
   };
 
   const handleNextLevel = () => {
     sounds.playVictory(soundEnabled);
-    const nextIdx = (levelIndex + 1) % HINDI_MATCH_LEVELS.length;
-    setLevelIndex(nextIdx);
+    setLevelIndex((prev) => (prev + 1) % HINDI_MATCH_LEVELS.length);
   };
 
   const handleSelectLevelTab = (idx: number) => {
     sounds.playSnap(soundEnabled);
     setLevelIndex(idx);
+  };
+
+  const handleReplayLevel = () => {
+    sounds.playPop(soundEnabled);
+    setMatchedIds(new Set());
+    setSelectedLetterId(null);
+    setDraggingFrom(null);
+    setDragLine(null);
+    setLines([]);
+    setShowLevelVictory(false);
   };
 
   return (
@@ -743,71 +347,84 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
       ref={containerRef}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      className="relative w-full h-full max-h-full overflow-hidden select-none flex flex-col justify-between min-h-0"
+      onPointerCancel={handlePointerUp}
+      className="relative w-full h-full max-h-[100dvh] overflow-hidden select-none flex flex-col justify-between touch-none box-border"
       style={{
-        backgroundImage: 'radial-gradient(circle at 50% 20%, #60a5fa 0%, #3b82f6 45%, #1d4ed8 100%)',
+        backgroundImage: 'radial-gradient(circle at 50% 30%, #a2e8dd 0%, #a8e063 45%, #56ab2f 100%)',
       }}
     >
-      {/* Background Village / Classroom Backdrop Decor */}
+      {/* Cartoon Forest Background Scene (same to same as English MatchWordStage) */}
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-2 left-6 w-28 h-8 bg-white/30 rounded-full blur-[1px]" />
-        <div className="absolute top-8 right-12 w-36 h-9 bg-white/20 rounded-full blur-[1px]" />
-        <div className="absolute bottom-0 w-full h-14 bg-gradient-to-t from-emerald-950 via-emerald-800 to-transparent" />
+        <div className="absolute -top-10 -left-12 w-48 sm:w-80 h-full bg-amber-900/40 rounded-r-full" />
+        <div className="absolute -top-16 -left-20 w-64 sm:w-96 h-80 sm:h-[450px] bg-green-600/90 rounded-full border-b-8 border-green-400 shadow-2xl" />
+
+        <div className="absolute -top-10 -right-12 w-48 sm:w-80 h-full bg-amber-900/40 rounded-l-full" />
+        <div className="absolute -top-16 -right-20 w-64 sm:w-96 h-80 sm:h-[450px] bg-green-600/90 rounded-full border-b-8 border-green-400 shadow-2xl" />
+
+        <div className="absolute bottom-0 inset-x-0 h-40 sm:h-56 bg-gradient-to-t from-emerald-800 via-green-600 to-transparent" />
       </div>
 
-      {/* TOP HEADER */}
-      <div
-        id="hindi-match-top-bar"
-        className="relative z-20 w-full px-2 sm:px-6 py-1.5 flex items-center justify-between max-w-6xl mx-auto bg-emerald-600/95 border-b-2 border-emerald-300 shadow-lg rounded-b-2xl"
-      >
-        <div className="flex items-center gap-2">
+      {/* TOP HEADER BAR (Matching English MatchWordStage) */}
+      <div id="hindi-match-top-bar" className="relative z-30 w-full px-2 sm:px-6 pt-1 sm:pt-2 pb-0.5 flex flex-col gap-1 max-w-7xl mx-auto shrink-0">
+        <div className="w-full flex items-center justify-between gap-2">
           <motion.button
-            whileTap={{ scale: 0.95 }}
+            id="btn-hindi-match-home"
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.94 }}
             onClick={onHome}
-            className="bg-sky-400 border-2 border-white text-yellow-300 font-black text-xs sm:text-base px-3 sm:px-5 py-1 rounded-xl shadow cursor-pointer flex items-center gap-1"
+            className="bg-sky-400 border-2 sm:border-3 border-red-600 text-yellow-300 font-black text-sm sm:text-2xl px-4 sm:px-8 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl shadow-xl cursor-pointer flex items-center justify-center"
+            style={{
+              textShadow: '1px 1px 0px #000, -1px -1px 0px #000',
+              boxShadow: '0 6px 12px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.6)',
+            }}
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>वापस (Home)</span>
+            Home
           </motion.button>
 
-          {/* Level indicators */}
-          <div className="hidden sm:flex items-center gap-1 bg-black/40 px-2 py-1 rounded-xl border border-white/20">
-            <Trophy className="w-4 h-4 text-yellow-300" />
-            <span className="text-xs font-black text-yellow-300">{currentSet.title}</span>
-          </div>
-        </div>
-
-        {/* Level Selector Dots / Pills */}
-        <div className="flex items-center gap-1 bg-black/30 p-1 rounded-xl">
-          {HINDI_MATCH_LEVELS.map((lvl, idx) => (
-            <button
-              key={lvl.id}
-              onClick={() => handleSelectLevelTab(idx)}
-              className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center justify-center ${
-                levelIndex === idx
-                  ? 'bg-yellow-400 text-red-950 scale-110 shadow-md ring-2 ring-white'
-                  : 'bg-white/20 text-white hover:bg-white/40'
-              }`}
-              title={lvl.title}
+          <div className="flex flex-col items-center justify-center">
+            <h1
+              className="text-lg sm:text-3xl md:text-4xl font-black text-red-600 tracking-wide uppercase drop-shadow-lg"
+              style={{
+                textShadow: '2px 2px 0px #fef08a, -2px -2px 0px #fef08a, 2px -2px 0px #fef08a, -2px 2px 0px #fef08a, 0 3px 6px rgba(0,0,0,0.3)',
+              }}
             >
-              {idx + 1}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="flex flex-col items-center">
-            <span className="text-[10px] sm:text-xs font-bold text-yellow-300 uppercase">स्कोर</span>
-            <span className="text-base sm:text-2xl font-black text-white leading-none">{score}</span>
+              शब्द मिलाओ
+            </h1>
           </div>
 
           <motion.button
-            whileTap={{ scale: 0.95 }}
+            id="btn-hindi-match-next"
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.94 }}
             onClick={handleNextLevel}
-            className="bg-yellow-400 hover:bg-yellow-300 border-2 border-white text-red-950 font-black text-xs sm:text-base px-3 sm:px-5 py-1 rounded-xl shadow cursor-pointer"
+            className="bg-sky-400 border-2 sm:border-3 border-red-600 text-yellow-300 font-black text-sm sm:text-2xl px-4 sm:px-8 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl shadow-xl cursor-pointer flex items-center justify-center"
+            style={{
+              textShadow: '1px 1px 0px #000, -1px -1px 0px #000',
+              boxShadow: '0 6px 12px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.6)',
+            }}
           >
-            अगला (Next)
+            Next
           </motion.button>
+        </div>
+
+        {/* Compact 1-9 Level Switcher Strip */}
+        <div className="flex items-center justify-center gap-1 sm:gap-1.5">
+          <div className="flex items-center gap-1 bg-black/35 px-2 py-0.5 rounded-xl border border-white/25 backdrop-blur-xs">
+            {HINDI_MATCH_LEVELS.map((lvl, idx) => (
+              <button
+                key={lvl.id}
+                onClick={() => handleSelectLevelTab(idx)}
+                className={`w-6 h-5 sm:w-7 sm:h-6 rounded-md text-[11px] sm:text-xs font-black transition-all cursor-pointer flex items-center justify-center ${
+                  levelIndex === idx
+                    ? 'bg-yellow-400 text-red-950 scale-110 shadow-md ring-2 ring-white'
+                    : 'bg-white/25 text-white hover:bg-white/45'
+                }`}
+                title={lvl.title}
+              >
+                {idx + 1}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -817,8 +434,8 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
         className="absolute inset-0 w-full h-full pointer-events-none z-20"
       >
         <defs>
-          <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="5" result="coloredBlur" />
+          <filter id="hindi-match-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="4" result="coloredBlur" />
             <feMerge>
               <feMergeNode in="coloredBlur" />
               <feMergeNode in="SourceGraphic" />
@@ -826,7 +443,6 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
           </filter>
         </defs>
 
-        {/* Active dragging line */}
         {dragLine && (
           <g id="hindi-drag-line-active">
             <line
@@ -835,10 +451,10 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
               x2={dragLine.x2}
               y2={dragLine.y2}
               stroke="#ef4444"
-              strokeWidth="9"
+              strokeWidth="10"
               strokeLinecap="round"
               opacity="0.9"
-              filter="url(#glow)"
+              filter="url(#hindi-match-glow)"
             />
             <line
               x1={dragLine.x1}
@@ -855,7 +471,6 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
           </g>
         )}
 
-        {/* Locked matched lines */}
         {lines.map((line) => (
           <g key={line.id}>
             <line
@@ -864,10 +479,10 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
               x2={line.x2}
               y2={line.y2}
               stroke="#22c55e"
-              strokeWidth="11"
+              strokeWidth="12"
               strokeLinecap="round"
               opacity="0.85"
-              filter="url(#glow)"
+              filter="url(#hindi-match-glow)"
             />
             <line
               x1={line.x1}
@@ -884,10 +499,10 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
         ))}
       </svg>
 
-      {/* MATCH PLAYING CANVAS */}
-      <div className="relative z-30 flex-1 flex flex-col justify-between w-full max-w-5xl mx-auto py-1 sm:py-3 px-2 sm:px-6">
-        {/* TOP ROW: HINDI LETTER TILES */}
-        <div id="match-letters-row" className="w-full flex items-center justify-around sm:justify-center sm:gap-10 pt-1">
+      {/* PLAYING CANVAS */}
+      <div className="relative z-30 flex-1 flex flex-col justify-between w-full max-w-7xl mx-auto py-0.5 sm:py-2 px-2 sm:px-6 min-h-0">
+        {/* TOP ROW: 5 HINDI LETTER TILES */}
+        <div id="match-letters-row" className="w-full max-w-4xl mx-auto px-2 flex items-center justify-around sm:justify-center sm:gap-10 pt-0.5">
           {letterItems.map((item) => {
             const isMatched = matchedIds.has(item.id);
             const isSelected = selectedLetterId === item.id;
@@ -900,7 +515,7 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
                 whileHover={!isMatched ? { scale: 1.08 } : {}}
                 whileTap={!isMatched ? { scale: 0.92 } : {}}
                 animate={isSelected ? { scale: [1, 1.1, 1], transition: { repeat: Infinity, duration: 0.8 } } : {}}
-                className={`relative w-12 h-12 sm:w-18 sm:h-18 md:w-22 md:h-22 rounded-2xl border-3 sm:border-4 flex items-center justify-center cursor-grab active:cursor-grabbing transition-all duration-200 shadow-xl ${
+                className={`relative w-11 h-11 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-xl sm:rounded-2xl border-3 sm:border-4 md:border-5 flex items-center justify-center cursor-grab active:cursor-grabbing transition-all duration-200 shadow-xl ${
                   isMatched
                     ? 'bg-emerald-600 border-yellow-300 ring-4 ring-emerald-300/80 shadow-emerald-950/70'
                     : isSelected
@@ -912,7 +527,7 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
                 }}
               >
                 <span
-                  className="font-black text-2xl sm:text-4xl md:text-5xl text-yellow-300 pointer-events-none leading-none"
+                  className="font-black text-xl sm:text-4xl md:text-5xl text-yellow-300 pointer-events-none leading-none"
                   style={{
                     textShadow: '2px 2px 0px #991b1b, -1px -1px 0px #991b1b, 1px -1px 0px #991b1b, -1px 1px 0px #991b1b',
                   }}
@@ -922,7 +537,7 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
 
                 {isMatched && (
                   <div className="absolute -top-1.5 -right-1.5 bg-yellow-300 text-emerald-900 rounded-full p-0.5 sm:p-1 border-2 border-white shadow-lg pointer-events-none">
-                    <Check className="w-4 h-4 stroke-[3]" />
+                    <Check className="w-3.5 h-3.5 sm:w-5 sm:h-5 stroke-[3]" />
                   </div>
                 )}
               </motion.div>
@@ -930,15 +545,15 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
           })}
         </div>
 
-        {/* MIDDLE LINE-DRAWING CLEARANCE ZONE */}
-        <div className="w-full flex-1 min-h-[40px] sm:min-h-[70px] pointer-events-none flex items-center justify-center opacity-40">
-          <span className="text-[10px] sm:text-xs font-bold text-white tracking-widest uppercase bg-black/25 px-4 py-0.5 rounded-full backdrop-blur-xs">
-            ⬇ अक्षर को सही चित्र से मिलाओ (Drag to Match) ⬇
+        {/* MIDDLE CLEARANCE ZONE */}
+        <div className="w-full flex-1 min-h-[36px] sm:min-h-[68px] pointer-events-none flex items-center justify-center opacity-40">
+          <span className="text-[10px] sm:text-xs font-bold text-white tracking-wider bg-black/25 px-3 py-0.5 rounded-full backdrop-blur-xs">
+            ⬇ अक्षर से रेखा खींचकर सही चित्र पर मिलाओ ⬇
           </span>
         </div>
 
-        {/* BOTTOM ROW: HINDI OBJECT CARDS WITH PICTURE & NAME */}
-        <div id="match-objects-row" className="w-full flex items-center justify-around sm:justify-center sm:gap-10 pb-1">
+        {/* BOTTOM ROW: 5 REAL OBJECT CARDS */}
+        <div id="match-objects-row" className="w-full max-w-4xl mx-auto px-1 sm:px-2 flex items-center justify-around sm:justify-center sm:gap-8 pb-0.5">
           {objectItems.map((item) => {
             const isMatched = matchedIds.has(item.id);
             const isError = errorId === item.id;
@@ -952,35 +567,42 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
                 whileTap={!isMatched ? { scale: 0.94 } : {}}
                 animate={isError ? { x: [-10, 10, -10, 10, 0] } : {}}
                 onClick={() => handleObjectClick(item)}
-                className={`relative w-16 h-18 sm:w-24 sm:h-26 md:w-28 md:h-30 rounded-2xl border-3 sm:border-4 flex flex-col items-center justify-between cursor-pointer transition-all duration-200 shadow-xl p-1 ${
+                className={`relative w-16 h-20 sm:w-24 sm:h-28 md:w-28 md:h-32 rounded-xl sm:rounded-2xl border-3 sm:border-4 flex flex-col items-center justify-between cursor-pointer transition-all duration-200 shadow-xl p-1 ${
                   isMatched
                     ? 'bg-emerald-50 border-emerald-500 ring-4 ring-emerald-300/80'
-                    : 'bg-[#fffcf7] border-[#00a2ff] hover:border-sky-300 shadow-sky-950/40'
+                    : 'bg-white border-[#00a2ff] hover:border-sky-300 shadow-sky-950/40'
                 }`}
                 style={{
                   boxShadow: 'inset 0 3px 6px rgba(255,255,255,0.9), 0 6px 16px rgba(0,0,0,0.3)',
                 }}
               >
-                {/* Illustration Image or Vector */}
-                <div className="w-full flex-1 flex items-center justify-center overflow-hidden rounded-xl">
-                  <HindiIllustration type={item.svgType} wordName={item.wordName} />
+                <div className="w-full flex-1 flex items-center justify-center overflow-hidden rounded-lg sm:rounded-xl bg-white">
+                  <HindiRealObjectImage type={item.svgType} wordName={item.wordName} />
                 </div>
 
-                {/* Word Label Pill at Bottom */}
-                <div className="w-full bg-slate-900/80 rounded-lg py-0.5 px-1 text-center">
-                  <span className="text-[11px] sm:text-sm font-black text-yellow-300 leading-tight block truncate">
+                <div className="w-full bg-slate-900/85 rounded-md sm:rounded-lg py-0.5 px-1 text-center mt-0.5 shrink-0">
+                  <span className="text-[10px] sm:text-xs md:text-sm font-black text-yellow-300 leading-tight block truncate">
                     {item.wordName}
                   </span>
                 </div>
 
                 {isMatched && (
-                  <div className="absolute -top-1.5 -right-1.5 bg-emerald-500 text-white rounded-full p-0.5 border-2 border-white shadow-lg pointer-events-none">
-                    <Check className="w-3.5 h-3.5 stroke-[3]" />
-                  </div>
+                  <Sparkles className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 sm:w-5 sm:h-5 text-yellow-400 animate-spin pointer-events-none" />
                 )}
               </motion.div>
             );
           })}
+        </div>
+      </div>
+
+      {/* FOOTER SCORE BAR (Matching English MatchWordStage) */}
+      <div id="hindi-match-footer" className="relative z-30 w-full px-4 sm:px-6 py-1 bg-black/40 backdrop-blur-xs flex items-center justify-between shrink-0">
+        <div className="text-yellow-300 font-bold text-[10px] sm:text-xs">
+          {currentSet.title} • {currentSet.subtitle}
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="text-yellow-300 font-black text-xs sm:text-sm">SCORE:</span>
+          <span className="text-white font-black text-sm sm:text-lg">{score}</span>
         </div>
       </div>
 
@@ -996,16 +618,16 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
             >
               <Sparkles className="w-14 h-14 text-yellow-300 animate-spin mb-2" />
               <h2 className="text-2xl sm:text-3xl font-black text-yellow-300 mb-1">
-                बहुत बढ़िया! शाबाश! 🎉
+                बहुत बढ़िया! शाबाश!
               </h2>
               <p className="text-xs sm:text-sm text-white/90 mb-4 font-medium">
-                आपने <strong className="text-yellow-300">{currentSet.title}</strong> की सभी जोड़ियाँ सही मिला ली हैं!
+                आपने <strong className="text-yellow-300">{currentSet.title}</strong> की सभी 5 जोड़ियाँ सही मिला ली हैं!
               </p>
 
               <div className="flex items-center gap-3 w-full">
                 <button
-                  onClick={() => setShowLevelVictory(false)}
-                  className="flex-1 py-2 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 border border-white/40 text-white font-bold text-xs sm:text-sm shadow active:scale-95"
+                  onClick={handleReplayLevel}
+                  className="flex-1 py-2 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 border border-white/40 text-white font-bold text-xs sm:text-sm shadow active:scale-95 cursor-pointer"
                 >
                   दोबारा खेलें
                 </button>
@@ -1015,7 +637,7 @@ export const HindiMatchWordStage: React.FC<HindiMatchWordStageProps> = ({
                     setShowLevelVictory(false);
                     handleNextLevel();
                   }}
-                  className="flex-1 py-2 px-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-red-950 font-black text-xs sm:text-sm shadow active:scale-95 border-2 border-white flex items-center justify-center gap-1"
+                  className="flex-1 py-2 px-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-red-950 font-black text-xs sm:text-sm shadow active:scale-95 border-2 border-white flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-red-950" />
                   <span>अगला लेवल</span>

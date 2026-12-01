@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sparkles, Trophy, RotateCcw, ArrowLeft, Play } from 'lucide-react';
+import { Sparkles, RotateCcw } from 'lucide-react';
 import { FillBlankLevel } from '../types';
 import { HINDI_FILL_BLANK_LEVELS } from '../data/hindiFillBlankData';
 import { sounds } from '../utils/audio';
@@ -38,12 +38,14 @@ export const HindiFillInTheBlankStage: React.FC<HindiFillInTheBlankStageProps> =
 
   // Track destroyed/consumed option card IDs (e.g. "left-0", "right-2")
   const [destroyedOptionIds, setDestroyedOptionIds] = useState<Set<string>>(new Set());
+
   const [selectedOption, setSelectedOption] = useState<SelectedOption | null>(null);
   const [wrongSlotId, setWrongSlotId] = useState<string | null>(null);
 
   // Refs to slots for touch drag drop hit-testing
   const slotRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
+  // Reset or change level helper
   const loadLevel = (levelIdx: number) => {
     const lvl = HINDI_FILL_BLANK_LEVELS[levelIdx];
     const initial: Record<string, string> = {};
@@ -72,13 +74,14 @@ export const HindiFillInTheBlankStage: React.FC<HindiFillInTheBlankStageProps> =
 
   const isLevelComplete = currentFilledCount === totalBlankSlots && totalBlankSlots > 0;
 
+  // Process filling a slot with an option
   const processSlotFill = (
     optionId: string | null,
     letter: string,
     slotId: string,
     targetLetter: string
   ) => {
-    if (filledSlots[slotId]) return;
+    if (filledSlots[slotId]) return; // Slot already filled
 
     if (letter === targetLetter) {
       setFilledSlots((prev) => ({
@@ -91,25 +94,29 @@ export const HindiFillInTheBlankStage: React.FC<HindiFillInTheBlankStageProps> =
       }
 
       setSelectedOption(null);
+
+      // Play snap & Hindi Shikshika letter audio
       sounds.speakHindiLetterClick(letter, soundEnabled);
 
       if (currentFilledCount + 1 === totalBlankSlots) {
         setTimeout(() => {
           sounds.playVictory(soundEnabled);
-        }, 800);
+        }, 900);
       }
     } else {
-      sounds.speakMatchWrong(soundEnabled);
+      sounds.speakHindiWrongAnswer(soundEnabled);
       setWrongSlotId(slotId);
       setTimeout(() => setWrongSlotId(null), 600);
     }
   };
 
+  // Handle tap on slot when an option is selected
   const handleSlotClick = (slotId: string, targetLetter: string) => {
     if (!selectedOption) return;
     processSlotFill(selectedOption.id, selectedOption.letter, slotId, targetLetter);
   };
 
+  // Handle Touch / Framer Motion Drag End for an Option Tile
   const handleDragEnd = (optionId: string, letter: string, dropX: number, dropY: number) => {
     for (const row of currentLevel.rows) {
       for (const slot of row.slots) {
@@ -146,60 +153,28 @@ export const HindiFillInTheBlankStage: React.FC<HindiFillInTheBlankStageProps> =
 
   return (
     <div
-      id="hindi-fill-blank-stage"
-      className="relative flex-1 flex flex-col justify-between w-full h-full max-h-full overflow-y-auto select-none px-1 sm:px-6 pt-1 pb-2 box-border min-h-0"
-      style={{
-        backgroundImage: 'radial-gradient(circle at 50% 30%, #38bdf8 0%, #0284c7 50%, #0369a1 100%)',
-      }}
+      id="hindi-fill-blank-game-stage"
+      className="relative flex-1 flex flex-col justify-between w-full h-full max-h-[100dvh] overflow-hidden select-none px-2 sm:px-6 pt-0.5 sm:pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] touch-none box-border"
     >
-      {/* Top Header Bar */}
-      <div
-        id="hindi-fill-top-bar"
-        className="w-full flex items-center justify-between z-20 max-w-5xl mx-auto px-1 sm:px-2 pt-0.5 shrink-0"
-      >
-        <div className="flex items-center gap-2">
-          <motion.button
-            whileTap={{ scale: 0.95 }}
-            onClick={onHome}
-            className="bg-sky-400 border-2 border-white text-yellow-300 font-black text-xs sm:text-sm px-3 sm:px-4 py-1 rounded-xl shadow cursor-pointer flex items-center gap-1"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>वापस (Home)</span>
-          </motion.button>
-
-          <div className="flex items-center gap-1 bg-black/40 px-3 py-1 rounded-full border border-white/20">
-            <Trophy className="w-4 h-4 text-yellow-300" />
-            <span className="text-xs font-black text-yellow-300">लेवल {currentLevel.levelNumber} / {HINDI_FILL_BLANK_LEVELS.length}</span>
-          </div>
-        </div>
-
+      {/* Top Banner Title: same visual style as English "fill in the blank" */}
+      <div id="hindi-fill-blank-title-container" className="flex flex-col items-center justify-center pt-0.5 z-10 shrink-0">
         <motion.h1
           initial={{ y: -10, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="text-base sm:text-2xl font-black text-yellow-300 uppercase tracking-wide drop-shadow-md"
-          style={{ textShadow: '2px 2px 0px #991b1b, -1px -1px 0px #991b1b' }}
+          className="text-base sm:text-2xl md:text-3xl font-black text-red-600 uppercase tracking-wide drop-shadow-[0_2px_4px_rgba(255,255,255,0.9)] stroke-white"
+          style={{ textShadow: '2px 2px 0px #fff, -2px -2px 0px #fff, 2px -2px 0px #fff, -2px 2px 0px #fff' }}
         >
-          खाली स्थान भरो (Fill in the Blank)
+          खाली स्थान भरो
         </motion.h1>
-
-        <motion.button
-          whileTap={{ scale: 0.95 }}
-          onClick={handleResetLevel}
-          className="bg-red-600 hover:bg-red-500 border-2 border-white text-white p-1.5 sm:px-3 sm:py-1 rounded-xl shadow cursor-pointer flex items-center gap-1 text-xs font-bold"
-          title="Reset Level"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">रीसेट (Reset)</span>
-        </motion.button>
       </div>
 
-      {/* Main Playing Area: Left Options | Center Rows with Blank Slots | Right Options */}
+      {/* Main Playing Area: Left Options | 3 Center Rows (5 slots each) | Right Options */}
       <div
-        id="hindi-fill-main-grid"
-        className="flex-1 flex flex-row items-center justify-between w-full my-auto max-w-5xl mx-auto gap-2 sm:gap-4 md:gap-6 z-10 px-1 sm:px-3 overflow-visible"
+        id="hindi-fill-blank-main-grid"
+        className="flex-1 flex flex-row items-center justify-between w-full my-auto max-w-5xl mx-auto gap-1.5 sm:gap-3 md:gap-5 z-10 px-1 sm:px-3 overflow-visible"
       >
-        {/* LEFT COLUMN OPTIONS */}
-        <div className="relative z-30 flex flex-col gap-1.5 sm:gap-3 items-center justify-center overflow-visible shrink-0">
+        {/* LEFT COLUMN OPTIONS (Red cards with white border & yellow letters) */}
+        <div id="hindi-left-options-column" className="relative z-30 flex flex-col gap-1 sm:gap-2.5 items-center justify-center overflow-visible shrink-0">
           {currentLevel.leftOptions.map((letter, idx) => {
             const optionId = `left-${idx}`;
             const isDestroyed = destroyedOptionIds.has(optionId);
@@ -207,7 +182,7 @@ export const HindiFillInTheBlankStage: React.FC<HindiFillInTheBlankStageProps> =
 
             if (isDestroyed) {
               return (
-                <div key={optionId} className="w-10 h-10 sm:w-14 sm:h-14 md:w-18 md:h-18 opacity-0 pointer-events-none" />
+                <div key={optionId} className="w-9 h-9 sm:w-13 sm:h-13 md:w-16 md:h-16 lg:w-20 lg:h-20 opacity-0 pointer-events-none" />
               );
             }
 
@@ -216,116 +191,78 @@ export const HindiFillInTheBlankStage: React.FC<HindiFillInTheBlankStageProps> =
                 key={optionId}
                 drag
                 dragSnapToOrigin
-                dragElastic={0.2}
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.92 }}
-                onPointerDown={() => {
+                dragElastic={0}
+                dragMomentum={false}
+                whileDrag={{ scale: 1.2, zIndex: 9999 }}
+                whileHover={{ scale: 1.06 }}
+                whileTap={{ scale: 0.94 }}
+                onDragStart={() => sounds.playPop(soundEnabled)}
+                onDragEnd={(_e, info) => handleDragEnd(optionId, letter, info.point.x, info.point.y)}
+                onClick={() => {
                   sounds.playSnap(soundEnabled);
-                  setSelectedOption({ id: optionId, letter });
+                  setSelectedOption(isSelected ? null : { id: optionId, letter });
                 }}
-                onDragEnd={(_e, info) => {
-                  handleDragEnd(optionId, letter, info.point.x, info.point.y);
-                }}
-                className={`relative w-11 h-11 sm:w-15 sm:h-15 md:w-19 md:h-19 rounded-xl sm:rounded-2xl border-3 sm:border-4 flex items-center justify-center cursor-grab active:cursor-grabbing select-none transition-shadow duration-150 z-30 touch-none shadow-xl ${
-                  isSelected
-                    ? 'bg-red-600 border-yellow-300 ring-4 ring-yellow-300/80 scale-105'
-                    : 'bg-red-600 border-white hover:border-yellow-300'
-                }`}
+                className={`w-9 h-9 sm:w-13 sm:h-13 md:w-16 md:h-16 lg:w-20 lg:h-20 rounded-xl sm:rounded-2xl md:rounded-3xl bg-red-600 border-2 sm:border-3 md:border-4 ${
+                  isSelected ? 'border-yellow-300 ring-4 ring-yellow-300 scale-105 shadow-yellow-400/50' : 'border-white'
+                } flex items-center justify-center text-yellow-300 font-black text-lg sm:text-2xl md:text-3xl lg:text-4xl leading-none whitespace-nowrap shadow-xl cursor-grab active:cursor-grabbing select-none touch-none`}
                 style={{
-                  boxShadow: 'inset 0 3px 6px rgba(255,255,255,0.4), 0 6px 14px rgba(0,0,0,0.4)',
+                  boxShadow: 'inset 0 3px 6px rgba(255,255,255,0.4), 0 6px 12px rgba(0,0,0,0.3)',
+                  touchAction: 'none',
                 }}
               >
-                <span
-                  className="font-black text-2xl sm:text-4xl md:text-5xl text-yellow-300 pointer-events-none leading-none"
-                  style={{
-                    textShadow: '2px 2px 0px #991b1b, -1px -1px 0px #991b1b',
-                  }}
-                >
-                  {letter}
-                </span>
+                {letter}
               </motion.div>
             );
           })}
         </div>
 
-        {/* CENTER SLOTS ROWS */}
-        <div className="flex-1 flex flex-col items-center justify-center gap-2 sm:gap-3 md:gap-4 z-10 w-full max-w-2xl px-1">
+        {/* CENTER COLUMN: 3 Horizontal Sequence Rows (5 slots each) */}
+        <div id="hindi-center-rows-container" className="relative z-10 flex-1 flex flex-col items-center justify-center gap-1 sm:gap-2.5 md:gap-3.5 px-1 sm:px-3 max-w-xl">
           {currentLevel.rows.map((row) => (
             <div
               key={row.id}
-              className="flex flex-row items-center justify-center gap-1.5 sm:gap-2.5 md:gap-3.5 w-full"
+              className="bg-white border-2 sm:border-3 md:border-4 border-blue-600 rounded-xl sm:rounded-2xl md:rounded-3xl p-1 sm:p-1.5 shadow-xl flex items-center justify-between gap-1 sm:gap-2 w-full"
+              style={{
+                boxShadow: '0 8px 18px rgba(0,0,0,0.22), inset 0 2px 4px rgba(255,255,255,0.8)',
+              }}
             >
               {row.slots.map((slot) => {
-                const filledValue = filledSlots[slot.id];
-                const isFilled = Boolean(filledValue);
+                const filledLetter = filledSlots[slot.id];
                 const isWrong = wrongSlotId === slot.id;
 
                 return (
-                  <motion.div
+                  <div
                     key={slot.id}
-                    ref={(el) => {
-                      slotRefs.current[slot.id] = el;
-                    }}
+                    ref={(el) => { slotRefs.current[slot.id] = el; }}
                     onClick={() => handleSlotClick(slot.id, slot.targetLetter)}
-                    animate={
-                      isWrong
-                        ? { x: [-8, 8, -8, 8, 0], backgroundColor: '#ef4444' }
-                        : {}
-                    }
-                    transition={{ duration: 0.4 }}
-                    className={`relative w-11 h-11 sm:w-15 sm:h-15 md:w-19 md:h-19 rounded-xl sm:rounded-2xl border-3 sm:border-4 flex items-center justify-center select-none transition-all duration-200 shadow-lg ${
-                      slot.isPreFilled
-                        ? 'bg-red-600 border-white text-yellow-300'
-                        : isFilled
-                        ? 'bg-emerald-600 border-yellow-300 text-yellow-300 ring-2 sm:ring-4 ring-emerald-300/70'
-                        : selectedOption
-                        ? 'bg-black/40 border-dashed border-yellow-300 ring-2 ring-yellow-400/50 cursor-pointer animate-pulse'
-                        : 'bg-black/35 border-dashed border-white/60'
+                    className={`flex-1 h-9 sm:h-12 md:h-15 lg:h-18 rounded-lg sm:rounded-xl flex items-center justify-center relative cursor-pointer border-r-2 sm:border-r-3 border-blue-600 last:border-r-0 ${
+                      isWrong ? 'animate-shake bg-red-200' : 'bg-white'
                     }`}
-                    style={{
-                      boxShadow: isFilled || slot.isPreFilled
-                        ? 'inset 0 3px 6px rgba(255,255,255,0.4), 0 6px 14px rgba(0,0,0,0.3)'
-                        : 'inset 0 2px 6px rgba(0,0,0,0.5)',
-                    }}
                   >
-                    {isFilled ? (
-                      <motion.span
-                        initial={!slot.isPreFilled ? { scale: 0.2, opacity: 0 } : false}
+                    {filledLetter ? (
+                      /* Red Tile with White Border & Yellow Text */
+                      <motion.div
+                        initial={!slot.isPreFilled ? { scale: 0.5, opacity: 0 } : false}
                         animate={{ scale: 1, opacity: 1 }}
-                        transition={{ type: 'spring', stiffness: 350, damping: 20 }}
-                        className="font-black text-2xl sm:text-4xl md:text-5xl pointer-events-none leading-none text-yellow-300"
-                        style={{
-                          textShadow: slot.isPreFilled
-                            ? '2px 2px 0px #991b1b, -1px -1px 0px #991b1b'
-                            : '2px 2px 0px #15803d, -1px -1px 0px #15803d',
-                        }}
+                        className="w-8 h-8 sm:w-10 sm:h-10 md:w-13 md:h-13 lg:w-15 lg:h-15 rounded-lg sm:rounded-xl bg-red-600 border-2 sm:border-3 border-white flex items-center justify-center text-yellow-300 font-black text-base sm:text-xl md:text-2xl lg:text-3xl leading-none whitespace-nowrap shadow-md"
                       >
-                        {filledValue}
-                      </motion.span>
+                        {filledLetter}
+                      </motion.div>
                     ) : (
-                      <span className="text-white/40 font-bold text-xl sm:text-3xl pointer-events-none">
-                        _
-                      </span>
+                      /* Empty Blank Drop Area */
+                      <div className="w-full h-full border-2 border-dashed border-blue-300 rounded-lg flex items-center justify-center hover:bg-blue-50/70 transition-colors">
+                        <span className="text-blue-400 font-black text-xs sm:text-lg">?</span>
+                      </div>
                     )}
-
-                    {!slot.isPreFilled && isFilled && (
-                      <Sparkles className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 sm:w-5 sm:h-5 text-yellow-200 animate-spin pointer-events-none" />
-                    )}
-                  </motion.div>
+                  </div>
                 );
               })}
             </div>
           ))}
-
-          <div className="mt-1 text-[10px] sm:text-xs font-bold text-white/90 bg-black/40 px-3 py-0.5 rounded-full">
-            {selectedOption
-              ? `चयनित अक्षर: '${selectedOption.letter}' - अब खाली बॉक्स पर टैप करें`
-              : 'अक्षर को खाली बॉक्स में खींचें या टैप करें'}
-          </div>
         </div>
 
-        {/* RIGHT COLUMN OPTIONS */}
-        <div className="relative z-30 flex flex-col gap-1.5 sm:gap-3 items-center justify-center overflow-visible shrink-0">
+        {/* RIGHT COLUMN OPTIONS (Red cards with white border & yellow letters) */}
+        <div id="hindi-right-options-column" className="relative z-30 flex flex-col gap-1 sm:gap-2.5 items-center justify-center overflow-visible shrink-0">
           {currentLevel.rightOptions.map((letter, idx) => {
             const optionId = `right-${idx}`;
             const isDestroyed = destroyedOptionIds.has(optionId);
@@ -333,7 +270,7 @@ export const HindiFillInTheBlankStage: React.FC<HindiFillInTheBlankStageProps> =
 
             if (isDestroyed) {
               return (
-                <div key={optionId} className="w-10 h-10 sm:w-14 sm:h-14 md:w-18 md:h-18 opacity-0 pointer-events-none" />
+                <div key={optionId} className="w-9 h-9 sm:w-13 sm:h-13 md:w-16 md:h-16 lg:w-20 lg:h-20 opacity-0 pointer-events-none" />
               );
             }
 
@@ -342,77 +279,105 @@ export const HindiFillInTheBlankStage: React.FC<HindiFillInTheBlankStageProps> =
                 key={optionId}
                 drag
                 dragSnapToOrigin
-                dragElastic={0.2}
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.92 }}
-                onPointerDown={() => {
+                dragElastic={0}
+                dragMomentum={false}
+                whileDrag={{ scale: 1.2, zIndex: 9999 }}
+                whileHover={{ scale: 1.06 }}
+                whileTap={{ scale: 0.94 }}
+                onDragStart={() => sounds.playPop(soundEnabled)}
+                onDragEnd={(_e, info) => handleDragEnd(optionId, letter, info.point.x, info.point.y)}
+                onClick={() => {
                   sounds.playSnap(soundEnabled);
-                  setSelectedOption({ id: optionId, letter });
+                  setSelectedOption(isSelected ? null : { id: optionId, letter });
                 }}
-                onDragEnd={(_e, info) => {
-                  handleDragEnd(optionId, letter, info.point.x, info.point.y);
-                }}
-                className={`relative w-11 h-11 sm:w-15 sm:h-15 md:w-19 md:h-19 rounded-xl sm:rounded-2xl border-3 sm:border-4 flex items-center justify-center cursor-grab active:cursor-grabbing select-none transition-shadow duration-150 z-30 touch-none shadow-xl ${
-                  isSelected
-                    ? 'bg-red-600 border-yellow-300 ring-4 ring-yellow-300/80 scale-105'
-                    : 'bg-red-600 border-white hover:border-yellow-300'
-                }`}
+                className={`w-9 h-9 sm:w-13 sm:h-13 md:w-16 md:h-16 lg:w-20 lg:h-20 rounded-xl sm:rounded-2xl md:rounded-3xl bg-red-600 border-2 sm:border-3 md:border-4 ${
+                  isSelected ? 'border-yellow-300 ring-4 ring-yellow-300 scale-105 shadow-yellow-400/50' : 'border-white'
+                } flex items-center justify-center text-yellow-300 font-black text-lg sm:text-2xl md:text-3xl lg:text-4xl leading-none whitespace-nowrap shadow-xl cursor-grab active:cursor-grabbing select-none touch-none`}
                 style={{
-                  boxShadow: 'inset 0 3px 6px rgba(255,255,255,0.4), 0 6px 14px rgba(0,0,0,0.4)',
+                  boxShadow: 'inset 0 3px 6px rgba(255,255,255,0.4), 0 6px 12px rgba(0,0,0,0.3)',
+                  touchAction: 'none',
                 }}
               >
-                <span
-                  className="font-black text-2xl sm:text-4xl md:text-5xl text-yellow-300 pointer-events-none leading-none"
-                  style={{
-                    textShadow: '2px 2px 0px #991b1b, -1px -1px 0px #991b1b',
-                  }}
-                >
-                  {letter}
-                </span>
+                {letter}
               </motion.div>
             );
           })}
         </div>
       </div>
 
-      {/* LEVEL VICTORY MODAL */}
+      {/* Level Victory Overlay */}
       <AnimatePresence>
         {isLevelComplete && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              className="bg-gradient-to-b from-blue-900 to-indigo-950 border-4 border-yellow-400 rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl flex flex-col items-center"
-            >
-              <Sparkles className="w-14 h-14 text-yellow-300 animate-spin mb-2" />
-              <h2 className="text-2xl sm:text-3xl font-black text-yellow-300 mb-1">
-                बहुत बढ़िया! 🎉
+          <motion.div
+            initial={{ scale: 0.7, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.7, opacity: 0 }}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/75 backdrop-blur-xs p-4"
+          >
+            <div className="bg-red-600 border-4 sm:border-8 border-white p-5 sm:p-8 rounded-3xl text-center flex flex-col items-center gap-2 sm:gap-3 shadow-2xl max-w-md">
+              <Sparkles className="w-10 h-10 sm:w-12 sm:h-12 text-yellow-300 animate-spin" />
+              <h2 className="text-2xl sm:text-4xl font-black text-yellow-300 tracking-wider">
+                बहुत बढ़िया! (EXCELLENT!)
               </h2>
-              <p className="text-xs sm:text-sm text-white/90 mb-4 font-medium">
-                आपने <strong className="text-yellow-300">लेवल {currentLevel.levelNumber}</strong> के सभी खाली स्थान सही भर लिए हैं!
+              <p className="text-white text-sm sm:text-lg font-bold">
+                लेवल {currentLevel.levelNumber} के सारे blanks सही भर दिए!
               </p>
-
-              <div className="flex items-center gap-3 w-full">
-                <button
-                  onClick={handleResetLevel}
-                  className="flex-1 py-2 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 border border-white/40 text-white font-bold text-xs sm:text-sm shadow active:scale-95"
-                >
-                  दोबारा खेलें
-                </button>
-
-                <button
-                  onClick={handleNextLevel}
-                  className="flex-1 py-2 px-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-red-950 font-black text-xs sm:text-sm shadow active:scale-95 border-2 border-white flex items-center justify-center gap-1"
-                >
-                  <Play className="w-4 h-4 fill-red-950" />
-                  <span>अगला लेवल</span>
-                </button>
-              </div>
-            </motion.div>
-          </div>
+              <button
+                onClick={handleNextLevel}
+                className="mt-2 px-6 sm:px-8 py-2 sm:py-3 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-red-900 border-3 sm:border-4 border-white text-lg sm:text-2xl font-black shadow-lg cursor-pointer animate-bounce"
+              >
+                NEXT LEVEL ➔
+              </button>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Bottom Bar: Home Button (Left) | Level Badge & Reset & Next Button (Right) */}
+      <div id="hindi-fill-blank-bottom-bar" className="w-full flex items-center justify-between z-10 px-2 sm:px-6 pb-1 sm:pb-2 pt-0.5 shrink-0">
+        {/* Left: Home Button (Blue pill with yellow text) */}
+        <motion.button
+          id="btn-hindi-fill-home"
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={onHome}
+          className="bg-sky-400 border-2 sm:border-3 border-white text-yellow-300 font-black text-xs sm:text-xl px-4 sm:px-7 py-1 sm:py-1.5 rounded-xl shadow-xl flex items-center gap-1.5 cursor-pointer"
+        >
+          Home
+        </motion.button>
+
+        {/* Level Indicator */}
+        <div className="bg-black/55 border border-white/30 text-yellow-300 font-black text-[10px] sm:text-sm px-3 py-1 rounded-full shadow-md">
+          स्तर {currentLevel.levelNumber} / {HINDI_FILL_BLANK_LEVELS.length}
+        </div>
+
+        {/* Right Action Buttons: Reset & Next */}
+        <div className="flex items-center gap-1.5 sm:gap-3">
+          <button
+            onClick={handleResetLevel}
+            className="bg-red-700 border border-white text-white px-2.5 sm:px-3 py-1 rounded-lg text-[10px] sm:text-xs font-bold flex items-center gap-1 shadow-md hover:bg-red-600 cursor-pointer"
+            title="Reset Level"
+          >
+            <RotateCcw className="w-3 h-3 text-yellow-300" />
+            <span>Reset</span>
+          </button>
+
+          {/* Right: Next Button (Blue pill with yellow text) */}
+          <motion.button
+            id="btn-hindi-fill-next"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={handleNextLevel}
+            className={`border-2 sm:border-3 border-white font-black text-xs sm:text-xl px-4 sm:px-7 py-1 sm:py-1.5 rounded-xl shadow-xl flex items-center gap-1 cursor-pointer ${
+              isLevelComplete
+                ? 'bg-yellow-400 text-red-900 animate-pulse border-white'
+                : 'bg-sky-400 text-yellow-300'
+            }`}
+          >
+            Next
+          </motion.button>
+        </div>
+      </div>
     </div>
   );
 };

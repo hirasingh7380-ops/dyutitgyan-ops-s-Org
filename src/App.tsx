@@ -18,6 +18,9 @@ import { sounds } from './utils/audio';
 const MathClickNumberStage = lazy(() =>
   import('./components/MathClickNumberStage').then((m) => ({ default: m.MathClickNumberStage }))
 );
+const MathSpellingClickStage = lazy(() =>
+  import('./components/MathSpellingClickStage').then((m) => ({ default: m.MathSpellingClickStage }))
+);
 const MathFillInBlankStage = lazy(() =>
   import('./components/MathFillInBlankStage').then((m) => ({ default: m.MathFillInBlankStage }))
 );
@@ -233,11 +236,18 @@ export default function App() {
               onToggleSound={() => setSoundEnabled((prev) => !prev)}
               onHome={() => setCurrentScreen('MATH_MENU')}
             />
+          ) : mathGameMode === 'MATH_SPELLING_CLICK' ? (
+            <MathSpellingClickStage
+              soundEnabled={soundEnabled}
+              onToggleSound={() => setSoundEnabled((prev) => !prev)}
+              onBack={() => setCurrentScreen('MATH_MENU')}
+            />
           ) : (
             <MathClickNumberStage
               soundEnabled={soundEnabled}
               onToggleSound={() => setSoundEnabled((prev) => !prev)}
               onBack={() => setCurrentScreen('MATH_MENU')}
+              onOpenSpelling={() => setMathGameMode('MATH_SPELLING_CLICK')}
             />
           )}
         </Suspense>
