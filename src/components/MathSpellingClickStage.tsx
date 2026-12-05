@@ -17,26 +17,26 @@ interface SpellingNumberItem {
 }
 
 const SPELLING_ITEMS: SpellingNumberItem[] = [
-  { num: 1, english: 'ONE', hindi: 'एक', color: 'from-rose-500 to-red-600 border-red-300' },
-  { num: 2, english: 'TWO', hindi: 'दो', color: 'from-amber-500 to-orange-600 border-amber-300' },
-  { num: 3, english: 'THREE', hindi: 'तीन', color: 'from-yellow-500 to-amber-600 border-yellow-200' },
-  { num: 4, english: 'FOUR', hindi: 'चार', color: 'from-emerald-500 to-green-600 border-emerald-300' },
-  { num: 5, english: 'FIVE', hindi: 'पाँच', color: 'from-teal-500 to-cyan-600 border-teal-300' },
-  { num: 6, english: 'SIX', hindi: 'छह', color: 'from-sky-500 to-blue-600 border-sky-300' },
-  { num: 7, english: 'SEVEN', hindi: 'सात', color: 'from-indigo-500 to-blue-700 border-indigo-300' },
-  { num: 8, english: 'EIGHT', hindi: 'आठ', color: 'from-purple-500 to-violet-600 border-purple-300' },
-  { num: 9, english: 'NINE', hindi: 'नौ', color: 'from-fuchsia-500 to-pink-600 border-fuchsia-300' },
-  { num: 10, english: 'TEN', hindi: 'दस', color: 'from-pink-500 to-rose-600 border-pink-300' },
-  { num: 11, english: 'ELEVEN', hindi: 'ग्यारह', color: 'from-red-500 to-rose-700 border-rose-300' },
-  { num: 12, english: 'TWELVE', hindi: 'बारह', color: 'from-orange-500 to-red-600 border-orange-300' },
-  { num: 13, english: 'THIRTEEN', hindi: 'तेरह', color: 'from-amber-600 to-yellow-600 border-yellow-300' },
-  { num: 14, english: 'FOURTEEN', hindi: 'चौदह', color: 'from-green-500 to-emerald-700 border-green-300' },
-  { num: 15, english: 'FIFTEEN', hindi: 'पंद्रह', color: 'from-cyan-500 to-teal-700 border-cyan-300' },
-  { num: 16, english: 'SIXTEEN', hindi: 'सोलह', color: 'from-blue-500 to-indigo-700 border-blue-300' },
-  { num: 17, english: 'SEVENTEEN', hindi: 'सत्रह', color: 'from-violet-500 to-purple-700 border-violet-300' },
-  { num: 18, english: 'EIGHTEEN', hindi: 'अठारह', color: 'from-purple-600 to-fuchsia-700 border-purple-300' },
-  { num: 19, english: 'NINETEEN', hindi: 'उन्नीस', color: 'from-pink-600 to-rose-700 border-pink-300' },
-  { num: 20, english: 'TWENTY', hindi: 'बीस', color: 'from-emerald-600 to-teal-800 border-emerald-300' },
+  { num: 1, english: 'One', hindi: 'एक', color: 'from-rose-500 to-red-600 border-red-300' },
+  { num: 2, english: 'Two', hindi: 'दो', color: 'from-amber-500 to-orange-600 border-amber-300' },
+  { num: 3, english: 'Three', hindi: 'तीन', color: 'from-yellow-500 to-amber-600 border-yellow-200' },
+  { num: 4, english: 'Four', hindi: 'चार', color: 'from-emerald-500 to-green-600 border-emerald-300' },
+  { num: 5, english: 'Five', hindi: 'पाँच', color: 'from-teal-500 to-cyan-600 border-teal-300' },
+  { num: 6, english: 'Six', hindi: 'छह', color: 'from-sky-500 to-blue-600 border-sky-300' },
+  { num: 7, english: 'Seven', hindi: 'सात', color: 'from-indigo-500 to-blue-700 border-indigo-300' },
+  { num: 8, english: 'Eight', hindi: 'आठ', color: 'from-purple-500 to-violet-600 border-purple-300' },
+  { num: 9, english: 'Nine', hindi: 'नौ', color: 'from-fuchsia-500 to-pink-600 border-fuchsia-300' },
+  { num: 10, english: 'Ten', hindi: 'दस', color: 'from-pink-500 to-rose-600 border-pink-300' },
+  { num: 11, english: 'Eleven', hindi: 'ग्यारह', color: 'from-red-500 to-rose-700 border-rose-300' },
+  { num: 12, english: 'Twelve', hindi: 'बारह', color: 'from-orange-500 to-red-600 border-orange-300' },
+  { num: 13, english: 'Thirteen', hindi: 'तेरह', color: 'from-amber-600 to-yellow-600 border-yellow-300' },
+  { num: 14, english: 'Fourteen', hindi: 'चौदह', color: 'from-green-500 to-emerald-700 border-green-300' },
+  { num: 15, english: 'Fifteen', hindi: 'पंद्रह', color: 'from-cyan-500 to-teal-700 border-cyan-300' },
+  { num: 16, english: 'Sixteen', hindi: 'सोलह', color: 'from-blue-500 to-indigo-700 border-blue-300' },
+  { num: 17, english: 'Seventeen', hindi: 'सत्रह', color: 'from-violet-500 to-purple-700 border-violet-300' },
+  { num: 18, english: 'Eighteen', hindi: 'अठारह', color: 'from-purple-600 to-fuchsia-700 border-purple-300' },
+  { num: 19, english: 'Nineteen', hindi: 'उन्नीस', color: 'from-pink-600 to-rose-700 border-pink-300' },
+  { num: 20, english: 'Twenty', hindi: 'बीस', color: 'from-emerald-600 to-teal-800 border-emerald-300' },
 ];
 
 const FEEDBACK_DURATION_MS = 5000;
@@ -92,7 +92,7 @@ export const MathSpellingClickStage: React.FC<MathSpellingClickStageProps> = ({
     setFeedbackItem(null);
   };
 
-  const formattedSpelledLetters = (word: string) => word.split('').join(', ');
+  const formattedSpelledLetters = (word: string) => word.toUpperCase().split('').join(', ');
 
   return (
     <div
@@ -161,7 +161,7 @@ export const MathSpellingClickStage: React.FC<MathSpellingClickStageProps> = ({
                   </div>
                   <div className="flex flex-col text-left">
                     <div className="flex flex-wrap items-center gap-1">
-                      {feedbackItem.english.split('').map((ch, idx) => (
+                      {feedbackItem.english.toUpperCase().split('').map((ch, idx) => (
                         <span
                           key={`${feedbackKey}-${idx}`}
                           className="inline-flex items-center justify-center min-w-[20px] sm:min-w-[26px] h-6 sm:h-7 px-1 rounded-md bg-red-600 border border-white text-yellow-300 font-black text-xs sm:text-sm shadow"
@@ -202,7 +202,7 @@ export const MathSpellingClickStage: React.FC<MathSpellingClickStageProps> = ({
               className="w-full max-w-2xl bg-black/45 border border-white/25 rounded-2xl px-4 py-2 text-center backdrop-blur-xs"
             >
               <p className="text-xs sm:text-sm font-bold text-yellow-200">
-                किसी भी अंक (1 से 20) पर क्लिक करें — शिक्षिका स्पेलिंग और मतलब बोलेंगी!
+                One से Twenty तक किसी भी शब्द पर क्लिक करें — शिक्षिका स्पेलिंग और मतलब बोलेंगी!
               </p>
             </motion.div>
           )}
@@ -225,7 +225,7 @@ export const MathSpellingClickStage: React.FC<MathSpellingClickStageProps> = ({
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.92 }}
                 onClick={() => handleTileClick(item)}
-                className={`group relative rounded-xl sm:rounded-2xl border-2 sm:border-3 transition-all flex flex-col items-center justify-center cursor-pointer shadow-md select-none touch-manipulation p-1 min-h-[50px] sm:min-h-[64px] bg-gradient-to-br ${item.color} ${
+                className={`group relative rounded-xl sm:rounded-2xl border-2 sm:border-3 transition-all flex items-center justify-center cursor-pointer shadow-md select-none touch-manipulation px-1.5 py-2 min-h-[52px] sm:min-h-[66px] bg-gradient-to-br ${item.color} ${
                   isActive
                     ? 'ring-4 ring-yellow-300 scale-105 shadow-yellow-400/60 shadow-xl'
                     : isClicked
@@ -233,16 +233,8 @@ export const MathSpellingClickStage: React.FC<MathSpellingClickStageProps> = ({
                     : 'hover:brightness-110'
                 }`}
               >
-                <span className="text-lg sm:text-2xl md:text-3xl font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] leading-none">
-                  {item.num}
-                </span>
-
-                <span className="text-[10px] sm:text-xs md:text-sm font-black text-yellow-200 tracking-wide leading-tight mt-0.5 truncate max-w-full">
+                <span className="text-sm sm:text-lg md:text-xl lg:text-2xl font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.65)] tracking-wide leading-tight text-center break-words max-w-full">
                   {item.english}
-                </span>
-
-                <span className="text-[9px] sm:text-[11px] font-bold text-white/95 leading-none">
-                  ({item.hindi})
                 </span>
 
                 {isClicked && (
