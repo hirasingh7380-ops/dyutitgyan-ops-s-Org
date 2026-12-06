@@ -436,6 +436,32 @@ class SoundManager {
     this.playAudio('math_wrong', 'ओहो! यह गलत संख्या है, फिर से कोशिश करो बच्चों!');
   }
 
+  // Math Addition (जोड़): Correct drop voice
+  speakMathAdditionCorrect(a: number, b: number, sum: number, soundEnabled = true) {
+    if (!soundEnabled) return;
+    this.playSnap(soundEnabled);
+    const HINDI_NUMS: Record<number, string> = {
+      0: 'शून्य', 1: 'एक', 2: 'दो', 3: 'तीन', 4: 'चार', 5: 'पाँच',
+      6: 'छह', 7: 'सात', 8: 'आठ', 9: 'नौ', 10: 'दस',
+    };
+    const phrase = `${HINDI_NUMS[a] ?? a} और ${HINDI_NUMS[b] ?? b}, ${HINDI_NUMS[sum] ?? sum}! बिल्कुल सही, शाबाश!`;
+    this.playAudio(`math_add_${a}_${b}`, phrase);
+  }
+
+  // Math Addition (जोड़): Wrong drop voice
+  speakMathAdditionWrong(soundEnabled = true) {
+    if (!soundEnabled) return;
+    this.playFreezeError(soundEnabled);
+    this.playAudio('math_add_wrong', 'ओहो! यह सही जोड़ नहीं है, फिर से कोशिश करो बच्चों!');
+  }
+
+  // Math Addition (जोड़): Level Victory voice
+  speakMathAdditionVictory(soundEnabled = true) {
+    if (!soundEnabled) return;
+    this.playVictory(soundEnabled);
+    this.playAudio('math_add_victory', 'अरे वाह बच्चों! आपने सभी जोड़ बिल्कुल सही बना दिए! बहुत-बहुत शाबाश!');
+  }
+
   // 7. Match The Word: Correct Pair Matched (e.g. "A for Apple", "B for Ball")
   speakMatchPair(letter: string, word: string, soundEnabled = true) {
     if (!soundEnabled) return;

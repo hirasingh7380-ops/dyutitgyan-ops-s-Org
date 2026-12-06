@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, Volume2, VolumeX, Sparkles, ArrowLeft, Trophy, MousePointerClick, Hash, GitCommit, BookOpen } from 'lucide-react';
+import { Play, Volume2, VolumeX, Sparkles, ArrowLeft, Trophy, MousePointerClick, Hash, GitCommit, BookOpen, Plus } from 'lucide-react';
 import { motion } from 'motion/react';
 import { sounds } from '../utils/audio';
 import { MathGameMode } from '../types';
@@ -54,7 +54,7 @@ export const MathHomeScreen: React.FC<MathHomeScreenProps> = ({
 
           <div className="flex items-center gap-1 bg-black/60 px-2.5 sm:px-3 py-1 rounded-full border border-white/20">
             <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-yellow-300" />
-            <span className="text-[11px] sm:text-sm font-bold text-yellow-300">गणित: 5 खेल (1 से 50)</span>
+            <span className="text-[11px] sm:text-sm font-bold text-yellow-300">गणित: 6 खेल (1 से 50)</span>
           </div>
 
           <div className="hidden sm:flex items-center gap-1.5 bg-blue-950/70 px-2.5 py-1 rounded-full border border-blue-400/50 text-blue-200 text-xs font-medium">
@@ -107,8 +107,8 @@ export const MathHomeScreen: React.FC<MathHomeScreenProps> = ({
           1 से 50 तक संख्याएं सीखें, खाली स्थान भरें, शब्द मिलाएं और गुब्बारे फोड़ें!
         </p>
 
-        {/* 5 Game Modes Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3 w-full max-w-6xl mt-2.5 sm:mt-4">
+        {/* 6 Game Modes Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5 w-full max-w-6xl mt-2.5 sm:mt-4">
           {/* Card 1: अंक पहचान (1 - 50 Click Number Game) */}
           <motion.div
             whileHover={{ scale: 1.03 }}
@@ -259,6 +259,37 @@ export const MathHomeScreen: React.FC<MathHomeScreenProps> = ({
             </div>
 
             <div className="mt-2 pt-1.5 border-t border-amber-400/30 flex items-center justify-between text-xs font-bold text-yellow-300">
+              <span>Play</span>
+              <Play className="w-3 h-3 fill-yellow-300 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </motion.div>
+
+          {/* Card 6: जोड़ सीखो (Addition 1 - 10 Drag & Drop) */}
+          <motion.div
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={() => handleSelectMode('MATH_ADDITION')}
+            className="group relative cursor-pointer bg-gradient-to-br from-red-600/90 to-orange-800/90 backdrop-blur-md border-2 sm:border-3 border-yellow-300/90 hover:border-white rounded-2xl p-2.5 sm:p-3 text-left shadow-xl transition-all flex flex-col justify-between"
+          >
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="bg-yellow-300 text-red-900 text-[9px] sm:text-[11px] font-black px-2 py-0.5 rounded-full shadow-sm">
+                जोड़ (3+2=5)
+              </span>
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-red-500/50 border border-yellow-200/60 flex items-center justify-center text-yellow-300">
+                <Plus className="w-4 h-4 stroke-[3]" />
+              </div>
+            </div>
+
+            <div>
+              <h2 className="text-sm sm:text-base font-black text-white group-hover:text-yellow-300 transition-colors">
+                जोड़ (Addition)
+              </h2>
+              <p className="text-[10px] sm:text-[11px] text-yellow-100 mt-0.5 line-clamp-2">
+                1 से 10 नंबर खींचकर सही जोड़ बॉक्स में रखें।
+              </p>
+            </div>
+
+            <div className="mt-2 pt-1.5 border-t border-yellow-300/30 flex items-center justify-between text-xs font-bold text-yellow-300">
               <span>Play</span>
               <Play className="w-3 h-3 fill-yellow-300 group-hover:translate-x-1 transition-transform" />
             </div>

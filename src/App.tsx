@@ -21,6 +21,9 @@ const MathClickNumberStage = lazy(() =>
 const MathSpellingClickStage = lazy(() =>
   import('./components/MathSpellingClickStage').then((m) => ({ default: m.MathSpellingClickStage }))
 );
+const MathAdditionStage = lazy(() =>
+  import('./components/MathAdditionStage').then((m) => ({ default: m.MathAdditionStage }))
+);
 const MathFillInBlankStage = lazy(() =>
   import('./components/MathFillInBlankStage').then((m) => ({ default: m.MathFillInBlankStage }))
 );
@@ -238,6 +241,12 @@ export default function App() {
             />
           ) : mathGameMode === 'MATH_SPELLING_CLICK' ? (
             <MathSpellingClickStage
+              soundEnabled={soundEnabled}
+              onToggleSound={() => setSoundEnabled((prev) => !prev)}
+              onBack={() => setCurrentScreen('MATH_MENU')}
+            />
+          ) : mathGameMode === 'MATH_ADDITION' ? (
+            <MathAdditionStage
               soundEnabled={soundEnabled}
               onToggleSound={() => setSoundEnabled((prev) => !prev)}
               onBack={() => setCurrentScreen('MATH_MENU')}
