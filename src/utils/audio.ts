@@ -462,6 +462,32 @@ class SoundManager {
     this.playAudio('math_add_victory', 'अरे वाह बच्चों! आपने सभी जोड़ बिल्कुल सही बना दिए! बहुत-बहुत शाबाश!');
   }
 
+  // Math Subtraction (घटाव): Correct drop voice
+  speakMathSubtractionCorrect(a: number, b: number, diff: number, soundEnabled = true) {
+    if (!soundEnabled) return;
+    this.playSnap(soundEnabled);
+    const HINDI_NUMS: Record<number, string> = {
+      0: 'शून्य', 1: 'एक', 2: 'दो', 3: 'तीन', 4: 'चार', 5: 'पाँच',
+      6: 'छह', 7: 'सात', 8: 'आठ', 9: 'नौ', 10: 'दस', 11: 'ग्यारह', 12: 'बारह',
+    };
+    const phrase = `${HINDI_NUMS[a] ?? a} में से ${HINDI_NUMS[b] ?? b} घटाएं, ${HINDI_NUMS[diff] ?? diff}! बिल्कुल सही, शाबाश!`;
+    this.playAudio(`math_sub_${a}_${b}`, phrase);
+  }
+
+  // Math Subtraction (घटाव): Wrong drop voice
+  speakMathSubtractionWrong(soundEnabled = true) {
+    if (!soundEnabled) return;
+    this.playFreezeError(soundEnabled);
+    this.playAudio('math_sub_wrong', 'ओहो! यह सही घटाव नहीं है, फिर से कोशिश करो बच्चों!');
+  }
+
+  // Math Subtraction (घटाव): Level Victory voice
+  speakMathSubtractionVictory(soundEnabled = true) {
+    if (!soundEnabled) return;
+    this.playVictory(soundEnabled);
+    this.playAudio('math_sub_victory', 'अरे वाह बच्चों! आपने सभी घटाव बिल्कुल सही बना दिए! बहुत-बहुत शाबाश!');
+  }
+
   // 7. Match The Word: Correct Pair Matched (e.g. "A for Apple", "B for Ball")
   speakMatchPair(letter: string, word: string, soundEnabled = true) {
     if (!soundEnabled) return;

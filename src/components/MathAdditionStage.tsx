@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, RotateCcw, Volume2, VolumeX, Sparkles, Trophy, Check, Play } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Volume2, VolumeX, Sparkles, Trophy, Check, Play, PartyPopper, Star } from 'lucide-react';
 import { sounds } from '../utils/audio';
 
 interface MathAdditionStageProps {
@@ -9,17 +9,20 @@ interface MathAdditionStageProps {
   onToggleSound: () => void;
 }
 
-interface AdditionEquation {
+type MathOperation = 'ADD' | 'SUB';
+
+interface MathEquation {
   id: string;
   a: number;
   b: number;
-  sum: number;
+  answer: number;
+  op: MathOperation;
 }
 
-interface AdditionLevel {
+interface OperationLevel {
   levelNumber: number;
   title: string;
-  equations: AdditionEquation[];
+  equations: MathEquation[];
 }
 
 const HINDI_NUM_WORDS: Record<number, string> = {
@@ -34,52 +37,102 @@ const HINDI_NUM_WORDS: Record<number, string> = {
   8: 'आठ',
   9: 'नौ',
   10: 'दस',
+  11: 'ग्यारह',
+  12: 'बारह',
 };
 
-const ADDITION_LEVELS: AdditionLevel[] = [
+const ADDITION_LEVELS: OperationLevel[] = [
   {
     levelNumber: 1,
-    title: 'लेवल 1 (जोड़ 1–10)',
+    title: 'जोड़ लेवल 1 (1–10)',
     equations: [
-      { id: 'l1-1', a: 3, b: 2, sum: 5 },
-      { id: 'l1-2', a: 4, b: 3, sum: 7 },
-      { id: 'l1-3', a: 3, b: 5, sum: 8 },
-      { id: 'l1-4', a: 2, b: 2, sum: 4 },
-      { id: 'l1-5', a: 6, b: 3, sum: 9 },
-      { id: 'l1-6', a: 1, b: 1, sum: 2 },
-      { id: 'l1-7', a: 2, b: 1, sum: 3 },
-      { id: 'l1-8', a: 4, b: 2, sum: 6 },
-      { id: 'l1-9', a: 6, b: 4, sum: 10 },
+      { id: 'add-l1-1', a: 3, b: 2, answer: 5, op: 'ADD' },
+      { id: 'add-l1-2', a: 4, b: 3, answer: 7, op: 'ADD' },
+      { id: 'add-l1-3', a: 3, b: 5, answer: 8, op: 'ADD' },
+      { id: 'add-l1-4', a: 2, b: 2, answer: 4, op: 'ADD' },
+      { id: 'add-l1-5', a: 6, b: 3, answer: 9, op: 'ADD' },
+      { id: 'add-l1-6', a: 1, b: 1, answer: 2, op: 'ADD' },
+      { id: 'add-l1-7', a: 2, b: 1, answer: 3, op: 'ADD' },
+      { id: 'add-l1-8', a: 4, b: 2, answer: 6, op: 'ADD' },
+      { id: 'add-l1-9', a: 6, b: 4, answer: 10, op: 'ADD' },
     ],
   },
   {
     levelNumber: 2,
-    title: 'लेवल 2 (जोड़ अभ्यास)',
+    title: 'जोड़ लेवल 2 (अभ्यास)',
     equations: [
-      { id: 'l2-1', a: 1, b: 0, sum: 1 },
-      { id: 'l2-2', a: 5, b: 2, sum: 7 },
-      { id: 'l2-3', a: 4, b: 4, sum: 8 },
-      { id: 'l2-4', a: 1, b: 2, sum: 3 },
-      { id: 'l2-5', a: 5, b: 4, sum: 9 },
-      { id: 'l2-6', a: 3, b: 3, sum: 6 },
-      { id: 'l2-7', a: 1, b: 4, sum: 5 },
-      { id: 'l2-8', a: 7, b: 3, sum: 10 },
-      { id: 'l2-9', a: 2, b: 0, sum: 2 },
+      { id: 'add-l2-1', a: 1, b: 0, answer: 1, op: 'ADD' },
+      { id: 'add-l2-2', a: 5, b: 2, answer: 7, op: 'ADD' },
+      { id: 'add-l2-3', a: 4, b: 4, answer: 8, op: 'ADD' },
+      { id: 'add-l2-4', a: 1, b: 2, answer: 3, op: 'ADD' },
+      { id: 'add-l2-5', a: 5, b: 4, answer: 9, op: 'ADD' },
+      { id: 'add-l2-6', a: 3, b: 3, answer: 6, op: 'ADD' },
+      { id: 'add-l2-7', a: 1, b: 4, answer: 5, op: 'ADD' },
+      { id: 'add-l2-8', a: 7, b: 3, answer: 10, op: 'ADD' },
+      { id: 'add-l2-9', a: 2, b: 0, answer: 2, op: 'ADD' },
     ],
   },
   {
     levelNumber: 3,
-    title: 'लेवल 3 (जोड़ मज़ा)',
+    title: 'जोड़ लेवल 3 (मज़ा)',
     equations: [
-      { id: 'l3-1', a: 8, b: 1, sum: 9 },
-      { id: 'l3-2', a: 1, b: 3, sum: 4 },
-      { id: 'l3-3', a: 5, b: 5, sum: 10 },
-      { id: 'l3-4', a: 2, b: 5, sum: 7 },
-      { id: 'l3-5', a: 1, b: 0, sum: 1 },
-      { id: 'l3-6', a: 6, b: 2, sum: 8 },
-      { id: 'l3-7', a: 3, b: 2, sum: 5 },
-      { id: 'l3-8', a: 2, b: 4, sum: 6 },
-      { id: 'l3-9', a: 1, b: 1, sum: 2 },
+      { id: 'add-l3-1', a: 8, b: 1, answer: 9, op: 'ADD' },
+      { id: 'add-l3-2', a: 1, b: 3, answer: 4, op: 'ADD' },
+      { id: 'add-l3-3', a: 5, b: 5, answer: 10, op: 'ADD' },
+      { id: 'add-l3-4', a: 2, b: 5, answer: 7, op: 'ADD' },
+      { id: 'add-l3-5', a: 1, b: 0, answer: 1, op: 'ADD' },
+      { id: 'add-l3-6', a: 6, b: 2, answer: 8, op: 'ADD' },
+      { id: 'add-l3-7', a: 3, b: 2, answer: 5, op: 'ADD' },
+      { id: 'add-l3-8', a: 2, b: 4, answer: 6, op: 'ADD' },
+      { id: 'add-l3-9', a: 1, b: 1, answer: 2, op: 'ADD' },
+    ],
+  },
+];
+
+const SUBTRACTION_LEVELS: OperationLevel[] = [
+  {
+    levelNumber: 1,
+    title: 'घटाव लेवल 1 (1–10)',
+    equations: [
+      { id: 'sub-l1-1', a: 7, b: 2, answer: 5, op: 'SUB' },
+      { id: 'sub-l1-2', a: 9, b: 2, answer: 7, op: 'SUB' },
+      { id: 'sub-l1-3', a: 10, b: 2, answer: 8, op: 'SUB' },
+      { id: 'sub-l1-4', a: 6, b: 2, answer: 4, op: 'SUB' },
+      { id: 'sub-l1-5', a: 10, b: 1, answer: 9, op: 'SUB' },
+      { id: 'sub-l1-6', a: 5, b: 3, answer: 2, op: 'SUB' },
+      { id: 'sub-l1-7', a: 8, b: 5, answer: 3, op: 'SUB' },
+      { id: 'sub-l1-8', a: 9, b: 3, answer: 6, op: 'SUB' },
+      { id: 'sub-l1-9', a: 4, b: 3, answer: 1, op: 'SUB' },
+    ],
+  },
+  {
+    levelNumber: 2,
+    title: 'घटाव लेवल 2 (अभ्यास)',
+    equations: [
+      { id: 'sub-l2-1', a: 8, b: 3, answer: 5, op: 'SUB' },
+      { id: 'sub-l2-2', a: 10, b: 0, answer: 10, op: 'SUB' },
+      { id: 'sub-l2-3', a: 7, b: 4, answer: 3, op: 'SUB' },
+      { id: 'sub-l2-4', a: 9, b: 5, answer: 4, op: 'SUB' },
+      { id: 'sub-l2-5', a: 6, b: 4, answer: 2, op: 'SUB' },
+      { id: 'sub-l2-6', a: 10, b: 3, answer: 7, op: 'SUB' },
+      { id: 'sub-l2-7', a: 8, b: 7, answer: 1, op: 'SUB' },
+      { id: 'sub-l2-8', a: 9, b: 1, answer: 8, op: 'SUB' },
+      { id: 'sub-l2-9', a: 10, b: 4, answer: 6, op: 'SUB' },
+    ],
+  },
+  {
+    levelNumber: 3,
+    title: 'घटाव लेवल 3 (मज़ा)',
+    equations: [
+      { id: 'sub-l3-1', a: 10, b: 5, answer: 5, op: 'SUB' },
+      { id: 'sub-l3-2', a: 12, b: 2, answer: 10, op: 'SUB' },
+      { id: 'sub-l3-3', a: 10, b: 1, answer: 9, op: 'SUB' },
+      { id: 'sub-l3-4', a: 8, b: 2, answer: 6, op: 'SUB' },
+      { id: 'sub-l3-5', a: 7, b: 5, answer: 2, op: 'SUB' },
+      { id: 'sub-l3-6', a: 9, b: 6, answer: 3, op: 'SUB' },
+      { id: 'sub-l3-7', a: 10, b: 6, answer: 4, op: 'SUB' },
+      { id: 'sub-l3-8', a: 8, b: 1, answer: 7, op: 'SUB' },
+      { id: 'sub-l3-9', a: 10, b: 9, answer: 1, op: 'SUB' },
     ],
   },
 ];
@@ -98,8 +151,12 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
   onBack,
   onToggleSound,
 }) => {
+  const [operation, setOperation] = useState<MathOperation>('ADD');
   const [levelIndex, setLevelIndex] = useState(0);
-  const currentLevel = ADDITION_LEVELS[levelIndex];
+
+  const levels = operation === 'ADD' ? ADDITION_LEVELS : SUBTRACTION_LEVELS;
+  const currentLevel = levels[levelIndex];
+  const opSymbol = operation === 'ADD' ? '+' : '-';
 
   const [solvedMap, setSolvedMap] = useState<Record<string, number>>({});
   const [wrongSlotId, setWrongSlotId] = useState<string | null>(null);
@@ -133,7 +190,8 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
     }, 4000);
   };
 
-  const resetLevel = (nextIdx: number) => {
+  const resetStage = (nextOp: MathOperation, nextIdx: number) => {
+    setOperation(nextOp);
     setLevelIndex(nextIdx);
     setSolvedMap({});
     setWrongSlotId(null);
@@ -147,47 +205,67 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
     }
   };
 
-  const evaluateDrop = (eq: AdditionEquation, droppedNum: number) => {
+  const evaluateDrop = (eq: MathEquation, droppedNum: number) => {
     if (solvedMap[eq.id] !== undefined) return;
+    const sym = eq.op === 'ADD' ? '+' : '-';
 
-    if (droppedNum === eq.sum) {
+    if (droppedNum === eq.answer) {
       const nextSolved = { ...solvedMap, [eq.id]: droppedNum };
       setSolvedMap(nextSolved);
       setSelectedNum(null);
       setScore((s) => s + 10);
 
-      sounds.speakMathAdditionCorrect(eq.a, eq.b, eq.sum, soundEnabled);
-
-      showTimedFeedback({
-        type: 'correct',
-        headline: `${eq.a} + ${eq.b} = ${eq.sum}`,
-        subtext: `${HINDI_NUM_WORDS[eq.a]} और ${HINDI_NUM_WORDS[eq.b]} = ${HINDI_NUM_WORDS[eq.sum]}! बिल्कुल सही, शाबाश! (+10)`,
-      });
+      if (eq.op === 'ADD') {
+        sounds.speakMathAdditionCorrect(eq.a, eq.b, eq.answer, soundEnabled);
+        showTimedFeedback({
+          type: 'correct',
+          headline: `${eq.a} + ${eq.b} = ${eq.answer}`,
+          subtext: `${HINDI_NUM_WORDS[eq.a]} और ${HINDI_NUM_WORDS[eq.b]} = ${HINDI_NUM_WORDS[eq.answer]}! बिल्कुल सही जवाब!`,
+        });
+      } else {
+        sounds.speakMathSubtractionCorrect(eq.a, eq.b, eq.answer, soundEnabled);
+        showTimedFeedback({
+          type: 'correct',
+          headline: `${eq.a} - ${eq.b} = ${eq.answer}`,
+          subtext: `${HINDI_NUM_WORDS[eq.a]} में से ${HINDI_NUM_WORDS[eq.b]} घटाएं = ${HINDI_NUM_WORDS[eq.answer]}! बिल्कुल सही जवाब!`,
+        });
+      }
 
       if (Object.keys(nextSolved).length === currentLevel.equations.length) {
         setTimeout(() => {
-          sounds.speakMathAdditionVictory(soundEnabled);
+          if (eq.op === 'ADD') {
+            sounds.speakMathAdditionVictory(soundEnabled);
+          } else {
+            sounds.speakMathSubtractionVictory(soundEnabled);
+          }
           setShowVictory(true);
         }, 1200);
       }
     } else {
-      sounds.speakMathAdditionWrong(soundEnabled);
+      if (eq.op === 'ADD') {
+        sounds.speakMathAdditionWrong(soundEnabled);
+      } else {
+        sounds.speakMathSubtractionWrong(soundEnabled);
+      }
       setWrongSlotId(eq.id);
       setTimeout(() => setWrongSlotId(null), 600);
 
       showTimedFeedback({
         type: 'wrong',
-        headline: `${eq.a} + ${eq.b} ≠ ${droppedNum}`,
-        subtext: `ओहो! ${eq.a} + ${eq.b} बराबर ${droppedNum} नहीं होता, फिर से कोशिश करो!`,
+        headline: `${eq.a} ${sym} ${eq.b} ≠ ${droppedNum}`,
+        subtext:
+          eq.op === 'ADD'
+            ? `ओहो! ${eq.a} + ${eq.b} बराबर ${droppedNum} नहीं होता, फिर से कोशिश करो!`
+            : `ओहो! ${eq.a} - ${eq.b} बराबर ${droppedNum} नहीं होता, फिर से कोशिश करो!`,
       });
     }
   };
 
-  const findTargetEquationAtPoint = (pageX: number, pageY: number): AdditionEquation | null => {
+  const findTargetEquationAtPoint = (pageX: number, pageY: number): MathEquation | null => {
     const vx = pageX - (typeof window !== 'undefined' ? window.scrollX : 0);
     const vy = pageY - (typeof window !== 'undefined' ? window.scrollY : 0);
 
-    let bestEq: AdditionEquation | null = null;
+    let bestEq: MathEquation | null = null;
     let bestDist = Infinity;
 
     for (const eq of currentLevel.equations) {
@@ -226,7 +304,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
     }
   };
 
-  const handleSlotTap = (eq: AdditionEquation) => {
+  const handleSlotTap = (eq: MathEquation) => {
     if (solvedMap[eq.id] !== undefined || selectedNum === null) return;
     evaluateDrop(eq, selectedNum);
   };
@@ -243,28 +321,58 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
         id="math-addition-top-bar"
         className="relative z-30 w-full max-w-6xl mx-auto px-2 sm:px-4 pt-1 flex items-center justify-between gap-1.5 shrink-0"
       >
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <button
             onClick={() => {
               sounds.playPop(soundEnabled);
               onBack();
             }}
-            className="px-2.5 sm:px-3 py-1 rounded-full bg-black/65 hover:bg-black/85 border border-white/35 text-yellow-300 flex items-center gap-1 text-xs sm:text-sm font-black active:scale-95 transition-all shadow-md cursor-pointer"
+            className="px-2 sm:px-3 py-1 rounded-full bg-black/65 hover:bg-black/85 border border-white/35 text-yellow-300 flex items-center gap-1 text-xs sm:text-sm font-black active:scale-95 transition-all shadow-md cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>वापस</span>
+            <span className="hidden sm:inline">वापस</span>
           </button>
 
+          {/* Addition (+) / Subtraction (-) Switcher */}
+          <div className="flex items-center gap-0.5 bg-black/65 p-0.5 rounded-full border border-white/30">
+            <button
+              onClick={() => {
+                sounds.playSnap(soundEnabled);
+                if (operation !== 'ADD') resetStage('ADD', 0);
+              }}
+              className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black transition-all cursor-pointer ${
+                operation === 'ADD'
+                  ? 'bg-red-600 text-yellow-300 border border-yellow-300 shadow'
+                  : 'text-white/80 hover:text-white'
+              }`}
+            >
+              जोड़ (+)
+            </button>
+            <button
+              onClick={() => {
+                sounds.playSnap(soundEnabled);
+                if (operation !== 'SUB') resetStage('SUB', 0);
+              }}
+              className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black transition-all cursor-pointer ${
+                operation === 'SUB'
+                  ? 'bg-purple-600 text-yellow-300 border border-yellow-300 shadow'
+                  : 'text-white/80 hover:text-white'
+              }`}
+            >
+              घटाव (−)
+            </button>
+          </div>
+
           {/* Level Pills */}
-          <div className="flex items-center gap-1 bg-black/55 p-0.5 rounded-full border border-white/25">
-            {ADDITION_LEVELS.map((lvl, idx) => (
+          <div className="flex items-center gap-0.5 bg-black/55 p-0.5 rounded-full border border-white/25">
+            {levels.map((lvl, idx) => (
               <button
                 key={lvl.levelNumber}
                 onClick={() => {
                   sounds.playSnap(soundEnabled);
-                  resetLevel(idx);
+                  resetStage(operation, idx);
                 }}
-                className={`px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black transition-all cursor-pointer ${
+                className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-black transition-all cursor-pointer ${
                   levelIndex === idx
                     ? 'bg-yellow-400 text-red-950 shadow'
                     : 'text-white/85 hover:text-white'
@@ -276,40 +384,14 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
           </div>
         </div>
 
-        {/* Dynamic Feedback Pill OR Compact Prompt */}
-        <div className="flex-1 flex items-center justify-center px-1 min-w-0">
-          <AnimatePresence mode="wait">
-            {feedback ? (
-              <motion.div
-                key={feedback.id}
-                initial={{ scale: 0.85, opacity: 0, y: -6 }}
-                animate={{ scale: 1, opacity: 1, y: 0 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                className={`px-3 sm:px-4 py-1 rounded-full border-2 shadow-xl flex items-center gap-2 max-w-full truncate ${
-                  feedback.type === 'correct'
-                    ? 'bg-emerald-600/95 border-yellow-300 text-white'
-                    : 'bg-red-600/95 border-yellow-300 text-white'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-yellow-300 shrink-0" />
-                <span className="text-[11px] sm:text-sm font-black truncate">
-                  {feedback.headline} — {feedback.subtext}
-                </span>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="idle"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="bg-black/55 border border-white/30 px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold text-yellow-200 truncate"
-              >
-                जोड़ (Addition): नीचे 1–10 से सही नंबर खींचकर सफेद बॉक्स में रखें ({solvedCount}/9)
-              </motion.div>
-            )}
-          </AnimatePresence>
+        {/* Compact Progress Chip in Top Bar */}
+        <div className="hidden md:flex items-center justify-center px-2">
+          <div className="bg-black/55 border border-white/30 px-3 py-1 rounded-full text-xs font-black text-yellow-200">
+            {currentLevel.title} • {solvedCount}/9 हल
+          </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <div className="flex items-center gap-1 bg-amber-500/95 text-slate-950 font-black px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm shadow border border-yellow-200">
             <Trophy className="w-3.5 h-3.5 fill-slate-950 text-slate-950" />
             <span>{score}</span>
@@ -318,7 +400,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
           <button
             onClick={() => {
               sounds.playPop(soundEnabled);
-              resetLevel(levelIndex);
+              resetStage(operation, levelIndex);
             }}
             className="p-1 sm:p-1.5 rounded-full bg-black/65 hover:bg-black/85 border border-white/35 text-white active:scale-95 transition-transform cursor-pointer"
             title="Reset"
@@ -340,7 +422,90 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
         </div>
       </div>
 
-      {/* UPPER SECTION: 3x3 ADDITION EQUATIONS GRID (Same-to-same with user screenshot) */}
+      {/* DEDICATED LARGER CELEBRATORY CONGRATS FEEDBACK BANNER */}
+      <div
+        id="math-addition-feedback-banner"
+        className="relative z-20 w-full max-w-4xl mx-auto px-2 sm:px-4 pt-1.5 shrink-0 min-h-[56px] sm:min-h-[78px] flex items-center justify-center"
+      >
+        <AnimatePresence mode="wait">
+          {feedback ? (
+            <motion.div
+              key={feedback.id}
+              initial={{ scale: 0.84, opacity: 0, y: -10 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: -6 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+              className={`relative w-full rounded-2xl border-2 sm:border-[3px] px-3 sm:px-6 py-2 sm:py-3 shadow-2xl overflow-hidden flex items-center justify-between gap-2 sm:gap-4 ${
+                feedback.type === 'correct'
+                  ? 'bg-gradient-to-r from-emerald-700 via-green-600 to-teal-700 border-yellow-300 text-white'
+                  : 'bg-gradient-to-r from-red-700 via-rose-700 to-red-800 border-yellow-300 text-white'
+              }`}
+            >
+              {/* Left Big Equation Pill */}
+              <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+                <div className="shrink-0 bg-[#ffff00] border-2 border-black rounded-xl px-2.5 sm:px-4 py-1 sm:py-1.5 shadow-lg">
+                  <span className="font-black text-base sm:text-2xl md:text-3xl text-[#ff0000] leading-none whitespace-nowrap">
+                    {feedback.headline}
+                  </span>
+                </div>
+
+                {/* Center Big Congrats / Retry Text */}
+                <div className="flex flex-col text-left min-w-0">
+                  {feedback.type === 'correct' ? (
+                    <div className="flex items-center gap-1.5 sm:gap-2">
+                      <PartyPopper className="w-4 h-4 sm:w-6 sm:h-6 text-yellow-300 animate-bounce shrink-0" />
+                      <span className="text-sm sm:text-xl md:text-2xl font-black text-yellow-300 tracking-wide drop-shadow">
+                        🎉 CONGRATS! बधाई हो! शाबाश!
+                      </span>
+                      <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-200 animate-pulse shrink-0 hidden sm:inline" />
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1.5">
+                      <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-300 shrink-0" />
+                      <span className="text-sm sm:text-lg md:text-xl font-black text-yellow-300">
+                        ओहो! थोड़ा ध्यान से सोचो!
+                      </span>
+                    </div>
+                  )}
+                  <p className="text-xs sm:text-base font-bold text-white/95 truncate">
+                    {feedback.subtext}
+                  </p>
+                </div>
+              </div>
+
+              {/* Right Bonus Badge */}
+              {feedback.type === 'correct' && (
+                <div className="shrink-0 flex items-center gap-1 bg-yellow-400 text-red-950 font-black px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl border-2 border-white shadow-lg text-xs sm:text-base">
+                  <Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-red-700 text-red-700" />
+                  <span>+10</span>
+                </div>
+              )}
+
+              {/* 4-second visual countdown bar */}
+              <motion.div
+                initial={{ width: '100%' }}
+                animate={{ width: '0%' }}
+                transition={{ duration: 4, ease: 'linear' }}
+                className="absolute bottom-0 left-0 h-1 sm:h-1.5 bg-gradient-to-r from-yellow-300 via-amber-300 to-white"
+              />
+            </motion.div>
+          ) : (
+            <motion.div
+              key={`idle-${operation}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="w-full max-w-3xl bg-black/55 border-2 border-white/30 px-3 sm:px-5 py-2 sm:py-2.5 rounded-2xl text-center shadow-lg backdrop-blur-xs"
+            >
+              <p className="text-xs sm:text-base font-black text-yellow-200">
+                {operation === 'ADD' ? 'जोड़ (+)' : 'घटाव (−)'}: नीचे 1–10 से सही नंबर खींचकर सफेद बॉक्स में रखें ({solvedCount}/9 हल)
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* UPPER SECTION: 3x3 EQUATIONS GRID (Same-to-same with user screenshot) */}
       <div
         id="math-addition-equations-grid"
         className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-2 sm:px-6 flex items-center justify-center min-h-0 py-1 sm:py-2"
@@ -357,7 +522,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
                 key={eq.id}
                 className="flex items-center justify-center gap-1.5 sm:gap-3 w-full max-w-[330px]"
               >
-                {/* RED EQUATION BOX WITH YELLOW TEXT (e.g. 3+2=) */}
+                {/* RED EQUATION BOX WITH YELLOW TEXT (e.g. 3+2= or 7-2=) */}
                 <div
                   className="flex-1 h-11 sm:h-16 md:h-20 bg-[#ff0000] border-2 sm:border-[3px] border-black rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg px-1.5 sm:px-3"
                   style={{
@@ -371,7 +536,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
                         '2px 2px 0px #000, -1.5px -1.5px 0px #000, 1.5px -1.5px 0px #000, -1.5px 1.5px 0px #000',
                     }}
                   >
-                    {eq.a}+{eq.b}=
+                    {eq.a}{opSymbol}{eq.b}=
                   </span>
                 </div>
 
@@ -418,7 +583,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
         </div>
       </div>
 
-      {/* SKY-BLUE HORIZONTAL DIVIDER LINE (From mockup) */}
+      {/* SKY-BLUE HORIZONTAL DIVIDER LINE */}
       <div className="relative z-20 w-full px-1 sm:px-2 shrink-0">
         <div className="w-full h-[3px] sm:h-1 bg-[#00a2ff] shadow-sm" />
       </div>
@@ -428,7 +593,6 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
         id="math-addition-bottom-tray"
         className="relative z-30 w-full max-w-6xl mx-auto px-1.5 sm:px-4 pt-1.5 sm:pt-2.5 pb-1 flex flex-col items-center shrink-0 overflow-visible"
       >
-        {/* 1 to 10 Draggable Buttons */}
         <div className="w-full grid grid-cols-10 gap-1 sm:gap-2.5 items-center justify-items-center overflow-visible">
           {BOTTOM_NUMBERS.map((num) => {
             const isSelected = selectedNum === num;
@@ -473,7 +637,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
                   </span>
                 </motion.div>
 
-                {/* RED UPWARD ARROW BELOW EACH BUTTON (Matching Mockup) */}
+                {/* RED UPWARD ARROW BELOW EACH BUTTON */}
                 <svg
                   viewBox="0 0 24 28"
                   className="w-4 h-5 sm:w-6 sm:h-7 mt-0.5 pointer-events-none drop-shadow"
@@ -489,7 +653,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
           })}
         </div>
 
-        {/* HORIZONTAL YELLOW LINE UNDER THE ARROWS (Matching Mockup) */}
+        {/* HORIZONTAL YELLOW LINE UNDER THE ARROWS */}
         <div className="w-full h-1 sm:h-1.5 bg-[#ffff00] rounded-full shadow-md" />
       </div>
 
@@ -501,21 +665,28 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.8, opacity: 0 }}
-              className="bg-gradient-to-b from-blue-900 to-indigo-950 border-4 border-yellow-400 rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl flex flex-col items-center"
+              className="bg-gradient-to-b from-emerald-800 via-blue-900 to-indigo-950 border-4 border-yellow-400 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl flex flex-col items-center"
             >
-              <Sparkles className="w-14 h-14 text-yellow-300 animate-spin mb-2" />
+              <div className="flex items-center gap-2 mb-2">
+                <PartyPopper className="w-10 h-10 text-yellow-300 animate-bounce" />
+                <Trophy className="w-12 h-12 text-yellow-400 drop-shadow-lg" />
+                <PartyPopper className="w-10 h-10 text-yellow-300 animate-bounce" />
+              </div>
+              <div className="px-4 py-1 rounded-full bg-yellow-400 text-red-950 font-black text-sm sm:text-base tracking-wider uppercase mb-2 shadow border-2 border-white">
+                🎉 CONGRATS! बधाई हो!
+              </div>
               <h2 className="text-2xl sm:text-3xl font-black text-yellow-300 mb-1">
                 बहुत बढ़िया! शाबाश!
               </h2>
-              <p className="text-xs sm:text-sm text-white/90 mb-4 font-medium">
-                आपने <strong className="text-yellow-300">{currentLevel.title}</strong> के सभी 9 जोड़ बिल्कुल सही हल कर लिए हैं!
+              <p className="text-xs sm:text-sm text-white/95 mb-4 font-bold">
+                आपने <strong className="text-yellow-300">{currentLevel.title}</strong> के सभी 9 प्रश्न बिल्कुल सही हल कर लिए हैं!
               </p>
 
               <div className="flex items-center gap-3 w-full">
                 <button
                   onClick={() => {
                     sounds.playPop(soundEnabled);
-                    resetLevel(levelIndex);
+                    resetStage(operation, levelIndex);
                   }}
                   className="flex-1 py-2 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 border border-white/40 text-white font-bold text-xs sm:text-sm shadow active:scale-95 cursor-pointer"
                 >
@@ -525,7 +696,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
                 <button
                   onClick={() => {
                     sounds.playVictory(soundEnabled);
-                    resetLevel((levelIndex + 1) % ADDITION_LEVELS.length);
+                    resetStage(operation, (levelIndex + 1) % levels.length);
                   }}
                   className="flex-1 py-2 px-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-red-950 font-black text-xs sm:text-sm shadow active:scale-95 border-2 border-white flex items-center justify-center gap-1 cursor-pointer"
                 >

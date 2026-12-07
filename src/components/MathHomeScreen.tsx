@@ -264,7 +264,7 @@ export const MathHomeScreen: React.FC<MathHomeScreenProps> = ({
             </div>
           </motion.div>
 
-          {/* Card 6: जोड़ सीखो (Addition 1 - 10 Drag & Drop) */}
+          {/* Card 6: जोड़ व घटाव (Addition & Subtraction 1 - 10 Drag & Drop) */}
           <motion.div
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
@@ -273,7 +273,7 @@ export const MathHomeScreen: React.FC<MathHomeScreenProps> = ({
           >
             <div className="flex items-center justify-between mb-1.5">
               <span className="bg-yellow-300 text-red-900 text-[9px] sm:text-[11px] font-black px-2 py-0.5 rounded-full shadow-sm">
-                जोड़ (3+2=5)
+                जोड़ व घटाव
               </span>
               <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-red-500/50 border border-yellow-200/60 flex items-center justify-center text-yellow-300">
                 <Plus className="w-4 h-4 stroke-[3]" />
@@ -282,10 +282,10 @@ export const MathHomeScreen: React.FC<MathHomeScreenProps> = ({
 
             <div>
               <h2 className="text-sm sm:text-base font-black text-white group-hover:text-yellow-300 transition-colors">
-                जोड़ (Addition)
+                Add & Subtract
               </h2>
               <p className="text-[10px] sm:text-[11px] text-yellow-100 mt-0.5 line-clamp-2">
-                1 से 10 नंबर खींचकर सही जोड़ बॉक्स में रखें।
+                1 से 10 नंबर खींचकर जोड़ (+) व घटाव (−) हल करें।
               </p>
             </div>
 
