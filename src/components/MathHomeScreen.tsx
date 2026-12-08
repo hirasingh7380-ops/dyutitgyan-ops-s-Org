@@ -285,7 +285,7 @@ export const MathHomeScreen: React.FC<MathHomeScreenProps> = ({
                 Add & Subtract
               </h2>
               <p className="text-[10px] sm:text-[11px] text-yellow-100 mt-0.5 line-clamp-2">
-                1 से 10 नंबर खींचकर जोड़ (+) व घटाव (−) हल करें।
+                1 से 20 नंबर खींचकर जोड़ (+) व घटाव (−) हल करें।
               </p>
             </div>
 

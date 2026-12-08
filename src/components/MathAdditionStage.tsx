@@ -1,6 +1,19 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, RotateCcw, Volume2, VolumeX, Sparkles, Trophy, Check, Play } from 'lucide-react';
+import {
+  ArrowLeft,
+  RotateCcw,
+  Volume2,
+  VolumeX,
+  Sparkles,
+  Trophy,
+  Check,
+  Play,
+  PartyPopper,
+  Star,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { sounds } from '../utils/audio';
 
 interface MathAdditionStageProps {
@@ -39,6 +52,14 @@ const HINDI_NUM_WORDS: Record<number, string> = {
   10: 'दस',
   11: 'ग्यारह',
   12: 'बारह',
+  13: 'तेरह',
+  14: 'चौदह',
+  15: 'पंद्रह',
+  16: 'सोलह',
+  17: 'सत्रह',
+  18: 'अठारह',
+  19: 'उन्नीस',
+  20: 'बीस',
 };
 
 const ADDITION_LEVELS: OperationLevel[] = [
@@ -85,6 +106,21 @@ const ADDITION_LEVELS: OperationLevel[] = [
       { id: 'add-l3-7', a: 3, b: 2, answer: 5, op: 'ADD' },
       { id: 'add-l3-8', a: 2, b: 4, answer: 6, op: 'ADD' },
       { id: 'add-l3-9', a: 1, b: 1, answer: 2, op: 'ADD' },
+    ],
+  },
+  {
+    levelNumber: 4,
+    title: 'जोड़ लेवल 4 (11–20)',
+    equations: [
+      { id: 'add-l4-1', a: 8, b: 3, answer: 11, op: 'ADD' },
+      { id: 'add-l4-2', a: 7, b: 5, answer: 12, op: 'ADD' },
+      { id: 'add-l4-3', a: 6, b: 7, answer: 13, op: 'ADD' },
+      { id: 'add-l4-4', a: 9, b: 5, answer: 14, op: 'ADD' },
+      { id: 'add-l4-5', a: 8, b: 7, answer: 15, op: 'ADD' },
+      { id: 'add-l4-6', a: 9, b: 7, answer: 16, op: 'ADD' },
+      { id: 'add-l4-7', a: 9, b: 8, answer: 17, op: 'ADD' },
+      { id: 'add-l4-8', a: 10, b: 9, answer: 19, op: 'ADD' },
+      { id: 'add-l4-9', a: 10, b: 10, answer: 20, op: 'ADD' },
     ],
   },
 ];
@@ -135,15 +171,36 @@ const SUBTRACTION_LEVELS: OperationLevel[] = [
       { id: 'sub-l3-9', a: 10, b: 9, answer: 1, op: 'SUB' },
     ],
   },
+  {
+    levelNumber: 4,
+    title: 'घटाव लेवल 4 (11–20)',
+    equations: [
+      { id: 'sub-l4-1', a: 15, b: 4, answer: 11, op: 'SUB' },
+      { id: 'sub-l4-2', a: 18, b: 6, answer: 12, op: 'SUB' },
+      { id: 'sub-l4-3', a: 19, b: 6, answer: 13, op: 'SUB' },
+      { id: 'sub-l4-4', a: 20, b: 6, answer: 14, op: 'SUB' },
+      { id: 'sub-l4-5', a: 19, b: 4, answer: 15, op: 'SUB' },
+      { id: 'sub-l4-6', a: 20, b: 4, answer: 16, op: 'SUB' },
+      { id: 'sub-l4-7', a: 20, b: 3, answer: 17, op: 'SUB' },
+      { id: 'sub-l4-8', a: 20, b: 1, answer: 19, op: 'SUB' },
+      { id: 'sub-l4-9', a: 20, b: 0, answer: 20, op: 'SUB' },
+    ],
+  },
 ];
 
-const BOTTOM_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const BOTTOM_NUMBERS = Array.from({ length: 20 }, (_, i) => i + 1);
 
 interface FeedbackBanner {
   id: number;
   type: 'correct' | 'wrong';
   headline: string;
   subtext: string;
+}
+
+interface DragGhostState {
+  num: number;
+  x: number;
+  y: number;
 }
 
 export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
@@ -165,20 +222,56 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
   const [score, setScore] = useState(0);
   const [feedback, setFeedback] = useState<FeedbackBanner | null>(null);
   const [showVictory, setShowVictory] = useState(false);
+  const [dragGhost, setDragGhost] = useState<DragGhostState | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
 
   const slotRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const trayScrollRef = useRef<HTMLDivElement | null>(null);
   const feedbackTimerRef = useRef<number | null>(null);
-  const isDraggingRef = useRef(false);
+  const cleanupDragRef = useRef<(() => void) | null>(null);
+
+  const solvedMapRef = useRef(solvedMap);
+  solvedMapRef.current = solvedMap;
+  const currentLevelRef = useRef(currentLevel);
+  currentLevelRef.current = currentLevel;
+  const soundEnabledRef = useRef(soundEnabled);
+  soundEnabledRef.current = soundEnabled;
 
   useEffect(() => {
     return () => {
       if (feedbackTimerRef.current !== null) {
         window.clearTimeout(feedbackTimerRef.current);
       }
+      cleanupDragRef.current?.();
     };
   }, []);
 
-  const showTimedFeedback = (banner: Omit<FeedbackBanner, 'id'>) => {
+  const updateScrollButtons = useCallback(() => {
+    const el = trayScrollRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    updateScrollButtons();
+    window.addEventListener('resize', updateScrollButtons);
+    return () => window.removeEventListener('resize', updateScrollButtons);
+  }, [updateScrollButtons]);
+
+  const scrollTrayBy = (direction: 'left' | 'right') => {
+    const el = trayScrollRef.current;
+    if (!el) return;
+    sounds.playSnap(soundEnabled);
+    const step = Math.max(el.clientWidth * 0.85, 220);
+    el.scrollBy({
+      left: direction === 'right' ? step : -step,
+      behavior: 'smooth',
+    });
+  };
+
+  const showTimedFeedback = useCallback((banner: Omit<FeedbackBanner, 'id'>) => {
     if (feedbackTimerRef.current !== null) {
       window.clearTimeout(feedbackTimerRef.current);
     }
@@ -188,7 +281,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
       setFeedback((prev) => (prev?.id === id ? null : prev));
       feedbackTimerRef.current = null;
     }, 4000);
-  };
+  }, []);
 
   const resetStage = (nextOp: MathOperation, nextIdx: number) => {
     setOperation(nextOp);
@@ -197,79 +290,88 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
     setWrongSlotId(null);
     setHoveredSlotId(null);
     setSelectedNum(null);
+    setDragGhost(null);
     setFeedback(null);
     setShowVictory(false);
     if (feedbackTimerRef.current !== null) {
       window.clearTimeout(feedbackTimerRef.current);
       feedbackTimerRef.current = null;
     }
-  };
-
-  const evaluateDrop = (eq: MathEquation, droppedNum: number) => {
-    if (solvedMap[eq.id] !== undefined) return;
-    const sym = eq.op === 'ADD' ? '+' : '-';
-
-    if (droppedNum === eq.answer) {
-      const nextSolved = { ...solvedMap, [eq.id]: droppedNum };
-      setSolvedMap(nextSolved);
-      setSelectedNum(null);
-      setScore((s) => s + 10);
-
-      if (eq.op === 'ADD') {
-        sounds.speakMathAdditionCorrect(eq.a, eq.b, eq.answer, soundEnabled);
-        showTimedFeedback({
-          type: 'correct',
-          headline: `${eq.a} + ${eq.b} = ${eq.answer}`,
-          subtext: `${HINDI_NUM_WORDS[eq.a]} और ${HINDI_NUM_WORDS[eq.b]} = ${HINDI_NUM_WORDS[eq.answer]}! बिल्कुल सही, शाबाश! (+10)`,
-        });
-      } else {
-        sounds.speakMathSubtractionCorrect(eq.a, eq.b, eq.answer, soundEnabled);
-        showTimedFeedback({
-          type: 'correct',
-          headline: `${eq.a} - ${eq.b} = ${eq.answer}`,
-          subtext: `${HINDI_NUM_WORDS[eq.a]} में से ${HINDI_NUM_WORDS[eq.b]} घटाएं = ${HINDI_NUM_WORDS[eq.answer]}! बिल्कुल सही, शाबाश! (+10)`,
-        });
-      }
-
-      if (Object.keys(nextSolved).length === currentLevel.equations.length) {
-        setTimeout(() => {
-          if (eq.op === 'ADD') {
-            sounds.speakMathAdditionVictory(soundEnabled);
-          } else {
-            sounds.speakMathSubtractionVictory(soundEnabled);
-          }
-          setShowVictory(true);
-        }, 1200);
-      }
-    } else {
-      if (eq.op === 'ADD') {
-        sounds.speakMathAdditionWrong(soundEnabled);
-      } else {
-        sounds.speakMathSubtractionWrong(soundEnabled);
-      }
-      setWrongSlotId(eq.id);
-      setTimeout(() => setWrongSlotId(null), 600);
-
-      showTimedFeedback({
-        type: 'wrong',
-        headline: `${eq.a} ${sym} ${eq.b} ≠ ${droppedNum}`,
-        subtext:
-          eq.op === 'ADD'
-            ? `ओहो! ${eq.a} + ${eq.b} बराबर ${droppedNum} नहीं होता, फिर से कोशिश करो!`
-            : `ओहो! ${eq.a} - ${eq.b} बराबर ${droppedNum} नहीं होता, फिर से कोशिश करो!`,
+    if (trayScrollRef.current) {
+      trayScrollRef.current.scrollTo({
+        left: nextIdx === 3 ? trayScrollRef.current.scrollWidth : 0,
+        behavior: 'smooth',
       });
     }
   };
 
-  const findTargetEquationAtPoint = (pageX: number, pageY: number): MathEquation | null => {
-    const vx = pageX - (typeof window !== 'undefined' ? window.scrollX : 0);
-    const vy = pageY - (typeof window !== 'undefined' ? window.scrollY : 0);
+  const evaluateDrop = useCallback(
+    (eq: MathEquation, droppedNum: number) => {
+      const latestSolved = solvedMapRef.current;
+      if (latestSolved[eq.id] !== undefined) return;
+      const sym = eq.op === 'ADD' ? '+' : '-';
+      const isSoundOn = soundEnabledRef.current;
 
+      if (droppedNum === eq.answer) {
+        const nextSolved = { ...latestSolved, [eq.id]: droppedNum };
+        setSolvedMap(nextSolved);
+        setSelectedNum(null);
+        setScore((s) => s + 10);
+
+        if (eq.op === 'ADD') {
+          sounds.speakMathAdditionCorrect(eq.a, eq.b, eq.answer, isSoundOn);
+          showTimedFeedback({
+            type: 'correct',
+            headline: `${eq.a} + ${eq.b} = ${eq.answer}`,
+            subtext: `${HINDI_NUM_WORDS[eq.a]} और ${HINDI_NUM_WORDS[eq.b]} = ${HINDI_NUM_WORDS[eq.answer]}! बिल्कुल सही जवाब!`,
+          });
+        } else {
+          sounds.speakMathSubtractionCorrect(eq.a, eq.b, eq.answer, isSoundOn);
+          showTimedFeedback({
+            type: 'correct',
+            headline: `${eq.a} - ${eq.b} = ${eq.answer}`,
+            subtext: `${HINDI_NUM_WORDS[eq.a]} में से ${HINDI_NUM_WORDS[eq.b]} घटाएं = ${HINDI_NUM_WORDS[eq.answer]}! बिल्कुल सही जवाब!`,
+          });
+        }
+
+        if (Object.keys(nextSolved).length === currentLevelRef.current.equations.length) {
+          setTimeout(() => {
+            if (eq.op === 'ADD') {
+              sounds.speakMathAdditionVictory(soundEnabledRef.current);
+            } else {
+              sounds.speakMathSubtractionVictory(soundEnabledRef.current);
+            }
+            setShowVictory(true);
+          }, 1200);
+        }
+      } else {
+        if (eq.op === 'ADD') {
+          sounds.speakMathAdditionWrong(isSoundOn);
+        } else {
+          sounds.speakMathSubtractionWrong(isSoundOn);
+        }
+        setWrongSlotId(eq.id);
+        setTimeout(() => setWrongSlotId(null), 600);
+
+        showTimedFeedback({
+          type: 'wrong',
+          headline: `${eq.a} ${sym} ${eq.b} ≠ ${droppedNum}`,
+          subtext:
+            eq.op === 'ADD'
+              ? `ओहो! ${eq.a} + ${eq.b} बराबर ${droppedNum} नहीं होता, फिर से कोशिश करो!`
+              : `ओहो! ${eq.a} - ${eq.b} बराबर ${droppedNum} नहीं होता, फिर से कोशिश करो!`,
+        });
+      }
+    },
+    [showTimedFeedback]
+  );
+
+  const findTargetEquationAtViewportPoint = useCallback((vx: number, vy: number): MathEquation | null => {
     let bestEq: MathEquation | null = null;
     let bestDist = Infinity;
 
-    for (const eq of currentLevel.equations) {
-      if (solvedMap[eq.id] !== undefined) continue;
+    for (const eq of currentLevelRef.current.equations) {
+      if (solvedMapRef.current[eq.id] !== undefined) continue;
       const el = slotRefs.current[eq.id];
       if (!el) continue;
       const rect = el.getBoundingClientRect();
@@ -289,19 +391,84 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
       }
     }
     return bestEq;
-  };
+  }, []);
 
-  const handleDragMove = (pointX: number, pointY: number) => {
-    const eq = findTargetEquationAtPoint(pointX, pointY);
-    setHoveredSlotId(eq ? eq.id : null);
-  };
+  const handleTilePointerDown = (e: React.PointerEvent<HTMLDivElement>, num: number) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
 
-  const handleDragEnd = (num: number, pointX: number, pointY: number) => {
-    setHoveredSlotId(null);
-    const eq = findTargetEquationAtPoint(pointX, pointY);
-    if (eq) {
-      evaluateDrop(eq, num);
-    }
+    cleanupDragRef.current?.();
+
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const pointerId = e.pointerId;
+    const pointerType = e.pointerType;
+    let isDragging = false;
+    let cancelled = false;
+
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerCancel);
+      cleanupDragRef.current = null;
+    };
+
+    const onPointerMove = (moveEvent: PointerEvent) => {
+      if (moveEvent.pointerId !== pointerId || cancelled) return;
+      const dx = moveEvent.clientX - startX;
+      const dy = moveEvent.clientY - startY;
+      const dist = Math.hypot(dx, dy);
+
+      if (!isDragging) {
+        if (dist < 7) return;
+        // Let horizontal touch swipes scroll the bottom 1-20 tray smoothly
+        if (pointerType === 'touch' && Math.abs(dx) > Math.abs(dy) * 1.15 && dy > -12) {
+          cancelled = true;
+          cleanup();
+          return;
+        }
+        isDragging = true;
+        sounds.playPop(soundEnabledRef.current);
+        setSelectedNum(num);
+      }
+
+      if (moveEvent.cancelable) {
+        moveEvent.preventDefault();
+      }
+      setDragGhost({ num, x: moveEvent.clientX, y: moveEvent.clientY });
+      const target = findTargetEquationAtViewportPoint(moveEvent.clientX, moveEvent.clientY);
+      setHoveredSlotId(target ? target.id : null);
+    };
+
+    const onPointerUp = (upEvent: PointerEvent) => {
+      if (upEvent.pointerId !== pointerId) return;
+      cleanup();
+      if (cancelled) return;
+
+      if (isDragging) {
+        setDragGhost(null);
+        setHoveredSlotId(null);
+        const eq = findTargetEquationAtViewportPoint(upEvent.clientX, upEvent.clientY);
+        if (eq) {
+          evaluateDrop(eq, num);
+        }
+      } else {
+        sounds.playSnap(soundEnabledRef.current);
+        setSelectedNum((prev) => (prev === num ? null : num));
+      }
+    };
+
+    const onPointerCancel = (cancelEvent: PointerEvent) => {
+      if (cancelEvent.pointerId !== pointerId) return;
+      cancelled = true;
+      cleanup();
+      setDragGhost(null);
+      setHoveredSlotId(null);
+    };
+
+    cleanupDragRef.current = cleanup;
+    window.addEventListener('pointermove', onPointerMove, { passive: false });
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
   };
 
   const handleSlotTap = (eq: MathEquation) => {
@@ -314,7 +481,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
   return (
     <div
       id="math-addition-stage"
-      className="relative w-full h-full max-h-[100dvh] flex flex-col justify-between overflow-hidden select-none touch-none box-border pb-[max(0.25rem,env(safe-area-inset-bottom,0px))]"
+      className="relative w-full h-full max-h-[100dvh] flex flex-col justify-between overflow-hidden select-none box-border pb-[max(0.25rem,env(safe-area-inset-bottom,0px))]"
     >
       {/* SLIM TOP CONTROLS BAR */}
       <div
@@ -384,37 +551,11 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
           </div>
         </div>
 
-        {/* Dynamic Feedback Pill OR Compact Prompt */}
-        <div className="flex-1 flex items-center justify-center px-1 min-w-0">
-          <AnimatePresence mode="wait">
-            {feedback ? (
-              <motion.div
-                key={feedback.id}
-                initial={{ scale: 0.85, opacity: 0, y: -6 }}
-                animate={{ scale: 1, opacity: 1, y: 0 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                className={`px-2.5 sm:px-4 py-0.5 sm:py-1 rounded-full border-2 shadow-xl flex items-center gap-1.5 sm:gap-2 max-w-full truncate ${
-                  feedback.type === 'correct'
-                    ? 'bg-emerald-600/95 border-yellow-300 text-white'
-                    : 'bg-red-600/95 border-yellow-300 text-white'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-yellow-300 shrink-0" />
-                <span className="text-[10px] sm:text-sm font-black truncate">
-                  {feedback.headline} — {feedback.subtext}
-                </span>
-              </motion.div>
-            ) : (
-              <motion.div
-                key={`idle-${operation}`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="bg-black/55 border border-white/30 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold text-yellow-200 truncate"
-              >
-                {operation === 'ADD' ? 'जोड़' : 'घटाव'}: नीचे 1–10 से सही नंबर खींचकर सफेद बॉक्स में रखें ({solvedCount}/9)
-              </motion.div>
-            )}
-          </AnimatePresence>
+        {/* Compact Progress Chip */}
+        <div className="hidden md:flex items-center justify-center px-2">
+          <div className="bg-black/55 border border-white/30 px-3 py-1 rounded-full text-xs font-black text-yellow-200">
+            {currentLevel.title} • {solvedCount}/9 हल
+          </div>
         </div>
 
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
@@ -448,7 +589,86 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
         </div>
       </div>
 
-      {/* UPPER SECTION: 3x3 EQUATIONS GRID (Same-to-same with user screenshot) */}
+      {/* DEDICATED LARGER CELEBRATORY CONGRATS FEEDBACK BANNER */}
+      <div
+        id="math-addition-feedback-banner"
+        className="relative z-20 w-full max-w-4xl mx-auto px-2 sm:px-4 pt-1 shrink-0 min-h-[54px] sm:min-h-[76px] flex items-center justify-center"
+      >
+        <AnimatePresence mode="wait">
+          {feedback ? (
+            <motion.div
+              key={feedback.id}
+              initial={{ scale: 0.84, opacity: 0, y: -10 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: -6 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+              className={`relative w-full rounded-2xl border-2 sm:border-[3px] px-3 sm:px-6 py-2 sm:py-2.5 shadow-2xl overflow-hidden flex items-center justify-between gap-2 sm:gap-4 ${
+                feedback.type === 'correct'
+                  ? 'bg-gradient-to-r from-emerald-700 via-green-600 to-teal-700 border-yellow-300 text-white'
+                  : 'bg-gradient-to-r from-red-700 via-rose-700 to-red-800 border-yellow-300 text-white'
+              }`}
+            >
+              <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+                <div className="shrink-0 bg-[#ffff00] border-2 border-black rounded-xl px-2.5 sm:px-4 py-1 sm:py-1.5 shadow-lg">
+                  <span className="font-black text-base sm:text-2xl md:text-3xl text-[#ff0000] leading-none whitespace-nowrap">
+                    {feedback.headline}
+                  </span>
+                </div>
+
+                <div className="flex flex-col text-left min-w-0">
+                  {feedback.type === 'correct' ? (
+                    <div className="flex items-center gap-1.5 sm:gap-2">
+                      <PartyPopper className="w-4 h-4 sm:w-6 sm:h-6 text-yellow-300 animate-bounce shrink-0" />
+                      <span className="text-sm sm:text-xl md:text-2xl font-black text-yellow-300 tracking-wide drop-shadow">
+                        🎉 CONGRATS! बधाई हो! शाबाश!
+                      </span>
+                      <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-200 animate-pulse shrink-0 hidden sm:inline" />
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1.5">
+                      <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-300 shrink-0" />
+                      <span className="text-sm sm:text-lg md:text-xl font-black text-yellow-300">
+                        ओहो! थोड़ा ध्यान से सोचो!
+                      </span>
+                    </div>
+                  )}
+                  <p className="text-xs sm:text-base font-bold text-white/95 truncate">
+                    {feedback.subtext}
+                  </p>
+                </div>
+              </div>
+
+              {feedback.type === 'correct' && (
+                <div className="shrink-0 flex items-center gap-1 bg-yellow-400 text-red-950 font-black px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl border-2 border-white shadow-lg text-xs sm:text-base">
+                  <Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-red-700 text-red-700" />
+                  <span>+10</span>
+                </div>
+              )}
+
+              <motion.div
+                initial={{ width: '100%' }}
+                animate={{ width: '0%' }}
+                transition={{ duration: 4, ease: 'linear' }}
+                className="absolute bottom-0 left-0 h-1 sm:h-1.5 bg-gradient-to-r from-yellow-300 via-amber-300 to-white"
+              />
+            </motion.div>
+          ) : (
+            <motion.div
+              key={`idle-${operation}-${levelIndex}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="w-full max-w-3xl bg-black/55 border-2 border-white/30 px-3 sm:px-5 py-1.5 sm:py-2 rounded-2xl text-center shadow-lg backdrop-blur-xs"
+            >
+              <p className="text-[11px] sm:text-sm font-black text-yellow-200">
+                {operation === 'ADD' ? 'जोड़ (+)' : 'घटाव (−)'}: नीचे 1–20 से सही नंबर खींचकर सफेद बॉक्स में रखें ({solvedCount}/9 हल • 11–20 के लिए दाईं ओर स्क्रॉल करें →)
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* UPPER SECTION: STATIONARY 3x3 EQUATIONS GRID */}
       <div
         id="math-addition-equations-grid"
         className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-2 sm:px-6 flex items-center justify-center min-h-0 py-1 sm:py-2"
@@ -465,7 +685,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
                 key={eq.id}
                 className="flex items-center justify-center gap-1.5 sm:gap-3 w-full max-w-[330px]"
               >
-                {/* RED EQUATION BOX WITH YELLOW TEXT (e.g. 3+2= or 7-2=) */}
+                {/* RED EQUATION BOX WITH YELLOW TEXT */}
                 <div
                   className="flex-1 h-11 sm:h-16 md:h-20 bg-[#ff0000] border-2 sm:border-[3px] border-black rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg px-1.5 sm:px-3"
                   style={{
@@ -531,74 +751,126 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
         <div className="w-full h-[3px] sm:h-1 bg-[#00a2ff] shadow-sm" />
       </div>
 
-      {/* LOWER SECTION: 1-10 DRAGGABLE YELLOW TILES + RED UP ARROWS + BOTTOM YELLOW LINE */}
+      {/* LOWER SECTION: ONLY THIS YOGFALL TRAY SCROLLS HORIZONTALLY (1 TO 20) */}
       <div
         id="math-addition-bottom-tray"
-        className="relative z-30 w-full max-w-6xl mx-auto px-1.5 sm:px-4 pt-1.5 sm:pt-2.5 pb-1 flex flex-col items-center shrink-0 overflow-visible"
+        className="relative z-30 w-full max-w-6xl mx-auto px-1 sm:px-3 pt-1.5 sm:pt-2 pb-1 flex flex-col items-center shrink-0"
       >
-        <div className="w-full grid grid-cols-10 gap-1 sm:gap-2.5 items-center justify-items-center overflow-visible">
-          {BOTTOM_NUMBERS.map((num) => {
-            const isSelected = selectedNum === num;
+        <div className="relative w-full flex items-center gap-1 sm:gap-1.5">
+          {/* Left Quick Scroll Button (1–10) */}
+          <button
+            type="button"
+            onClick={() => scrollTrayBy('left')}
+            disabled={!canScrollLeft}
+            aria-label="Scroll left to 1-10"
+            className={`shrink-0 w-7 h-10 sm:w-9 sm:h-14 rounded-xl border-2 flex items-center justify-center shadow-md transition-all cursor-pointer ${
+              canScrollLeft
+                ? 'bg-black/75 hover:bg-black/90 border-yellow-300 text-yellow-300 active:scale-90'
+                : 'bg-black/25 border-white/15 text-white/30 cursor-default'
+            }`}
+          >
+            <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 stroke-[3]" />
+          </button>
 
-            return (
-              <div key={num} className="flex flex-col items-center w-full overflow-visible">
-                <motion.div
-                  drag
-                  dragSnapToOrigin
-                  dragElastic={0}
-                  dragMomentum={false}
-                  whileDrag={{ scale: 1.25, zIndex: 9999 }}
-                  whileHover={{ scale: 1.08 }}
-                  whileTap={{ scale: 0.94 }}
-                  onDragStart={() => {
-                    isDraggingRef.current = true;
-                    sounds.playPop(soundEnabled);
-                    setSelectedNum(num);
-                  }}
-                  onDrag={(_e, info) => handleDragMove(info.point.x, info.point.y)}
-                  onDragEnd={(_e, info) => {
-                    handleDragEnd(num, info.point.x, info.point.y);
-                    setTimeout(() => {
-                      isDraggingRef.current = false;
-                    }, 50);
-                  }}
-                  onClick={() => {
-                    if (isDraggingRef.current) return;
-                    sounds.playSnap(soundEnabled);
-                    setSelectedNum(isSelected ? null : num);
-                  }}
-                  className={`w-full max-w-[68px] h-10 sm:h-14 md:h-16 bg-[#ffff00] border-2 sm:border-[3px] ${
-                    isSelected ? 'border-red-600 ring-3 ring-white scale-105' : 'border-[#00a2ff]'
-                  } rounded-lg sm:rounded-xl flex items-center justify-center cursor-grab active:cursor-grabbing shadow-lg select-none touch-none`}
-                  style={{
-                    boxShadow: '0 4px 10px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.6)',
-                    touchAction: 'none',
-                  }}
-                >
-                  <span className="font-black text-xl sm:text-3xl md:text-4xl text-[#ff0000] leading-none pointer-events-none">
-                    {num}
-                  </span>
-                </motion.div>
+          {/* Horizontally Scrollable Yogfall Track (1 to 20) */}
+          <div
+            ref={trayScrollRef}
+            onScroll={updateScrollButtons}
+            onWheel={(e) => {
+              if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && trayScrollRef.current) {
+                trayScrollRef.current.scrollLeft += e.deltaY;
+              }
+            }}
+            className="flex-1 overflow-x-auto scroll-smooth pb-0.5 [scrollbar-width:thin] [scrollbar-color:#ffff00_rgba(0,0,0,0.35)]"
+            style={{ touchAction: 'pan-x' }}
+          >
+            <div className="grid grid-flow-col auto-cols-[minmax(40px,calc((100%-3.375rem)/10))] sm:auto-cols-[calc((100%-5.625rem)/10)] gap-1.5 sm:gap-2.5 items-center py-0.5">
+              {BOTTOM_NUMBERS.map((num) => {
+                const isSelected = selectedNum === num;
+                const isBeingDragged = dragGhost?.num === num;
 
-                {/* RED UPWARD ARROW BELOW EACH BUTTON */}
-                <svg
-                  viewBox="0 0 24 28"
-                  className="w-4 h-5 sm:w-6 sm:h-7 mt-0.5 pointer-events-none drop-shadow"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M12 2 L21 13 H15.5 V27 H8.5 V13 H3 Z"
-                    fill="#ff0000"
-                  />
-                </svg>
-              </div>
-            );
-          })}
+                return (
+                  <div
+                    key={num}
+                    className="flex flex-col items-center w-full"
+                    style={{ touchAction: 'pan-x' }}
+                  >
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onPointerDown={(e) => handleTilePointerDown(e, num)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          sounds.playSnap(soundEnabled);
+                          setSelectedNum(isSelected ? null : num);
+                        }
+                      }}
+                      className={`w-full h-10 sm:h-14 md:h-16 bg-[#ffff00] border-2 sm:border-[3px] ${
+                        isSelected ? 'border-red-600 ring-3 ring-white scale-105' : 'border-[#00a2ff]'
+                      } ${
+                        isBeingDragged ? 'opacity-35 scale-95' : 'hover:scale-105'
+                      } rounded-lg sm:rounded-xl flex items-center justify-center cursor-grab active:cursor-grabbing shadow-lg select-none transition-transform`}
+                      style={{
+                        boxShadow: '0 4px 10px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.6)',
+                        touchAction: 'pan-x',
+                      }}
+                    >
+                      <span className="font-black text-xl sm:text-3xl md:text-4xl text-[#ff0000] leading-none pointer-events-none">
+                        {num}
+                      </span>
+                    </div>
+
+                    {/* RED UPWARD ARROW BELOW EACH BUTTON */}
+                    <svg
+                      viewBox="0 0 24 28"
+                      className="w-4 h-4 sm:w-6 sm:h-7 mt-0.5 pointer-events-none drop-shadow"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 2 L21 13 H15.5 V27 H8.5 V13 H3 Z" fill="#ff0000" />
+                    </svg>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right Quick Scroll Button (11–20) */}
+          <button
+            type="button"
+            onClick={() => scrollTrayBy('right')}
+            disabled={!canScrollRight}
+            aria-label="Scroll right to 11-20"
+            className={`shrink-0 w-7 h-10 sm:w-9 sm:h-14 rounded-xl border-2 flex items-center justify-center shadow-md transition-all cursor-pointer ${
+              canScrollRight
+                ? 'bg-black/75 hover:bg-black/90 border-yellow-300 text-yellow-300 active:scale-90 animate-pulse'
+                : 'bg-black/25 border-white/15 text-white/30 cursor-default'
+            }`}
+          >
+            <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[3]" />
+          </button>
         </div>
 
         {/* HORIZONTAL YELLOW LINE UNDER THE ARROWS */}
-        <div className="w-full h-1 sm:h-1.5 bg-[#ffff00] rounded-full shadow-md" />
+        <div className="w-full h-1 sm:h-1.5 bg-[#ffff00] rounded-full shadow-md mt-0.5" />
       </div>
+
+      {/* FIXED FLOATING DRAG GHOST (Never clipped by horizontal scroll tray!) */}
+      {dragGhost && (
+        <div
+          className="fixed pointer-events-none z-[9999] w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-[#ffff00] border-[3px] border-[#00a2ff] rounded-xl flex items-center justify-center shadow-2xl"
+          style={{
+            left: dragGhost.x,
+            top: dragGhost.y,
+            transform: 'translate(-50%, -50%) scale(1.18)',
+            boxShadow: '0 10px 25px rgba(0,0,0,0.45), inset 0 2px 4px rgba(255,255,255,0.65)',
+          }}
+        >
+          <span className="font-black text-2xl sm:text-4xl text-[#ff0000] leading-none">
+            {dragGhost.num}
+          </span>
+        </div>
+      )}
 
       {/* LEVEL VICTORY MODAL */}
       <AnimatePresence>
@@ -608,13 +880,20 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.8, opacity: 0 }}
-              className="bg-gradient-to-b from-blue-900 to-indigo-950 border-4 border-yellow-400 rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl flex flex-col items-center"
+              className="bg-gradient-to-b from-emerald-800 via-blue-900 to-indigo-950 border-4 border-yellow-400 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl flex flex-col items-center"
             >
-              <Sparkles className="w-14 h-14 text-yellow-300 animate-spin mb-2" />
+              <div className="flex items-center gap-2 mb-2">
+                <PartyPopper className="w-10 h-10 text-yellow-300 animate-bounce" />
+                <Trophy className="w-12 h-12 text-yellow-400 drop-shadow-lg" />
+                <PartyPopper className="w-10 h-10 text-yellow-300 animate-bounce" />
+              </div>
+              <div className="px-4 py-1 rounded-full bg-yellow-400 text-red-950 font-black text-sm sm:text-base tracking-wider uppercase mb-2 shadow border-2 border-white">
+                🎉 CONGRATS! बधाई हो!
+              </div>
               <h2 className="text-2xl sm:text-3xl font-black text-yellow-300 mb-1">
                 बहुत बढ़िया! शाबाश!
               </h2>
-              <p className="text-xs sm:text-sm text-white/90 mb-4 font-medium">
+              <p className="text-xs sm:text-sm text-white/95 mb-4 font-bold">
                 आपने <strong className="text-yellow-300">{currentLevel.title}</strong> के सभी 9 प्रश्न बिल्कुल सही हल कर लिए हैं!
               </p>
 
