@@ -273,7 +273,7 @@ export const MathHomeScreen: React.FC<MathHomeScreenProps> = ({
           >
             <div className="flex items-center justify-between mb-1.5">
               <span className="bg-yellow-300 text-red-900 text-[9px] sm:text-[11px] font-black px-2 py-0.5 rounded-full shadow-sm">
-                जोड़ व घटाव
+                +, −, ×, ÷ (L1–L4)
               </span>
               <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-red-500/50 border border-yellow-200/60 flex items-center justify-center text-yellow-300">
                 <Plus className="w-4 h-4 stroke-[3]" />
@@ -282,10 +282,10 @@ export const MathHomeScreen: React.FC<MathHomeScreenProps> = ({
 
             <div>
               <h2 className="text-sm sm:text-base font-black text-white group-hover:text-yellow-300 transition-colors">
-                Add & Subtract
+                जोड़, घटाव, गुणा, भाग
               </h2>
               <p className="text-[10px] sm:text-[11px] text-yellow-100 mt-0.5 line-clamp-2">
-                1 से 20 नंबर खींचकर जोड़ (+) व घटाव (−) हल करें।
+                1 से 20 नंबर खींचकर जोड़, घटाव, गुणा व भाग हल करें।
               </p>
             </div>
 

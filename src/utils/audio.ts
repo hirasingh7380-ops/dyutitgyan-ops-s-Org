@@ -492,6 +492,64 @@ class SoundManager {
     this.playAudio('math_sub_victory', 'अरे वाह बच्चों! आपने सभी घटाव बिल्कुल सही बना दिए! बहुत-बहुत शाबाश!');
   }
 
+  // Math Multiplication (गुणा): Correct drop voice
+  speakMathMultiplyCorrect(a: number, b: number, prod: number, soundEnabled = true) {
+    if (!soundEnabled) return;
+    this.playSnap(soundEnabled);
+    const HINDI_NUMS: Record<number, string> = {
+      0: 'शून्य', 1: 'एक', 2: 'दो', 3: 'तीन', 4: 'चार', 5: 'पाँच',
+      6: 'छह', 7: 'सात', 8: 'आठ', 9: 'नौ', 10: 'दस',
+      11: 'ग्यारह', 12: 'बारह', 13: 'तेरह', 14: 'चौदह', 15: 'पंद्रह',
+      16: 'सोलह', 17: 'सत्रह', 18: 'अठारह', 19: 'उन्नीस', 20: 'बीस',
+    };
+    const phrase = `${HINDI_NUMS[a] ?? a} गुणा ${HINDI_NUMS[b] ?? b}, ${HINDI_NUMS[prod] ?? prod}! बिल्कुल सही, शाबाश!`;
+    this.playAudio(`math_mul_${a}_${b}`, phrase);
+  }
+
+  // Math Multiplication (गुणा): Wrong drop voice
+  speakMathMultiplyWrong(soundEnabled = true) {
+    if (!soundEnabled) return;
+    this.playFreezeError(soundEnabled);
+    this.playAudio('math_mul_wrong', 'ओहो! यह सही गुणा नहीं है, फिर से कोशिश करो बच्चों!');
+  }
+
+  // Math Multiplication (गुणा): Level Victory voice
+  speakMathMultiplyVictory(soundEnabled = true) {
+    if (!soundEnabled) return;
+    this.playVictory(soundEnabled);
+    this.playAudio('math_mul_victory', 'अरे वाह बच्चों! आपने सभी गुणा बिल्कुल सही बना दिए! बहुत-बहुत शाबाश!');
+  }
+
+  // Math Division (भाग): Correct drop voice
+  speakMathDivideCorrect(a: number, b: number, quot: number, soundEnabled = true) {
+    if (!soundEnabled) return;
+    this.playSnap(soundEnabled);
+    const HINDI_NUMS: Record<number, string> = {
+      0: 'शून्य', 1: 'एक', 2: 'दो', 3: 'तीन', 4: 'चार', 5: 'पाँच',
+      6: 'छह', 7: 'सात', 8: 'आठ', 9: 'नौ', 10: 'दस',
+      11: 'ग्यारह', 12: 'बारह', 13: 'तेरह', 14: 'चौदह', 15: 'पंद्रह',
+      16: 'सोलह', 17: 'सत्रह', 18: 'अठारह', 19: 'उन्नीस', 20: 'बीस',
+      21: 'इक्कीस', 22: 'बाईस', 24: 'चौबीस', 26: 'छब्बीस', 27: 'सत्ताईस',
+      28: 'अट्ठाईस', 30: 'तीस', 32: 'बत्तीस', 36: 'छत्तीस', 38: 'अड़तीस', 40: 'चालीस',
+    };
+    const phrase = `${HINDI_NUMS[a] ?? a} को ${HINDI_NUMS[b] ?? b} से भाग दें, ${HINDI_NUMS[quot] ?? quot}! बिल्कुल सही, शाबाश!`;
+    this.playAudio(`math_div_${a}_${b}`, phrase);
+  }
+
+  // Math Division (भाग): Wrong drop voice
+  speakMathDivideWrong(soundEnabled = true) {
+    if (!soundEnabled) return;
+    this.playFreezeError(soundEnabled);
+    this.playAudio('math_div_wrong', 'ओहो! यह सही भाग नहीं है, फिर से कोशिश करो बच्चों!');
+  }
+
+  // Math Division (भाग): Level Victory voice
+  speakMathDivideVictory(soundEnabled = true) {
+    if (!soundEnabled) return;
+    this.playVictory(soundEnabled);
+    this.playAudio('math_div_victory', 'अरे वाह बच्चों! आपने सभी भाग बिल्कुल सही बना दिए! बहुत-बहुत शाबाश!');
+  }
+
   // 7. Match The Word: Correct Pair Matched (e.g. "A for Apple", "B for Ball")
   speakMatchPair(letter: string, word: string, soundEnabled = true) {
     if (!soundEnabled) return;
