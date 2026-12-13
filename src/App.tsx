@@ -16,13 +16,15 @@ import { LandscapeWrapper } from './components/LandscapeWrapper';
 import { sounds } from './utils/audio';
 import { MathClickNumberStage } from './components/MathClickNumberStage';
 import { MathSpellingClickStage } from './components/MathSpellingClickStage';
+import { MathTableStage } from './components/MathTableStage';
 import { MathAdditionStage } from './components/MathAdditionStage';
 import { MathFillInBlankStage } from './components/MathFillInBlankStage';
 import { MathBalloonPopStage } from './components/MathBalloonPopStage';
 import { MathMatchWordStage } from './components/MathMatchWordStage';
 import { FillInTheBlankStage } from './components/FillInTheBlankStage';
 import { BalloonPopStage } from './components/BalloonPopStage';
-import { ClickLetterStage } from './components/ClickLetterStage';
+import { HindiClickLetterStage } from './components/HindiClickLetterStage';
+import { EnglishClickLetterStage } from './components/EnglishClickLetterStage';
 import { MatchWordStage } from './components/MatchWordStage';
 import { HindiBalloonPopStage } from './components/HindiBalloonPopStage';
 import { HindiMatchWordStage } from './components/HindiMatchWordStage';
@@ -210,6 +212,14 @@ export default function App() {
             soundEnabled={soundEnabled}
             onToggleSound={() => setSoundEnabled((prev) => !prev)}
             onBack={() => setCurrentScreen('MATH_MENU')}
+            onOpenTables={() => setMathGameMode('MATH_TABLE')}
+          />
+        ) : mathGameMode === 'MATH_TABLE' ? (
+          <MathTableStage
+            soundEnabled={soundEnabled}
+            onToggleSound={() => setSoundEnabled((prev) => !prev)}
+            onBack={() => setCurrentScreen('MATH_MENU')}
+            onOpenSpelling={() => setMathGameMode('MATH_SPELLING_CLICK')}
           />
         ) : mathGameMode === 'MATH_ADDITION' ? (
           <MathAdditionStage
@@ -251,12 +261,10 @@ export default function App() {
             onToggleSound={() => setSoundEnabled((prev) => !prev)}
           />
         ) : (
-          <ClickLetterStage
+          <HindiClickLetterStage
             soundEnabled={soundEnabled}
-            onHome={() => setCurrentScreen('HINDI_MENU')}
+            onBack={() => setCurrentScreen('HINDI_MENU')}
             onToggleSound={() => setSoundEnabled((prev) => !prev)}
-            initialPageIndex={0}
-            defaultLanguage="HINDI"
           />
         )
       ) : gameMode === 'FILL_BLANK' ? (
@@ -272,12 +280,10 @@ export default function App() {
           onToggleSound={() => setSoundEnabled((prev) => !prev)}
         />
       ) : gameMode === 'CLICK_LETTER' ? (
-        <ClickLetterStage
+        <EnglishClickLetterStage
           soundEnabled={soundEnabled}
-          onHome={() => setCurrentScreen('ENGLISH_MENU')}
+          onBack={() => setCurrentScreen('ENGLISH_MENU')}
           onToggleSound={() => setSoundEnabled((prev) => !prev)}
-          initialPageIndex={2}
-          defaultLanguage="ENGLISH"
         />
       ) : gameMode === 'MATCH_WORD' ? (
         <MatchWordStage

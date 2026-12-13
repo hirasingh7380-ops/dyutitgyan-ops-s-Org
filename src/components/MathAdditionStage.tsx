@@ -22,7 +22,7 @@ interface MathAdditionStageProps {
   onToggleSound: () => void;
 }
 
-type MathOperation = 'ADD' | 'SUB';
+type MathOperation = 'ADD' | 'SUB' | 'MUL' | 'DIV';
 
 interface MathEquation {
   id: string;
@@ -60,6 +60,17 @@ const HINDI_NUM_WORDS: Record<number, string> = {
   18: 'अठारह',
   19: 'उन्नीस',
   20: 'बीस',
+  21: 'इक्कीस',
+  22: 'बाईस',
+  24: 'चौबीस',
+  26: 'छब्बीस',
+  27: 'सत्ताईस',
+  28: 'अट्ठाइस',
+  30: 'तीस',
+  32: 'बत्तीस',
+  34: 'चौंतीस',
+  36: 'छत्तीस',
+  40: 'चालीस',
 };
 
 const ADDITION_LEVELS: OperationLevel[] = [
@@ -188,6 +199,132 @@ const SUBTRACTION_LEVELS: OperationLevel[] = [
   },
 ];
 
+const MULTIPLICATION_LEVELS: OperationLevel[] = [
+  {
+    levelNumber: 1,
+    title: 'गुणा लेवल 1 (1–10)',
+    equations: [
+      { id: 'mul-l1-1', a: 1, b: 1, answer: 1, op: 'MUL' },
+      { id: 'mul-l1-2', a: 2, b: 2, answer: 4, op: 'MUL' },
+      { id: 'mul-l1-3', a: 1, b: 3, answer: 3, op: 'MUL' },
+      { id: 'mul-l1-4', a: 5, b: 1, answer: 5, op: 'MUL' },
+      { id: 'mul-l1-5', a: 3, b: 2, answer: 6, op: 'MUL' },
+      { id: 'mul-l1-6', a: 7, b: 1, answer: 7, op: 'MUL' },
+      { id: 'mul-l1-7', a: 2, b: 4, answer: 8, op: 'MUL' },
+      { id: 'mul-l1-8', a: 3, b: 3, answer: 9, op: 'MUL' },
+      { id: 'mul-l1-9', a: 5, b: 2, answer: 10, op: 'MUL' },
+    ],
+  },
+  {
+    levelNumber: 2,
+    title: 'गुणा लेवल 2 (पहाड़े)',
+    equations: [
+      { id: 'mul-l2-1', a: 4, b: 1, answer: 4, op: 'MUL' },
+      { id: 'mul-l2-2', a: 2, b: 3, answer: 6, op: 'MUL' },
+      { id: 'mul-l2-3', a: 4, b: 2, answer: 8, op: 'MUL' },
+      { id: 'mul-l2-4', a: 3, b: 3, answer: 9, op: 'MUL' },
+      { id: 'mul-l2-5', a: 2, b: 5, answer: 10, op: 'MUL' },
+      { id: 'mul-l2-6', a: 1, b: 11, answer: 11, op: 'MUL' },
+      { id: 'mul-l2-7', a: 3, b: 4, answer: 12, op: 'MUL' },
+      { id: 'mul-l2-8', a: 7, b: 2, answer: 14, op: 'MUL' },
+      { id: 'mul-l2-9', a: 5, b: 3, answer: 15, op: 'MUL' },
+    ],
+  },
+  {
+    levelNumber: 3,
+    title: 'गुणा लेवल 3 (अभ्यास)',
+    equations: [
+      { id: 'mul-l3-1', a: 2, b: 4, answer: 8, op: 'MUL' },
+      { id: 'mul-l3-2', a: 3, b: 3, answer: 9, op: 'MUL' },
+      { id: 'mul-l3-3', a: 5, b: 2, answer: 10, op: 'MUL' },
+      { id: 'mul-l3-4', a: 2, b: 6, answer: 12, op: 'MUL' },
+      { id: 'mul-l3-5', a: 7, b: 2, answer: 14, op: 'MUL' },
+      { id: 'mul-l3-6', a: 3, b: 5, answer: 15, op: 'MUL' },
+      { id: 'mul-l3-7', a: 4, b: 4, answer: 16, op: 'MUL' },
+      { id: 'mul-l3-8', a: 6, b: 3, answer: 18, op: 'MUL' },
+      { id: 'mul-l3-9', a: 4, b: 5, answer: 20, op: 'MUL' },
+    ],
+  },
+  {
+    levelNumber: 4,
+    title: 'गुणा लेवल 4 (11–20)',
+    equations: [
+      { id: 'mul-l4-1', a: 11, b: 1, answer: 11, op: 'MUL' },
+      { id: 'mul-l4-2', a: 6, b: 2, answer: 12, op: 'MUL' },
+      { id: 'mul-l4-3', a: 13, b: 1, answer: 13, op: 'MUL' },
+      { id: 'mul-l4-4', a: 7, b: 2, answer: 14, op: 'MUL' },
+      { id: 'mul-l4-5', a: 3, b: 5, answer: 15, op: 'MUL' },
+      { id: 'mul-l4-6', a: 8, b: 2, answer: 16, op: 'MUL' },
+      { id: 'mul-l4-7', a: 17, b: 1, answer: 17, op: 'MUL' },
+      { id: 'mul-l4-8', a: 9, b: 2, answer: 18, op: 'MUL' },
+      { id: 'mul-l4-9', a: 10, b: 2, answer: 20, op: 'MUL' },
+    ],
+  },
+];
+
+const DIVISION_LEVELS: OperationLevel[] = [
+  {
+    levelNumber: 1,
+    title: 'भाग लेवल 1 (1–10)',
+    equations: [
+      { id: 'div-l1-1', a: 4, b: 2, answer: 2, op: 'DIV' },
+      { id: 'div-l1-2', a: 6, b: 2, answer: 3, op: 'DIV' },
+      { id: 'div-l1-3', a: 8, b: 2, answer: 4, op: 'DIV' },
+      { id: 'div-l1-4', a: 10, b: 2, answer: 5, op: 'DIV' },
+      { id: 'div-l1-5', a: 12, b: 2, answer: 6, op: 'DIV' },
+      { id: 'div-l1-6', a: 14, b: 2, answer: 7, op: 'DIV' },
+      { id: 'div-l1-7', a: 16, b: 2, answer: 8, op: 'DIV' },
+      { id: 'div-l1-8', a: 18, b: 2, answer: 9, op: 'DIV' },
+      { id: 'div-l1-9', a: 20, b: 2, answer: 10, op: 'DIV' },
+    ],
+  },
+  {
+    levelNumber: 2,
+    title: 'भाग लेवल 2 (अभ्यास)',
+    equations: [
+      { id: 'div-l2-1', a: 6, b: 3, answer: 2, op: 'DIV' },
+      { id: 'div-l2-2', a: 9, b: 3, answer: 3, op: 'DIV' },
+      { id: 'div-l2-3', a: 12, b: 3, answer: 4, op: 'DIV' },
+      { id: 'div-l2-4', a: 15, b: 3, answer: 5, op: 'DIV' },
+      { id: 'div-l2-5', a: 18, b: 3, answer: 6, op: 'DIV' },
+      { id: 'div-l2-6', a: 21, b: 3, answer: 7, op: 'DIV' },
+      { id: 'div-l2-7', a: 24, b: 3, answer: 8, op: 'DIV' },
+      { id: 'div-l2-8', a: 27, b: 3, answer: 9, op: 'DIV' },
+      { id: 'div-l2-9', a: 30, b: 3, answer: 10, op: 'DIV' },
+    ],
+  },
+  {
+    levelNumber: 3,
+    title: 'भाग लेवल 3 (मज़ा)',
+    equations: [
+      { id: 'div-l3-1', a: 8, b: 4, answer: 2, op: 'DIV' },
+      { id: 'div-l3-2', a: 12, b: 4, answer: 3, op: 'DIV' },
+      { id: 'div-l3-3', a: 16, b: 4, answer: 4, op: 'DIV' },
+      { id: 'div-l3-4', a: 20, b: 4, answer: 5, op: 'DIV' },
+      { id: 'div-l3-5', a: 24, b: 4, answer: 6, op: 'DIV' },
+      { id: 'div-l3-6', a: 28, b: 4, answer: 7, op: 'DIV' },
+      { id: 'div-l3-7', a: 32, b: 4, answer: 8, op: 'DIV' },
+      { id: 'div-l3-8', a: 36, b: 4, answer: 9, op: 'DIV' },
+      { id: 'div-l3-9', a: 40, b: 4, answer: 10, op: 'DIV' },
+    ],
+  },
+  {
+    levelNumber: 4,
+    title: 'भाग लेवल 4 (11–20)',
+    equations: [
+      { id: 'div-l4-1', a: 22, b: 2, answer: 11, op: 'DIV' },
+      { id: 'div-l4-2', a: 24, b: 2, answer: 12, op: 'DIV' },
+      { id: 'div-l4-3', a: 26, b: 2, answer: 13, op: 'DIV' },
+      { id: 'div-l4-4', a: 28, b: 2, answer: 14, op: 'DIV' },
+      { id: 'div-l4-5', a: 30, b: 2, answer: 15, op: 'DIV' },
+      { id: 'div-l4-6', a: 32, b: 2, answer: 16, op: 'DIV' },
+      { id: 'div-l4-7', a: 34, b: 2, answer: 17, op: 'DIV' },
+      { id: 'div-l4-8', a: 36, b: 2, answer: 18, op: 'DIV' },
+      { id: 'div-l4-9', a: 40, b: 2, answer: 20, op: 'DIV' },
+    ],
+  },
+];
+
 const BOTTOM_NUMBERS = Array.from({ length: 20 }, (_, i) => i + 1);
 
 interface FeedbackBanner {
@@ -211,9 +348,17 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
   const [operation, setOperation] = useState<MathOperation>('ADD');
   const [levelIndex, setLevelIndex] = useState(0);
 
-  const levels = operation === 'ADD' ? ADDITION_LEVELS : SUBTRACTION_LEVELS;
+  const levels =
+    operation === 'ADD'
+      ? ADDITION_LEVELS
+      : operation === 'SUB'
+      ? SUBTRACTION_LEVELS
+      : operation === 'MUL'
+      ? MULTIPLICATION_LEVELS
+      : DIVISION_LEVELS;
   const currentLevel = levels[levelIndex];
-  const opSymbol = operation === 'ADD' ? '+' : '-';
+  const opSymbol =
+    operation === 'ADD' ? '+' : operation === 'SUB' ? '-' : operation === 'MUL' ? '×' : '÷';
 
   const [solvedMap, setSolvedMap] = useState<Record<string, number>>({});
   const [wrongSlotId, setWrongSlotId] = useState<string | null>(null);
@@ -309,7 +454,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
     (eq: MathEquation, droppedNum: number) => {
       const latestSolved = solvedMapRef.current;
       if (latestSolved[eq.id] !== undefined) return;
-      const sym = eq.op === 'ADD' ? '+' : '-';
+      const sym = eq.op === 'ADD' ? '+' : eq.op === 'SUB' ? '-' : eq.op === 'MUL' ? '×' : '÷';
       const isSoundOn = soundEnabledRef.current;
 
       if (droppedNum === eq.answer) {
@@ -323,14 +468,28 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
           showTimedFeedback({
             type: 'correct',
             headline: `${eq.a} + ${eq.b} = ${eq.answer}`,
-            subtext: `${HINDI_NUM_WORDS[eq.a]} और ${HINDI_NUM_WORDS[eq.b]} = ${HINDI_NUM_WORDS[eq.answer]}! बिल्कुल सही जवाब!`,
+            subtext: `${HINDI_NUM_WORDS[eq.a] ?? eq.a} और ${HINDI_NUM_WORDS[eq.b] ?? eq.b} = ${HINDI_NUM_WORDS[eq.answer] ?? eq.answer}! बिल्कुल सही जवाब!`,
           });
-        } else {
+        } else if (eq.op === 'SUB') {
           sounds.speakMathSubtractionCorrect(eq.a, eq.b, eq.answer, isSoundOn);
           showTimedFeedback({
             type: 'correct',
             headline: `${eq.a} - ${eq.b} = ${eq.answer}`,
-            subtext: `${HINDI_NUM_WORDS[eq.a]} में से ${HINDI_NUM_WORDS[eq.b]} घटाएं = ${HINDI_NUM_WORDS[eq.answer]}! बिल्कुल सही जवाब!`,
+            subtext: `${HINDI_NUM_WORDS[eq.a] ?? eq.a} में से ${HINDI_NUM_WORDS[eq.b] ?? eq.b} घटाएं = ${HINDI_NUM_WORDS[eq.answer] ?? eq.answer}! बिल्कुल सही जवाब!`,
+          });
+        } else if (eq.op === 'MUL') {
+          sounds.speakMathMultiplyCorrect(eq.a, eq.b, eq.answer, isSoundOn);
+          showTimedFeedback({
+            type: 'correct',
+            headline: `${eq.a} × ${eq.b} = ${eq.answer}`,
+            subtext: `${HINDI_NUM_WORDS[eq.a] ?? eq.a} गुणा ${HINDI_NUM_WORDS[eq.b] ?? eq.b} = ${HINDI_NUM_WORDS[eq.answer] ?? eq.answer}! बिल्कुल सही जवाब!`,
+          });
+        } else {
+          sounds.speakMathDivideCorrect(eq.a, eq.b, eq.answer, isSoundOn);
+          showTimedFeedback({
+            type: 'correct',
+            headline: `${eq.a} ÷ ${eq.b} = ${eq.answer}`,
+            subtext: `${HINDI_NUM_WORDS[eq.a] ?? eq.a} भाग ${HINDI_NUM_WORDS[eq.b] ?? eq.b} = ${HINDI_NUM_WORDS[eq.answer] ?? eq.answer}! बिल्कुल सही जवाब!`,
           });
         }
 
@@ -338,8 +497,12 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
           setTimeout(() => {
             if (eq.op === 'ADD') {
               sounds.speakMathAdditionVictory(soundEnabledRef.current);
-            } else {
+            } else if (eq.op === 'SUB') {
               sounds.speakMathSubtractionVictory(soundEnabledRef.current);
+            } else if (eq.op === 'MUL') {
+              sounds.speakMathMultiplyVictory(soundEnabledRef.current);
+            } else {
+              sounds.speakMathDivideVictory(soundEnabledRef.current);
             }
             setShowVictory(true);
           }, 1200);
@@ -347,8 +510,12 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
       } else {
         if (eq.op === 'ADD') {
           sounds.speakMathAdditionWrong(isSoundOn);
-        } else {
+        } else if (eq.op === 'SUB') {
           sounds.speakMathSubtractionWrong(isSoundOn);
+        } else if (eq.op === 'MUL') {
+          sounds.speakMathMultiplyWrong(isSoundOn);
+        } else {
+          sounds.speakMathDivideWrong(isSoundOn);
         }
         setWrongSlotId(eq.id);
         setTimeout(() => setWrongSlotId(null), 600);
@@ -356,10 +523,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
         showTimedFeedback({
           type: 'wrong',
           headline: `${eq.a} ${sym} ${eq.b} ≠ ${droppedNum}`,
-          subtext:
-            eq.op === 'ADD'
-              ? `ओहो! ${eq.a} + ${eq.b} बराबर ${droppedNum} नहीं होता, फिर से कोशिश करो!`
-              : `ओहो! ${eq.a} - ${eq.b} बराबर ${droppedNum} नहीं होता, फिर से कोशिश करो!`,
+          subtext: `ओहो! ${eq.a} ${sym} ${eq.b} बराबर ${droppedNum} नहीं होता, फिर से कोशिश करो!`,
         });
       }
     },
@@ -500,14 +664,14 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
             <span className="hidden sm:inline">वापस</span>
           </button>
 
-          {/* Addition (+) / Subtraction (-) Switcher */}
+          {/* Addition (+) / Subtraction (-) / Multiply (×) / Division (÷) Switcher */}
           <div className="flex items-center gap-0.5 bg-black/65 p-0.5 rounded-full border border-white/30">
             <button
               onClick={() => {
                 sounds.playSnap(soundEnabled);
                 if (operation !== 'ADD') resetStage('ADD', 0);
               }}
-              className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black transition-all cursor-pointer ${
+              className={`px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                 operation === 'ADD'
                   ? 'bg-red-600 text-yellow-300 border border-yellow-300 shadow'
                   : 'text-white/80 hover:text-white'
@@ -520,13 +684,39 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
                 sounds.playSnap(soundEnabled);
                 if (operation !== 'SUB') resetStage('SUB', 0);
               }}
-              className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black transition-all cursor-pointer ${
+              className={`px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                 operation === 'SUB'
                   ? 'bg-purple-600 text-yellow-300 border border-yellow-300 shadow'
                   : 'text-white/80 hover:text-white'
               }`}
             >
               घटाव (−)
+            </button>
+            <button
+              onClick={() => {
+                sounds.playSnap(soundEnabled);
+                if (operation !== 'MUL') resetStage('MUL', 0);
+              }}
+              className={`px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
+                operation === 'MUL'
+                  ? 'bg-sky-600 text-yellow-300 border border-yellow-300 shadow'
+                  : 'text-white/80 hover:text-white'
+              }`}
+            >
+              गुणा (×)
+            </button>
+            <button
+              onClick={() => {
+                sounds.playSnap(soundEnabled);
+                if (operation !== 'DIV') resetStage('DIV', 0);
+              }}
+              className={`px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
+                operation === 'DIV'
+                  ? 'bg-amber-600 text-yellow-300 border border-yellow-300 shadow'
+                  : 'text-white/80 hover:text-white'
+              }`}
+            >
+              भाग (÷)
             </button>
           </div>
 
@@ -661,7 +851,14 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
               className="w-full max-w-3xl bg-black/55 border-2 border-white/30 px-3 sm:px-5 py-1.5 sm:py-2 rounded-2xl text-center shadow-lg backdrop-blur-xs"
             >
               <p className="text-[11px] sm:text-sm font-black text-yellow-200">
-                {operation === 'ADD' ? 'जोड़ (+)' : 'घटाव (−)'}: नीचे 1–20 से सही नंबर खींचकर सफेद बॉक्स में रखें ({solvedCount}/9 हल • 11–20 के लिए दाईं ओर स्क्रॉल करें →)
+                {operation === 'ADD'
+                  ? 'जोड़ (+)'
+                  : operation === 'SUB'
+                  ? 'घटाव (−)'
+                  : operation === 'MUL'
+                  ? 'गुणा (×)'
+                  : 'भाग (÷)'}
+                : नीचे 1–20 से सही नंबर खींचकर सफेद बॉक्स में रखें ({solvedCount}/9 हल • 11–20 के लिए दाईं ओर स्क्रॉल करें →)
               </p>
             </motion.div>
           )}

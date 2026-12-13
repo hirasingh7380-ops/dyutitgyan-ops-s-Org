@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, Volume2, VolumeX, Sparkles, ArrowLeft, Trophy, MousePointerClick, Hash, GitCommit, BookOpen, Plus } from 'lucide-react';
+import { Play, Volume2, VolumeX, Sparkles, ArrowLeft, Trophy, MousePointerClick, Hash, GitCommit, BookOpen, Plus, Grid3X3 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { sounds } from '../utils/audio';
 import { MathGameMode } from '../types';
@@ -54,7 +54,7 @@ export const MathHomeScreen: React.FC<MathHomeScreenProps> = ({
 
           <div className="flex items-center gap-1 bg-black/60 px-2.5 sm:px-3 py-1 rounded-full border border-white/20">
             <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-yellow-300" />
-            <span className="text-[11px] sm:text-sm font-bold text-yellow-300">गणित: 6 खेल (1 से 50)</span>
+            <span className="text-[11px] sm:text-sm font-bold text-yellow-300">गणित: 7 खेल (1 से 50)</span>
           </div>
 
           <div className="hidden sm:flex items-center gap-1.5 bg-blue-950/70 px-2.5 py-1 rounded-full border border-blue-400/50 text-blue-200 text-xs font-medium">
@@ -107,8 +107,8 @@ export const MathHomeScreen: React.FC<MathHomeScreenProps> = ({
           1 से 50 तक संख्याएं सीखें, खाली स्थान भरें, शब्द मिलाएं और गुब्बारे फोड़ें!
         </p>
 
-        {/* 6 Game Modes Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5 w-full max-w-6xl mt-2.5 sm:mt-4">
+        {/* 7 Game Modes Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-2.5 w-full max-w-6xl mt-2.5 sm:mt-3.5">
           {/* Card 1: अंक पहचान (1 - 50 Click Number Game) */}
           <motion.div
             whileHover={{ scale: 1.03 }}
@@ -290,6 +290,37 @@ export const MathHomeScreen: React.FC<MathHomeScreenProps> = ({
             </div>
 
             <div className="mt-2 pt-1.5 border-t border-yellow-300/30 flex items-center justify-between text-xs font-bold text-yellow-300">
+              <span>Play</span>
+              <Play className="w-3 h-3 fill-yellow-300 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </motion.div>
+
+          {/* Card 7: पहाड़ा (1–10 Tables Click Game) */}
+          <motion.div
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={() => handleSelectMode('MATH_TABLE')}
+            className="group relative cursor-pointer bg-gradient-to-br from-fuchsia-700/90 to-purple-950/90 backdrop-blur-md border-2 sm:border-3 border-fuchsia-300/90 hover:border-yellow-300 rounded-2xl p-2.5 sm:p-3 text-left shadow-xl transition-all flex flex-col justify-between"
+          >
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="bg-yellow-300 text-purple-950 text-[9px] sm:text-[11px] font-black px-2 py-0.5 rounded-full shadow-sm">
+                1–5 व 5–10
+              </span>
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-fuchsia-500/50 border border-fuchsia-200/60 flex items-center justify-center text-yellow-300">
+                <Grid3X3 className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div>
+              <h2 className="text-sm sm:text-base font-black text-white group-hover:text-yellow-300 transition-colors">
+                पहाड़ा (Tables 1–10)
+              </h2>
+              <p className="text-[10px] sm:text-[11px] text-fuchsia-100 mt-0.5 line-clamp-2">
+                2×1=2 पर क्लिक करें — Two one-zaa Two सुनें!
+              </p>
+            </div>
+
+            <div className="mt-2 pt-1.5 border-t border-fuchsia-300/30 flex items-center justify-between text-xs font-bold text-yellow-300">
               <span>Play</span>
               <Play className="w-3 h-3 fill-yellow-300 group-hover:translate-x-1 transition-transform" />
             </div>

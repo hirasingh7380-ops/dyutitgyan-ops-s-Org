@@ -34,34 +34,26 @@ const HINDI_NUM = {
   24: 'चौबीस',
   26: 'छब्बीस',
   27: 'सत्ताईस',
-  28: 'अट्ठाईस',
+  28: 'अट्ठाइस',
   30: 'तीस',
   32: 'बत्तीस',
+  34: 'चौंतीस',
   36: 'छत्तीस',
-  38: 'अड़तीस',
   40: 'चालीस',
 };
 
 const MUL_EQUATIONS = [
-  // L1
-  [2, 2], [3, 2], [2, 4], [3, 3], [2, 5], [5, 1], [3, 1], [7, 1], [2, 1],
-  // L2
-  [1, 1], [2, 3], [4, 2], [5, 2], [4, 1], [9, 1], [1, 3], [1, 7], [1, 2],
-  // L3
-  [6, 1], [8, 1], [10, 1], [1, 4], [1, 5], [1, 9], [1, 10], [1, 6], [1, 8],
-  // L4
-  [11, 1], [3, 4], [13, 1], [7, 2], [5, 3], [4, 4], [9, 2], [19, 1], [5, 4],
+  [1, 1], [2, 2], [1, 3], [5, 1], [3, 2], [7, 1], [2, 4], [3, 3], [5, 2],
+  [4, 1], [2, 3], [4, 2], [2, 5], [1, 11], [3, 4], [7, 2], [5, 3],
+  [2, 6], [3, 5], [4, 4], [6, 3], [4, 5],
+  [11, 1], [6, 2], [13, 1], [8, 2], [17, 1], [9, 2], [10, 2],
 ];
 
 const DIV_EQUATIONS = [
-  // L1
-  [6, 2], [8, 2], [10, 2], [12, 2], [14, 2], [16, 2], [18, 2], [20, 2], [4, 2],
-  // L2
-  [9, 3], [12, 3], [15, 3], [18, 3], [21, 3], [24, 3], [27, 3], [30, 3], [5, 5],
-  // L3
-  [8, 4], [16, 4], [20, 4], [24, 4], [28, 4], [32, 4], [36, 4], [40, 4], [15, 5],
-  // L4
-  [22, 2], [24, 2], [26, 2], [28, 2], [30, 2], [32, 2], [36, 2], [38, 2], [40, 2],
+  [4, 2], [6, 2], [8, 2], [10, 2], [12, 2], [14, 2], [16, 2], [18, 2], [20, 2],
+  [6, 3], [9, 3], [12, 3], [15, 3], [18, 3], [21, 3], [24, 3], [27, 3], [30, 3],
+  [8, 4], [12, 4], [16, 4], [20, 4], [24, 4], [28, 4], [32, 4], [36, 4], [40, 4],
+  [22, 2], [24, 2], [26, 2], [28, 2], [30, 2], [32, 2], [34, 2], [36, 2], [40, 2],
 ];
 
 const PHRASES = {
@@ -78,12 +70,15 @@ for (const [a, b] of MUL_EQUATIONS) {
 
 for (const [a, b] of DIV_EQUATIONS) {
   const quot = a / b;
-  PHRASES[`math_div_${a}_${b}`] = `${HINDI_NUM[a]} को ${HINDI_NUM[b]} से भाग दें, ${HINDI_NUM[quot]}! बिल्कुल सही, शाबाश!`;
+  PHRASES[`math_div_${a}_${b}`] = `${HINDI_NUM[a]} भाग ${HINDI_NUM[b]}, ${HINDI_NUM[quot]}! बिल्कुल सही, शाबाश!`;
 }
 
 function fetchTTS(text, filename) {
   return new Promise((resolve) => {
     const filePath = path.join(AUDIO_DIR, filename);
+    if (fs.existsSync(filePath) && fs.statSync(filePath).size > 200) {
+      return resolve(true);
+    }
     const url =
       'https://translate.google.com/translate_tts?ie=UTF-8&q=' +
       encodeURIComponent(text) +
@@ -120,10 +115,9 @@ async function main() {
     const filename = `${key}.mp3`;
     const ok = await fetchTTS(text, filename);
     if (ok) okCount++;
-    console.log(`${filename}: ${ok ? 'OK' : 'FAILED'}`);
-    await new Promise((r) => setTimeout(r, 70));
+    await new Promise((r) => setTimeout(r, 60));
   }
-  console.log(`Generated ${okCount}/${Object.keys(PHRASES).length} Math Multiply & Divide MP3 files.`);
+  console.log(`Generated ${okCount}/${Object.keys(PHRASES).length} Math Multiply & Division MP3 files.`);
 }
 
 main().catch(console.error);

@@ -398,6 +398,37 @@ class SoundManager {
     this.playAudio(`math_spell_${n}`, phrase);
   }
 
+  // Math 1-10 Multiplication Table Click: speaks e.g. "Two one-zaa Two!"
+  speakMathTableRow(a: number, b: number, soundEnabled = true) {
+    if (!soundEnabled) return;
+    this.playSnap(soundEnabled);
+    const ONES: Record<number, string> = {
+      1: 'वन', 2: 'टू', 3: 'थ्री', 4: 'फोर', 5: 'फाइव',
+      6: 'सिक्स', 7: 'सेवन', 8: 'एट', 9: 'नाइन', 10: 'टेन',
+      11: 'इलेवन', 12: 'ट्वेल्व', 13: 'थर्टीन', 14: 'फोर्टीन', 15: 'फिफ्टीन',
+      16: 'सिक्स्टीन', 17: 'सेवेंटीन', 18: 'एटीन', 19: 'नाइनटीन',
+    };
+    const TENS: Record<number, string> = {
+      2: 'ट्वेंटी', 3: 'थर्टी', 4: 'फोर्टी', 5: 'फिफ्टी',
+      6: 'सिक्स्टी', 7: 'सेवेंटी', 8: 'एटी', 9: 'नाइंटी',
+    };
+    const MULTIPLIER_ZAA: Record<number, string> = {
+      1: 'वनज़ा', 2: 'टूज़ा', 3: 'थ्रीज़ा', 4: 'फोरज़ा', 5: 'फाइवज़ा',
+      6: 'सिक्सज़ा', 7: 'सेवनज़ा', 8: 'एटज़ा', 9: 'नाइनज़ा', 10: 'टेनज़ा',
+    };
+    const prod = a * b;
+    let prodText = '';
+    if (prod < 20) prodText = ONES[prod] || String(prod);
+    else if (prod === 100) prodText = 'वन हंड्रेड';
+    else {
+      const t = Math.floor(prod / 10);
+      const o = prod % 10;
+      prodText = o === 0 ? TENS[t] : `${TENS[t]} ${ONES[o]}`;
+    }
+    const phrase = `${ONES[a] || a} ${MULTIPLIER_ZAA[b] || b} ${prodText}!`;
+    this.playAudio(`math_table_${a}_${b}`, phrase);
+  }
+
   // Math Target Number Prompt for Balloon Pop
   speakMathTargetNumber(n: number, soundEnabled = true) {
     if (!soundEnabled) return;
@@ -530,9 +561,9 @@ class SoundManager {
       11: 'ग्यारह', 12: 'बारह', 13: 'तेरह', 14: 'चौदह', 15: 'पंद्रह',
       16: 'सोलह', 17: 'सत्रह', 18: 'अठारह', 19: 'उन्नीस', 20: 'बीस',
       21: 'इक्कीस', 22: 'बाईस', 24: 'चौबीस', 26: 'छब्बीस', 27: 'सत्ताईस',
-      28: 'अट्ठाईस', 30: 'तीस', 32: 'बत्तीस', 36: 'छत्तीस', 38: 'अड़तीस', 40: 'चालीस',
+      28: 'अट्ठाइस', 30: 'तीस', 32: 'बत्तीस', 34: 'चौंतीस', 36: 'छत्तीस', 38: 'अड़तीस', 40: 'चालीस',
     };
-    const phrase = `${HINDI_NUMS[a] ?? a} को ${HINDI_NUMS[b] ?? b} से भाग दें, ${HINDI_NUMS[quot] ?? quot}! बिल्कुल सही, शाबाश!`;
+    const phrase = `${HINDI_NUMS[a] ?? a} भाग ${HINDI_NUMS[b] ?? b}, ${HINDI_NUMS[quot] ?? quot}! बिल्कुल सही, शाबाश!`;
     this.playAudio(`math_div_${a}_${b}`, phrase);
   }
 

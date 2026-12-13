@@ -7,6 +7,7 @@ interface MathSpellingClickStageProps {
   soundEnabled: boolean;
   onToggleSound: () => void;
   onBack: () => void;
+  onOpenTables?: () => void;
 }
 
 interface SpellingNumberItem {
@@ -45,6 +46,7 @@ export const MathSpellingClickStage: React.FC<MathSpellingClickStageProps> = ({
   soundEnabled,
   onToggleSound,
   onBack,
+  onOpenTables,
 }) => {
   const [clickedNumbers, setClickedNumbers] = useState<Set<number>>(new Set());
   const [score, setScore] = useState<number>(0);
@@ -115,11 +117,25 @@ export const MathSpellingClickStage: React.FC<MathSpellingClickStageProps> = ({
           <span>वापस (Back)</span>
         </button>
 
-        <div className="flex items-center gap-2 bg-black/60 px-3 sm:px-5 py-1 rounded-full border border-yellow-300/60 shadow-md">
-          <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-yellow-300" />
-          <h1 className="text-xs sm:text-base font-black text-yellow-300 tracking-wide">
-            1 से 20 Spelling (One to Twenty)
-          </h1>
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 bg-black/60 px-3 sm:px-4 py-1 rounded-full border border-yellow-300/60 shadow-md">
+            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-yellow-300" />
+            <h1 className="text-xs sm:text-base font-black text-yellow-300 tracking-wide">
+              1–20 Spelling
+            </h1>
+          </div>
+
+          {onOpenTables && (
+            <button
+              onClick={() => {
+                sounds.playSnap(soundEnabled);
+                onOpenTables();
+              }}
+              className="px-2.5 sm:px-3.5 py-1 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:brightness-110 border border-yellow-300/80 text-yellow-200 text-xs sm:text-sm font-black shadow-md active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+            >
+              पहाड़ा (1–10)
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
