@@ -9,10 +9,10 @@ import mangoImg from '../assets/images/fresh_mango_3d_1785735420713.jpg';
 import grapesImg from '../assets/images/purple_grapes_3d_1785735388218.jpg';
 import umbrellaImg from '../assets/images/purple_umbrella_3d_1785735563346.jpg';
 import kiteImg from '../assets/images/flying_kite_3d_1785735532364.jpg';
-import fishImg from '../assets/images/cute_fish_3d_1785735375470.jpg';
-import elephantImg from '../assets/images/cute_baby_elephant_1785687685978.jpg';
-import watchImg from '../assets/images/wrist_watch_3d_1785735498414.jpg';
-import orangeImg from '../assets/images/fresh_orange_3d_1785735432711.jpg';
+import fishImg from '../assets/images/real_fish.jpg';
+import elephantImg from '../assets/images/real_elephant.jpg';
+import watchImg from '../assets/images/real_watch.jpg';
+import phalImg from '../assets/images/real_phal.jpg';
 
 import pomegranateImg from '../assets/images/realistic_pomegranate_1789054374654.jpg';
 import tamarindImg from '../assets/images/realistic_tamarind_1789054397397.jpg';
@@ -94,10 +94,10 @@ const PHOTO_MAP: Record<string, { src: string; mode: 'cover' | 'contain' }> = {
   dhanush: { src: dhanushImg, mode: 'contain' },
   nal: { src: nalImg, mode: 'contain' },
   patang: { src: kiteImg, mode: 'contain' },
-  phal: { src: orangeImg, mode: 'contain' },
+  phal: { src: phalImg, mode: 'contain' },
   battakh: { src: battakhImg, mode: 'contain' },
   bhalu: { src: bhaluImg, mode: 'contain' },
-  machhli: { src: fishImg, mode: 'contain' },
+  machhli: { src: fishImg, mode: 'cover' },
   yagya: { src: yagyaImg, mode: 'contain' },
   rath: { src: rathImg, mode: 'contain' },
   lattoo: { src: lattooImg, mode: 'contain' },

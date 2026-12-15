@@ -4,34 +4,35 @@ import { Sparkles, Check } from 'lucide-react';
 import { sounds } from '../utils/audio';
 
 import dogImg from '../assets/images/cute_golden_puppy_1785687671241.jpg';
-import elephantImg from '../assets/images/cute_baby_elephant_1785687685978.jpg';
+import elephantImg from '../assets/images/real_elephant.jpg';
 import appleImg from '../assets/images/shiny_red_apple_1785687700388.jpg';
 import ballImg from '../assets/images/beach_ball_3d_1785687713302.jpg';
-import catImg from '../assets/images/cute_orange_cat_1785687825964.jpg';
+import catImg from '../assets/images/real_cat.jpg';
 
-import fishImg from '../assets/images/cute_fish_3d_1785735375470.jpg';
+import fishImg from '../assets/images/real_fish.jpg';
 import grapesImg from '../assets/images/purple_grapes_3d_1785735388218.jpg';
-import hatImg from '../assets/images/blue_sun_hat_3d_1785735511651.jpg';
+import hatImg from '../assets/images/real_hat.jpg';
 import icecreamImg from '../assets/images/ice_cream_cone_3d_1785735399773.jpg';
-import jugImg from '../assets/images/water_jug_3d_1785735521539.jpg';
+import jugImg from '../assets/images/real_jug.jpg';
 
 import kiteImg from '../assets/images/flying_kite_3d_1785735532364.jpg';
-import lionImg from '../assets/images/cute_lion_cub_3d_1785735409317.jpg';
+import lionImg from '../assets/images/real_lion.jpg';
 import mangoImg from '../assets/images/fresh_mango_3d_1785735420713.jpg';
 import nestImg from '../assets/images/bird_nest_3d_1785735542169.jpg';
 import orangeImg from '../assets/images/fresh_orange_3d_1785735432711.jpg';
 
-import parrotImg from '../assets/images/cute_parrot_3d_1785735443865.jpg';
+import parrotImg from '../assets/images/real_parrot.jpg';
 import queenImg from '../assets/images/golden_crown_3d_1785735553541.jpg';
-import roseImg from '../assets/images/red_rose_3d_1785735454378.jpg';
-import sunImg from '../assets/images/happy_sun_3d_1785735466543.jpg';
-import tigerImg from '../assets/images/cute_tiger_cub_3d_1785735477708.jpg';
+import roseImg from '../assets/images/real_rose.jpg';
+import sunImg from '../assets/images/real_sun.jpg';
+import tigerImg from '../assets/images/real_tiger.jpg';
 
 import umbrellaImg from '../assets/images/purple_umbrella_3d_1785735563346.jpg';
-import vanImg from '../assets/images/red_van_toy_3d_1785735489075.jpg';
-import watchImg from '../assets/images/wrist_watch_3d_1785735498414.jpg';
-import xylophoneImg from '../assets/images/toy_xylophone_3d_1785735573158.jpg';
-import yakImg from '../assets/images/fluffy_yak_3d_1785735583724.jpg';
+import vanImg from '../assets/images/real_van.jpg';
+import watchImg from '../assets/images/real_watch.jpg';
+import xylophoneImg from '../assets/images/real_xylophone.jpg';
+import yakImg from '../assets/images/real_yak.jpg';
+import zebraImg from '../assets/images/real_zebra.jpg';
 
 interface MatchWordStageProps {
   soundEnabled: boolean;
@@ -100,39 +101,41 @@ const MATCH_SETS: { title: string; items: MatchItem[]; defaultBottomOrder?: stri
       { id: 'W', letter: 'W', wordName: 'Watch', svgType: 'watch' },
       { id: 'X', letter: 'X', wordName: 'Xylophone', svgType: 'xylophone' },
       { id: 'Y', letter: 'Y', wordName: 'Yak', svgType: 'yak' },
+      { id: 'Z', letter: 'Z', wordName: 'Zebra', svgType: 'zebra' },
     ],
-    defaultBottomOrder: ['W', 'Y', 'U', 'X', 'V'],
+    defaultBottomOrder: ['W', 'Z', 'U', 'X', 'Y', 'V'],
   },
 ];
 
-// Vector / Realistic Image renderer for object cards matching the screenshot style
+// Realistic studio & wildlife photo renderer for object cards
 const MatchSvgIllustration: React.FC<{ type: string }> = ({ type }) => {
-  const imgMap: { [key: string]: { src: string; alt: string } } = {
-    dog: { src: dogImg, alt: 'Dog' },
-    elephant: { src: elephantImg, alt: 'Elephant' },
-    apple: { src: appleImg, alt: 'Apple' },
-    ball: { src: ballImg, alt: 'Ball' },
-    cat: { src: catImg, alt: 'Cat' },
-    fish: { src: fishImg, alt: 'Fish' },
-    grapes: { src: grapesImg, alt: 'Grapes' },
-    hat: { src: hatImg, alt: 'Hat' },
-    icecream: { src: icecreamImg, alt: 'Ice Cream' },
-    jug: { src: jugImg, alt: 'Jug' },
-    kite: { src: kiteImg, alt: 'Kite' },
-    lion: { src: lionImg, alt: 'Lion' },
-    mango: { src: mangoImg, alt: 'Mango' },
-    nest: { src: nestImg, alt: 'Nest' },
-    orange: { src: orangeImg, alt: 'Orange' },
-    parrot: { src: parrotImg, alt: 'Parrot' },
-    queen: { src: queenImg, alt: 'Queen Crown' },
-    rose: { src: roseImg, alt: 'Rose' },
-    sun: { src: sunImg, alt: 'Sun' },
-    tiger: { src: tigerImg, alt: 'Tiger' },
-    umbrella: { src: umbrellaImg, alt: 'Umbrella' },
-    van: { src: vanImg, alt: 'Van' },
-    watch: { src: watchImg, alt: 'Watch' },
-    xylophone: { src: xylophoneImg, alt: 'Xylophone' },
-    yak: { src: yakImg, alt: 'Yak' },
+  const imgMap: { [key: string]: { src: string; alt: string; mode: 'cover' | 'contain' } } = {
+    dog: { src: dogImg, alt: 'Dog', mode: 'contain' },
+    elephant: { src: elephantImg, alt: 'Elephant', mode: 'contain' },
+    apple: { src: appleImg, alt: 'Apple', mode: 'contain' },
+    ball: { src: ballImg, alt: 'Ball', mode: 'contain' },
+    cat: { src: catImg, alt: 'Cat', mode: 'contain' },
+    fish: { src: fishImg, alt: 'Fish', mode: 'cover' },
+    grapes: { src: grapesImg, alt: 'Grapes', mode: 'contain' },
+    hat: { src: hatImg, alt: 'Hat', mode: 'contain' },
+    icecream: { src: icecreamImg, alt: 'Ice Cream', mode: 'contain' },
+    jug: { src: jugImg, alt: 'Jug', mode: 'contain' },
+    kite: { src: kiteImg, alt: 'Kite', mode: 'cover' },
+    lion: { src: lionImg, alt: 'Lion', mode: 'contain' },
+    mango: { src: mangoImg, alt: 'Mango', mode: 'contain' },
+    nest: { src: nestImg, alt: 'Nest', mode: 'contain' },
+    orange: { src: orangeImg, alt: 'Orange', mode: 'contain' },
+    parrot: { src: parrotImg, alt: 'Parrot', mode: 'cover' },
+    queen: { src: queenImg, alt: 'Queen Crown', mode: 'contain' },
+    rose: { src: roseImg, alt: 'Rose', mode: 'contain' },
+    sun: { src: sunImg, alt: 'Sun', mode: 'cover' },
+    tiger: { src: tigerImg, alt: 'Tiger', mode: 'contain' },
+    umbrella: { src: umbrellaImg, alt: 'Umbrella', mode: 'contain' },
+    van: { src: vanImg, alt: 'Van', mode: 'contain' },
+    watch: { src: watchImg, alt: 'Watch', mode: 'contain' },
+    xylophone: { src: xylophoneImg, alt: 'Xylophone', mode: 'contain' },
+    yak: { src: yakImg, alt: 'Yak', mode: 'cover' },
+    zebra: { src: zebraImg, alt: 'Zebra', mode: 'cover' },
   };
 
   const item = imgMap[type];
@@ -142,7 +145,9 @@ const MatchSvgIllustration: React.FC<{ type: string }> = ({ type }) => {
         src={item.src}
         alt={item.alt}
         referrerPolicy="no-referrer"
-        className="w-full h-full object-cover rounded-xl sm:rounded-2xl pointer-events-none drop-shadow-md"
+        className={`w-full h-full ${
+          item.mode === 'contain' ? 'object-contain bg-white p-0.5' : 'object-cover'
+        } rounded-lg sm:rounded-xl pointer-events-none drop-shadow-sm`}
       />
     );
   }
@@ -518,7 +523,7 @@ export const MatchWordStage: React.FC<MatchWordStageProps> = ({
       {/* PLAYING CANVAS CONTENT (Spaced out top and bottom rows with maximum vertical separation) */}
       <div className="relative z-30 flex-1 flex flex-col justify-between w-full max-w-7xl mx-auto py-0.5 sm:py-2 px-2 sm:px-6">
         {/* TOP ROW: LETTER TILES (Anchored directly at the top) */}
-        <div id="match-letters-row" className="w-full max-w-4xl mx-auto px-2 flex items-center justify-around sm:justify-center sm:gap-10 pt-0.5">
+        <div id="match-letters-row" className="w-full max-w-5xl mx-auto px-2 flex items-center justify-around sm:justify-center sm:gap-8 pt-0.5">
           {letterItems.map((item) => {
             const isMatched = matchedIds.has(item.id);
             const isSelected = selectedLetterId === item.id;
@@ -564,14 +569,14 @@ export const MatchWordStage: React.FC<MatchWordStageProps> = ({
         </div>
 
         {/* MIDDLE LINE-DRAWING EXPANSION & CLEARANCE ZONE */}
-        <div className="w-full flex-1 min-h-[45px] sm:min-h-[85px] pointer-events-none flex items-center justify-center opacity-35">
+        <div className="w-full flex-1 min-h-[36px] sm:min-h-[70px] pointer-events-none flex items-center justify-center opacity-35">
           <span className="text-[10px] sm:text-xs font-bold text-white tracking-widest uppercase bg-black/20 px-3 py-0.5 rounded-full backdrop-blur-xs">
             ⬇ Drag line from letter to matching picture ⬇
           </span>
         </div>
 
         {/* BOTTOM ROW: OBJECT CARDS (Anchored directly at the bottom) */}
-        <div id="match-objects-row" className="w-full max-w-4xl mx-auto px-2 flex items-center justify-around sm:justify-center sm:gap-10 pb-0.5">
+        <div id="match-objects-row" className="w-full max-w-5xl mx-auto px-1 sm:px-2 flex items-center justify-around sm:justify-center sm:gap-6 pb-0.5">
           {objectItems.map((item) => {
             const isMatched = matchedIds.has(item.id);
             const isError = errorId === item.id;
@@ -585,23 +590,23 @@ export const MatchWordStage: React.FC<MatchWordStageProps> = ({
                 whileTap={!isMatched ? { scale: 0.94 } : {}}
                 animate={isError ? { x: [-10, 10, -10, 10, 0] } : {}}
                 onClick={() => handleObjectClick(item)}
-                className={`relative w-16 h-13 sm:w-24 sm:h-18 md:w-28 md:h-22 rounded-xl sm:rounded-2xl border-3 sm:border-4 flex flex-col items-center justify-center cursor-pointer transition-all duration-200 shadow-xl p-0.5 sm:p-1 ${
+                className={`relative w-14 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-xl sm:rounded-2xl border-3 sm:border-4 flex flex-col items-center justify-center cursor-pointer transition-all duration-200 shadow-xl p-1 ${
                   isMatched
                     ? 'bg-emerald-50 border-emerald-500 ring-4 ring-emerald-300/80'
-                    : 'bg-[#fffcf7] border-[#00a2ff] hover:border-sky-300 shadow-sky-950/40'
+                    : 'bg-white border-[#00a2ff] hover:border-sky-300 shadow-sky-950/40'
                 }`}
                 style={{
                   boxShadow: 'inset 0 3px 6px rgba(255,255,255,0.9), 0 6px 16px rgba(0,0,0,0.3)',
                 }}
               >
-                {/* Illustration SVG or High Quality 3D Image */}
-                <div className="w-full h-full flex items-center justify-center overflow-hidden rounded-lg sm:rounded-xl">
+                {/* Realistic Photo inside clean frame */}
+                <div className="w-full flex-1 flex items-center justify-center overflow-hidden rounded-lg sm:rounded-xl bg-white">
                   <MatchSvgIllustration type={item.svgType} />
                 </div>
 
                 {/* Item Label text when matched */}
                 {isMatched && (
-                  <span className="font-black text-[8px] sm:text-[10px] text-emerald-800 uppercase tracking-wider pointer-events-none mt-0.5 leading-none">
+                  <span className="font-black text-[8px] sm:text-[10px] text-emerald-800 uppercase tracking-wider pointer-events-none mt-0.5 leading-none shrink-0">
                     {item.wordName}
                   </span>
                 )}
