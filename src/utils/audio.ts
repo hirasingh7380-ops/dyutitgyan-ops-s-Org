@@ -362,6 +362,14 @@ class SoundManager {
     this.playAudio(`hindi_letter_${encodeURIComponent(letter)}`, `${letter}! बहुत अच्छे! शाबाश!`);
   }
 
+  // Hindi Picture Word Click (अ से अनार! / क से कबूतर!)
+  speakHindiPictureWord(key: string, letter: string, wordName: string, soundEnabled = true) {
+    if (!soundEnabled) return;
+    this.playVictory(soundEnabled);
+    const phrase = `${letter} से ${wordName}! शाबाश!`;
+    this.playAudio(`hindi_pic_${key}`, phrase);
+  }
+
   // Hindi Target Letter Prompt
   speakHindiTargetLetter(letter: string, soundEnabled = true) {
     if (!soundEnabled) return;

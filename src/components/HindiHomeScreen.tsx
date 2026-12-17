@@ -158,7 +158,7 @@ export const HindiHomeScreen: React.FC<HindiHomeScreenProps> = ({
             </div>
 
             <p className="text-[8px] sm:text-[10px] font-medium text-white/95 leading-tight line-clamp-1">
-              अक्षर छूकर आवाज़ सुनें
+              अक्षर व चित्र पहचान
             </p>
 
             <div className="w-full bg-yellow-400 group-hover:bg-yellow-300 text-purple-950 border border-white py-0.5 sm:py-1 rounded-lg font-black text-[9px] sm:text-xs flex items-center justify-center gap-1 shadow">
