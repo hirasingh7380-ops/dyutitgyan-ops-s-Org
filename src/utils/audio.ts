@@ -319,6 +319,43 @@ class SoundManager {
     this.playAudio(`letter_${letter.toLowerCase()}`, `${letter}! बहुत अच्छे!`);
   }
 
+  // 6b. Click Picture Word (A for Apple माने सेब!)
+  speakAlphabetWordPicture(letter: string, soundEnabled = true) {
+    if (!soundEnabled) return;
+    this.playVictory(soundEnabled);
+    const upper = letter.toUpperCase();
+    const PHRASES: Record<string, string> = {
+      A: 'ए फॉर एप्पल माने सेब! शाबाश!',
+      B: 'बी फॉर बॉल माने गेंद! शाबाश!',
+      C: 'सी फॉर कैट माने बिल्ली! शाबाश!',
+      D: 'डी फॉर डॉग माने कुत्ता! शाबाश!',
+      E: 'ई फॉर एलिफेंट माने हाथी! शाबाश!',
+      F: 'एफ़ फॉर फिश माने मछली! शाबाश!',
+      G: 'जी फॉर ग्रेप्स माने अंगूर! शाबाश!',
+      H: 'एच फॉर हैट माने टोपी! शाबाश!',
+      I: 'आई फॉर आइसक्रीम माने आइसक्रीम! शाबाश!',
+      J: 'जे फॉर जग माने जग! शाबाश!',
+      K: 'के फॉर काइट माने पतंग! शाबाश!',
+      L: 'एल फॉर लायन माने शेर! शाबाश!',
+      M: 'एम फॉर मैंगो माने आम! शाबाश!',
+      N: 'एन फॉर नेस्ट माने घोंसला! शाबाश!',
+      O: 'ओ फॉर ऑरेंज माने संतरा! शाबाश!',
+      P: 'पी फॉर पैरट माने तोता! शाबाश!',
+      Q: 'क्यू फॉर क्वीन माने रानी! शाबाश!',
+      R: 'आर फॉर रोज़ माने गुलाब! शाबाश!',
+      S: 'एस फॉर सन माने सूरज! शाबाश!',
+      T: 'टी फॉर टाइगर माने बाघ! शाबाश!',
+      U: 'यू फॉर अम्ब्रेला माने छाता! शाबाश!',
+      V: 'वी फॉर वैन माने गाड़ी! शाबाश!',
+      W: 'डब्ल्यू फॉर वॉच माने घड़ी! शाबाश!',
+      X: 'एक्स फॉर ज़ायलोफ़ोन माने जलतरंग! शाबाश!',
+      Y: 'वाई फॉर याक माने पहाड़ी बैल! शाबाश!',
+      Z: 'ज़ेड फॉर ज़ेबरा माने ज़ेबरा! शाबाश!',
+    };
+    const fallback = PHRASES[upper] || `${upper}! शाबाश!`;
+    this.playAudio(`word_pic_${upper.toLowerCase()}`, fallback);
+  }
+
   speakHindiLetterClick(letter: string, soundEnabled = true) {
     if (!soundEnabled) return;
     this.playSnap(soundEnabled);

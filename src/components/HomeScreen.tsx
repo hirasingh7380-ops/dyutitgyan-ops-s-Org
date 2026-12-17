@@ -182,7 +182,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <span>LETTERS</span>
             </div>
             <p className="text-[10px] sm:text-xs font-medium text-white leading-tight">
-              A - Z / a - z
+              A-Z / a-z / चित्र
             </p>
             <div className="w-full bg-yellow-300 text-purple-900 border border-white py-1 rounded-lg font-bold text-[10px] sm:text-xs flex items-center justify-center gap-1">
               <Play className="w-3 h-3 fill-purple-900" />
