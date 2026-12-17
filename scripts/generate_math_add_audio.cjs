@@ -7,18 +7,28 @@ if (!fs.existsSync(AUDIO_DIR)) {
   fs.mkdirSync(AUDIO_DIR, { recursive: true });
 }
 
-const HINDI_NUM = {
-  0: 'शून्य',
-  1: 'एक',
-  2: 'दो',
-  3: 'तीन',
-  4: 'चार',
-  5: 'पाँच',
-  6: 'छह',
-  7: 'सात',
-  8: 'आठ',
-  9: 'नौ',
-  10: 'दस',
+const EN_NUM = {
+  0: 'ज़ीरो',
+  1: 'वन',
+  2: 'टू',
+  3: 'थ्री',
+  4: 'फोर',
+  5: 'फाइव',
+  6: 'सिक्स',
+  7: 'सेवन',
+  8: 'एट',
+  9: 'नाइन',
+  10: 'टेन',
+  11: 'इलेवन',
+  12: 'ट्वेल्व',
+  13: 'थर्टीन',
+  14: 'फोर्टीन',
+  15: 'फिफ्टीन',
+  16: 'सिक्स्टीन',
+  17: 'सेवेंटीन',
+  18: 'एटीन',
+  19: 'नाइनटीन',
+  20: 'ट्वेंटी',
 };
 
 const EQUATIONS = [
@@ -43,7 +53,7 @@ const PHRASES = {
 for (const [a, b] of EQUATIONS) {
   const sum = a + b;
   const key = `math_add_${a}_${b}`;
-  PHRASES[key] = `${HINDI_NUM[a]} और ${HINDI_NUM[b]}, ${HINDI_NUM[sum]}! बिल्कुल सही, शाबाश!`;
+  PHRASES[key] = `${EN_NUM[a]} प्लस ${EN_NUM[b]} इज़ ईक्वल टू ${EN_NUM[sum]}! बिल्कुल सही, शाबाश!`;
 }
 
 function fetchTTS(text, filename) {

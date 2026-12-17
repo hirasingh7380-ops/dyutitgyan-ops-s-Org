@@ -467,17 +467,17 @@ class SoundManager {
     this.playAudio('math_wrong', 'ओहो! यह गलत संख्या है, फिर से कोशिश करो बच्चों!');
   }
 
-  // Math Addition (जोड़): Correct drop voice
+  // Math Addition (जोड़): Correct drop voice (e.g. "Two plus three is equal to five!")
   speakMathAdditionCorrect(a: number, b: number, sum: number, soundEnabled = true) {
     if (!soundEnabled) return;
     this.playSnap(soundEnabled);
-    const HINDI_NUMS: Record<number, string> = {
-      0: 'शून्य', 1: 'एक', 2: 'दो', 3: 'तीन', 4: 'चार', 5: 'पाँच',
-      6: 'छह', 7: 'सात', 8: 'आठ', 9: 'नौ', 10: 'दस',
-      11: 'ग्यारह', 12: 'बारह', 13: 'तेरह', 14: 'चौदह', 15: 'पंद्रह',
-      16: 'सोलह', 17: 'सत्रह', 18: 'अठारह', 19: 'उन्नीस', 20: 'बीस',
+    const EN_NUMS: Record<number, string> = {
+      0: 'ज़ीरो', 1: 'वन', 2: 'टू', 3: 'थ्री', 4: 'फोर', 5: 'फाइव',
+      6: 'सिक्स', 7: 'सेवन', 8: 'एट', 9: 'नाइन', 10: 'टेन',
+      11: 'इलेवन', 12: 'ट्वेल्व', 13: 'थर्टीन', 14: 'फोर्टीन', 15: 'फिफ्टीन',
+      16: 'सिक्स्टीन', 17: 'सेवेंटीन', 18: 'एटीन', 19: 'नाइनटीन', 20: 'ट्वेंटी',
     };
-    const phrase = `${HINDI_NUMS[a] ?? a} और ${HINDI_NUMS[b] ?? b}, ${HINDI_NUMS[sum] ?? sum}! बिल्कुल सही, शाबाश!`;
+    const phrase = `${EN_NUMS[a] ?? a} प्लस ${EN_NUMS[b] ?? b} इज़ ईक्वल टू ${EN_NUMS[sum] ?? sum}! बिल्कुल सही, शाबाश!`;
     this.playAudio(`math_add_${a}_${b}`, phrase);
   }
 

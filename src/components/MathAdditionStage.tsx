@@ -73,6 +73,30 @@ const HINDI_NUM_WORDS: Record<number, string> = {
   40: 'चालीस',
 };
 
+const ENGLISH_NUM_WORDS: Record<number, string> = {
+  0: 'Zero',
+  1: 'One',
+  2: 'Two',
+  3: 'Three',
+  4: 'Four',
+  5: 'Five',
+  6: 'Six',
+  7: 'Seven',
+  8: 'Eight',
+  9: 'Nine',
+  10: 'Ten',
+  11: 'Eleven',
+  12: 'Twelve',
+  13: 'Thirteen',
+  14: 'Fourteen',
+  15: 'Fifteen',
+  16: 'Sixteen',
+  17: 'Seventeen',
+  18: 'Eighteen',
+  19: 'Nineteen',
+  20: 'Twenty',
+};
+
 const ADDITION_LEVELS: OperationLevel[] = [
   {
     levelNumber: 1,
@@ -468,7 +492,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
           showTimedFeedback({
             type: 'correct',
             headline: `${eq.a} + ${eq.b} = ${eq.answer}`,
-            subtext: `${HINDI_NUM_WORDS[eq.a] ?? eq.a} और ${HINDI_NUM_WORDS[eq.b] ?? eq.b} = ${HINDI_NUM_WORDS[eq.answer] ?? eq.answer}! बिल्कुल सही जवाब!`,
+            subtext: `${ENGLISH_NUM_WORDS[eq.a] ?? eq.a} + ${ENGLISH_NUM_WORDS[eq.b] ?? eq.b} = ${eq.answer}! बिल्कुल सही जवाब!`,
           });
         } else if (eq.op === 'SUB') {
           sounds.speakMathSubtractionCorrect(eq.a, eq.b, eq.answer, isSoundOn);
@@ -650,28 +674,28 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
       {/* SLIM TOP CONTROLS BAR */}
       <div
         id="math-addition-top-bar"
-        className="relative z-30 w-full max-w-6xl mx-auto px-2 sm:px-4 pt-1 flex items-center justify-between gap-1.5 shrink-0"
+        className="relative z-30 w-full max-w-6xl mx-auto px-1.5 [@media(min-height:580px)]:px-4 pt-0.5 [@media(min-height:580px)]:pt-1 flex items-center justify-between gap-1 [@media(min-height:580px)]:gap-1.5 shrink-0 flex-nowrap overflow-x-auto [scrollbar-width:none]"
       >
-        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 [@media(min-height:580px)]:gap-1.5 shrink-0">
           <button
             onClick={() => {
               sounds.playPop(soundEnabled);
               onBack();
             }}
-            className="px-2 sm:px-3 py-1 rounded-full bg-black/65 hover:bg-black/85 border border-white/35 text-yellow-300 flex items-center gap-1 text-xs sm:text-sm font-black active:scale-95 transition-all shadow-md cursor-pointer"
+            className="px-2 [@media(min-height:580px)]:px-3 py-0.5 [@media(min-height:580px)]:py-1 rounded-full bg-black/65 hover:bg-black/85 border border-white/35 text-yellow-300 flex items-center gap-1 text-[11px] [@media(min-height:580px)]:text-sm font-black active:scale-95 transition-all shadow-md cursor-pointer shrink-0"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-3 h-3 [@media(min-height:580px)]:w-3.5 [@media(min-height:580px)]:h-3.5" />
             <span className="hidden sm:inline">वापस</span>
           </button>
 
           {/* Addition (+) / Subtraction (-) / Multiply (×) / Division (÷) Switcher */}
-          <div className="flex items-center gap-0.5 bg-black/65 p-0.5 rounded-full border border-white/30">
+          <div className="flex items-center gap-0.5 bg-black/65 p-0.5 rounded-full border border-white/30 shrink-0">
             <button
               onClick={() => {
                 sounds.playSnap(soundEnabled);
                 if (operation !== 'ADD') resetStage('ADD', 0);
               }}
-              className={`px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-1.5 [@media(min-height:580px)]:px-2.5 py-0.5 [@media(min-height:580px)]:py-1 rounded-full text-[10px] [@media(min-height:580px)]:text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                 operation === 'ADD'
                   ? 'bg-red-600 text-yellow-300 border border-yellow-300 shadow'
                   : 'text-white/80 hover:text-white'
@@ -684,7 +708,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
                 sounds.playSnap(soundEnabled);
                 if (operation !== 'SUB') resetStage('SUB', 0);
               }}
-              className={`px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-1.5 [@media(min-height:580px)]:px-2.5 py-0.5 [@media(min-height:580px)]:py-1 rounded-full text-[10px] [@media(min-height:580px)]:text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                 operation === 'SUB'
                   ? 'bg-purple-600 text-yellow-300 border border-yellow-300 shadow'
                   : 'text-white/80 hover:text-white'
@@ -697,7 +721,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
                 sounds.playSnap(soundEnabled);
                 if (operation !== 'MUL') resetStage('MUL', 0);
               }}
-              className={`px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-1.5 [@media(min-height:580px)]:px-2.5 py-0.5 [@media(min-height:580px)]:py-1 rounded-full text-[10px] [@media(min-height:580px)]:text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                 operation === 'MUL'
                   ? 'bg-sky-600 text-yellow-300 border border-yellow-300 shadow'
                   : 'text-white/80 hover:text-white'
@@ -710,7 +734,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
                 sounds.playSnap(soundEnabled);
                 if (operation !== 'DIV') resetStage('DIV', 0);
               }}
-              className={`px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-1.5 [@media(min-height:580px)]:px-2.5 py-0.5 [@media(min-height:580px)]:py-1 rounded-full text-[10px] [@media(min-height:580px)]:text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                 operation === 'DIV'
                   ? 'bg-amber-600 text-yellow-300 border border-yellow-300 shadow'
                   : 'text-white/80 hover:text-white'
@@ -721,7 +745,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
           </div>
 
           {/* Level Pills */}
-          <div className="flex items-center gap-0.5 bg-black/55 p-0.5 rounded-full border border-white/25">
+          <div className="flex items-center gap-0.5 bg-black/55 p-0.5 rounded-full border border-white/25 shrink-0">
             {levels.map((lvl, idx) => (
               <button
                 key={lvl.levelNumber}
@@ -729,7 +753,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
                   sounds.playSnap(soundEnabled);
                   resetStage(operation, idx);
                 }}
-                className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-black transition-all cursor-pointer ${
+                className={`px-1.5 [@media(min-height:580px)]:px-2 py-0.5 rounded-full text-[10px] [@media(min-height:580px)]:text-xs font-black transition-all cursor-pointer ${
                   levelIndex === idx
                     ? 'bg-yellow-400 text-red-950 shadow'
                     : 'text-white/85 hover:text-white'
@@ -741,16 +765,16 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
           </div>
         </div>
 
-        {/* Compact Progress Chip */}
-        <div className="hidden md:flex items-center justify-center px-2">
-          <div className="bg-black/55 border border-white/30 px-3 py-1 rounded-full text-xs font-black text-yellow-200">
+        {/* Compact Progress Chip (desktop/tablet height only) */}
+        <div className="hidden [@media(min-height:580px)]:md:flex items-center justify-center px-2 shrink-0">
+          <div className="bg-black/55 border border-white/30 px-3 py-1 rounded-full text-xs font-black text-yellow-200 whitespace-nowrap">
             {currentLevel.title} • {solvedCount}/9 हल
           </div>
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          <div className="flex items-center gap-1 bg-amber-500/95 text-slate-950 font-black px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm shadow border border-yellow-200">
-            <Trophy className="w-3.5 h-3.5 fill-slate-950 text-slate-950" />
+        <div className="flex items-center gap-1 [@media(min-height:580px)]:gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 bg-amber-500/95 text-slate-950 font-black px-1.5 [@media(min-height:580px)]:px-2.5 py-0.5 [@media(min-height:580px)]:py-1 rounded-full text-[11px] [@media(min-height:580px)]:text-sm shadow border border-yellow-200">
+            <Trophy className="w-3 h-3 [@media(min-height:580px)]:w-3.5 [@media(min-height:580px)]:h-3.5 fill-slate-950 text-slate-950" />
             <span>{score}</span>
           </div>
 
@@ -759,78 +783,79 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
               sounds.playPop(soundEnabled);
               resetStage(operation, levelIndex);
             }}
-            className="p-1 sm:p-1.5 rounded-full bg-black/65 hover:bg-black/85 border border-white/35 text-white active:scale-95 transition-transform cursor-pointer"
+            className="p-1 [@media(min-height:580px)]:p-1.5 rounded-full bg-black/65 hover:bg-black/85 border border-white/35 text-white active:scale-95 transition-transform cursor-pointer"
             title="Reset"
           >
-            <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-yellow-300" />
+            <RotateCcw className="w-3 h-3 [@media(min-height:580px)]:w-4 [@media(min-height:580px)]:h-4 text-yellow-300" />
           </button>
 
           <button
             onClick={onToggleSound}
-            className="p-1 sm:p-1.5 rounded-full bg-black/65 hover:bg-black/85 border border-white/35 text-white active:scale-95 transition-transform cursor-pointer"
+            className="p-1 [@media(min-height:580px)]:p-1.5 rounded-full bg-black/65 hover:bg-black/85 border border-white/35 text-white active:scale-95 transition-transform cursor-pointer"
             title="Toggle Sound"
           >
             {soundEnabled ? (
-              <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-yellow-300" />
+              <Volume2 className="w-3 h-3 [@media(min-height:580px)]:w-4 [@media(min-height:580px)]:h-4 text-yellow-300" />
             ) : (
-              <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-400" />
+              <VolumeX className="w-3 h-3 [@media(min-height:580px)]:w-4 [@media(min-height:580px)]:h-4 text-red-400" />
             )}
           </button>
         </div>
       </div>
 
-      {/* DEDICATED LARGER CELEBRATORY CONGRATS FEEDBACK BANNER */}
+      {/* DEDICATED CELEBRATORY CONGRATS FEEDBACK BANNER (Height-adaptive for phones) */}
       <div
         id="math-addition-feedback-banner"
-        className="relative z-20 w-full max-w-4xl mx-auto px-2 sm:px-4 pt-1 shrink-0 min-h-[54px] sm:min-h-[76px] flex items-center justify-center"
+        className="relative z-20 w-full max-w-4xl mx-auto px-2 [@media(min-height:580px)]:px-4 pt-0.5 [@media(min-height:580px)]:pt-1 shrink-0 min-h-[28px] [@media(min-height:430px)]:min-h-[34px] [@media(min-height:580px)]:min-h-[72px] flex items-center justify-center"
       >
         <AnimatePresence mode="wait">
           {feedback ? (
             <motion.div
               key={feedback.id}
-              initial={{ scale: 0.84, opacity: 0, y: -10 }}
+              initial={{ scale: 0.88, opacity: 0, y: -6 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: -6 }}
+              exit={{ scale: 0.92, opacity: 0, y: -4 }}
               transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-              className={`relative w-full rounded-2xl border-2 sm:border-[3px] px-3 sm:px-6 py-2 sm:py-2.5 shadow-2xl overflow-hidden flex items-center justify-between gap-2 sm:gap-4 ${
+              className={`relative w-full rounded-xl [@media(min-height:580px)]:rounded-2xl border-2 [@media(min-height:580px)]:border-[3px] px-2 [@media(min-height:580px)]:px-6 py-0.5 [@media(min-height:580px)]:py-2.5 shadow-xl overflow-hidden flex items-center justify-between gap-2 [@media(min-height:580px)]:gap-4 ${
                 feedback.type === 'correct'
                   ? 'bg-gradient-to-r from-emerald-700 via-green-600 to-teal-700 border-yellow-300 text-white'
                   : 'bg-gradient-to-r from-red-700 via-rose-700 to-red-800 border-yellow-300 text-white'
               }`}
             >
-              <div className="flex items-center gap-2 sm:gap-4 min-w-0">
-                <div className="shrink-0 bg-[#ffff00] border-2 border-black rounded-xl px-2.5 sm:px-4 py-1 sm:py-1.5 shadow-lg">
-                  <span className="font-black text-base sm:text-2xl md:text-3xl text-[#ff0000] leading-none whitespace-nowrap">
+              <div className="flex items-center gap-1.5 [@media(min-height:580px)]:gap-4 min-w-0">
+                <div className="shrink-0 bg-[#ffff00] border border-black [@media(min-height:580px)]:border-2 rounded-lg [@media(min-height:580px)]:rounded-xl px-2 [@media(min-height:580px)]:px-4 py-0.5 [@media(min-height:580px)]:py-1.5 shadow">
+                  <span className="font-black text-xs [@media(min-height:430px)]:text-sm [@media(min-height:580px)]:text-2xl [@media(min-height:740px)]:text-3xl text-[#ff0000] leading-none whitespace-nowrap">
                     {feedback.headline}
                   </span>
                 </div>
 
-                <div className="flex flex-col text-left min-w-0">
+                <div className="flex flex-row [@media(min-height:580px)]:flex-col items-center [@media(min-height:580px)]:items-start gap-1.5 [@media(min-height:580px)]:gap-0 text-left min-w-0">
                   {feedback.type === 'correct' ? (
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                      <PartyPopper className="w-4 h-4 sm:w-6 sm:h-6 text-yellow-300 animate-bounce shrink-0" />
-                      <span className="text-sm sm:text-xl md:text-2xl font-black text-yellow-300 tracking-wide drop-shadow">
-                        🎉 CONGRATS! बधाई हो! शाबाश!
+                    <div className="flex items-center gap-1 [@media(min-height:580px)]:gap-2 shrink-0">
+                      <PartyPopper className="w-3.5 h-3.5 [@media(min-height:580px)]:w-6 [@media(min-height:580px)]:h-6 text-yellow-300 animate-bounce shrink-0" />
+                      <span className="text-[11px] [@media(min-height:430px)]:text-xs [@media(min-height:580px)]:text-xl [@media(min-height:740px)]:text-2xl font-black text-yellow-300 tracking-wide drop-shadow whitespace-nowrap">
+                        🎉 शाबाश!
+                        <span className="hidden [@media(min-height:580px)]:inline"> CONGRATS! बधाई हो!</span>
                       </span>
-                      <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-200 animate-pulse shrink-0 hidden sm:inline" />
+                      <Sparkles className="w-5 h-5 text-yellow-200 animate-pulse shrink-0 hidden [@media(min-height:580px)]:inline" />
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1.5">
-                      <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-300 shrink-0" />
-                      <span className="text-sm sm:text-lg md:text-xl font-black text-yellow-300">
-                        ओहो! थोड़ा ध्यान से सोचो!
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Sparkles className="w-3.5 h-3.5 [@media(min-height:580px)]:w-5 [@media(min-height:580px)]:h-5 text-yellow-300 shrink-0" />
+                      <span className="text-[11px] [@media(min-height:430px)]:text-xs [@media(min-height:580px)]:text-xl font-black text-yellow-300 whitespace-nowrap">
+                        थोड़ा ध्यान से सोचो!
                       </span>
                     </div>
                   )}
-                  <p className="text-xs sm:text-base font-bold text-white/95 truncate">
+                  <p className="text-[10px] [@media(min-height:430px)]:text-xs [@media(min-height:580px)]:text-base font-bold text-white/95 truncate">
                     {feedback.subtext}
                   </p>
                 </div>
               </div>
 
               {feedback.type === 'correct' && (
-                <div className="shrink-0 flex items-center gap-1 bg-yellow-400 text-red-950 font-black px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl border-2 border-white shadow-lg text-xs sm:text-base">
-                  <Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-red-700 text-red-700" />
+                <div className="shrink-0 flex items-center gap-0.5 [@media(min-height:580px)]:gap-1 bg-yellow-400 text-red-950 font-black px-1.5 [@media(min-height:580px)]:px-3.5 py-0.5 [@media(min-height:580px)]:py-1.5 rounded-lg [@media(min-height:580px)]:rounded-xl border border-white [@media(min-height:580px)]:border-2 shadow text-[10px] [@media(min-height:580px)]:text-base">
+                  <Star className="w-3 h-3 [@media(min-height:580px)]:w-4 [@media(min-height:580px)]:h-4 fill-red-700 text-red-700" />
                   <span>+10</span>
                 </div>
               )}
@@ -839,7 +864,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
                 initial={{ width: '100%' }}
                 animate={{ width: '0%' }}
                 transition={{ duration: 4, ease: 'linear' }}
-                className="absolute bottom-0 left-0 h-1 sm:h-1.5 bg-gradient-to-r from-yellow-300 via-amber-300 to-white"
+                className="absolute bottom-0 left-0 h-0.5 [@media(min-height:580px)]:h-1.5 bg-gradient-to-r from-yellow-300 via-amber-300 to-white"
               />
             </motion.div>
           ) : (
@@ -848,9 +873,9 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="w-full max-w-3xl bg-black/55 border-2 border-white/30 px-3 sm:px-5 py-1.5 sm:py-2 rounded-2xl text-center shadow-lg backdrop-blur-xs"
+              className="w-full max-w-3xl bg-black/55 border border-white/30 [@media(min-height:580px)]:border-2 px-2.5 [@media(min-height:580px)]:px-5 py-0.5 [@media(min-height:580px)]:py-2 rounded-xl [@media(min-height:580px)]:rounded-2xl text-center shadow backdrop-blur-xs"
             >
-              <p className="text-[11px] sm:text-sm font-black text-yellow-200">
+              <p className="text-[10px] [@media(min-height:430px)]:text-[11px] [@media(min-height:580px)]:text-sm font-black text-yellow-200 truncate">
                 {operation === 'ADD'
                   ? 'जोड़ (+)'
                   : operation === 'SUB'
@@ -858,19 +883,20 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
                   : operation === 'MUL'
                   ? 'गुणा (×)'
                   : 'भाग (÷)'}
-                : नीचे 1–20 से सही नंबर खींचकर सफेद बॉक्स में रखें ({solvedCount}/9 हल • 11–20 के लिए दाईं ओर स्क्रॉल करें →)
+                : नीचे 1–20 से सही नंबर खींचकर सफेद बॉक्स में रखें ({solvedCount}/9 हल
+                <span className="hidden [@media(min-height:580px)]:inline"> • 11–20 के लिए दाईं ओर स्क्रॉल करें →</span>)
               </p>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
 
-      {/* UPPER SECTION: STATIONARY 3x3 EQUATIONS GRID */}
+      {/* UPPER SECTION: STATIONARY 3x3 EQUATIONS GRID (Contained strictly inside remaining height) */}
       <div
         id="math-addition-equations-grid"
-        className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-2 sm:px-6 flex items-center justify-center min-h-0 py-1 sm:py-2"
+        className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-2 [@media(min-height:580px)]:px-6 flex items-center justify-center min-h-0 overflow-hidden py-0.5 [@media(min-height:580px)]:py-2"
       >
-        <div className="grid grid-cols-3 gap-x-2.5 gap-y-2 sm:gap-x-6 sm:gap-y-4 w-full items-center justify-items-center">
+        <div className="grid grid-cols-3 grid-rows-3 gap-x-2 gap-y-1 [@media(min-height:390px)]:gap-x-3 [@media(min-height:390px)]:gap-y-1.5 [@media(min-height:460px)]:gap-y-2 [@media(min-height:580px)]:gap-x-6 [@media(min-height:580px)]:gap-y-4 w-full max-h-full items-center justify-items-center">
           {currentLevel.equations.map((eq) => {
             const solvedVal = solvedMap[eq.id];
             const isSolved = solvedVal !== undefined;
@@ -880,20 +906,20 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
             return (
               <div
                 key={eq.id}
-                className="flex items-center justify-center gap-1.5 sm:gap-3 w-full max-w-[330px]"
+                className="flex items-center justify-center gap-1 [@media(min-height:450px)]:gap-1.5 [@media(min-height:580px)]:gap-3 w-full max-w-[205px] [@media(min-height:450px)]:max-w-[245px] [@media(min-height:580px)]:max-w-[330px]"
               >
                 {/* RED EQUATION BOX WITH YELLOW TEXT */}
                 <div
-                  className="flex-1 h-11 sm:h-16 md:h-20 bg-[#ff0000] border-2 sm:border-[3px] border-black rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg px-1.5 sm:px-3"
+                  className="flex-1 h-10 [@media(min-height:390px)]:h-11 [@media(min-height:450px)]:h-12 [@media(min-height:580px)]:h-16 [@media(min-height:740px)]:h-20 bg-[#ff0000] border-2 [@media(min-height:580px)]:border-[3px] border-black rounded-lg [@media(min-height:450px)]:rounded-xl [@media(min-height:580px)]:rounded-2xl flex items-center justify-center shadow-lg px-1 [@media(min-height:580px)]:px-3"
                   style={{
                     boxShadow: '0 4px 10px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.25)',
                   }}
                 >
                   <span
-                    className="font-black text-xl sm:text-4xl md:text-5xl text-[#ffff00] tracking-wider leading-none whitespace-nowrap"
+                    className="font-black text-lg [@media(min-height:390px)]:text-xl [@media(min-height:450px)]:text-2xl [@media(min-height:580px)]:text-4xl [@media(min-height:740px)]:text-5xl text-[#ffff00] tracking-wider leading-none whitespace-nowrap"
                     style={{
                       textShadow:
-                        '2px 2px 0px #000, -1.5px -1.5px 0px #000, 1.5px -1.5px 0px #000, -1.5px 1.5px 0px #000',
+                        '1.5px 1.5px 0px #000, -1px -1px 0px #000, 1px -1px 0px #000, -1px 1px 0px #000',
                     }}
                   >
                     {eq.a}{opSymbol}{eq.b}=
@@ -907,13 +933,13 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
                   }}
                   data-eq-id={eq.id}
                   onClick={() => handleSlotTap(eq)}
-                  className={`relative w-11 h-11 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-xl sm:rounded-2xl border-2 sm:border-[3px] flex items-center justify-center transition-all duration-150 shrink-0 shadow-lg ${
+                  className={`relative w-10 h-10 [@media(min-height:390px)]:w-11 [@media(min-height:390px)]:h-11 [@media(min-height:450px)]:w-12 [@media(min-height:450px)]:h-12 [@media(min-height:580px)]:w-16 [@media(min-height:580px)]:h-16 [@media(min-height:740px)]:w-20 [@media(min-height:740px)]:h-20 rounded-lg [@media(min-height:450px)]:rounded-xl [@media(min-height:580px)]:rounded-2xl border-2 [@media(min-height:580px)]:border-[3px] flex items-center justify-center transition-all duration-150 shrink-0 shadow-lg ${
                     isWrong
-                      ? 'animate-shake bg-red-200 border-red-700 ring-4 ring-red-400'
+                      ? 'animate-shake bg-red-200 border-red-700 ring-2 [@media(min-height:580px)]:ring-4 ring-red-400'
                       : isSolved
-                      ? 'bg-[#ffff00] border-[#00a2ff] ring-2 sm:ring-4 ring-emerald-400'
+                      ? 'bg-[#ffff00] border-[#00a2ff] ring-2 [@media(min-height:580px)]:ring-4 ring-emerald-400'
                       : isHovered
-                      ? 'bg-yellow-100 border-[#00a2ff] ring-4 ring-sky-300 scale-105'
+                      ? 'bg-yellow-100 border-[#00a2ff] ring-2 [@media(min-height:580px)]:ring-4 ring-sky-300 scale-105'
                       : selectedNum !== null
                       ? 'bg-white border-black ring-2 ring-yellow-300 cursor-pointer'
                       : 'bg-white border-black'
@@ -928,11 +954,11 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
                       animate={{ scale: 1, opacity: 1 }}
                       className="flex items-center justify-center w-full h-full relative"
                     >
-                      <span className="font-black text-2xl sm:text-4xl md:text-5xl text-[#ff0000] leading-none">
+                      <span className="font-black text-lg [@media(min-height:390px)]:text-xl [@media(min-height:450px)]:text-2xl [@media(min-height:580px)]:text-4xl [@media(min-height:740px)]:text-5xl text-[#ff0000] leading-none">
                         {solvedVal}
                       </span>
-                      <div className="absolute -top-1.5 -right-1.5 bg-emerald-500 text-white rounded-full p-0.5 border border-white shadow">
-                        <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 stroke-[3]" />
+                      <div className="absolute -top-1 -right-1 [@media(min-height:580px)]:-top-1.5 [@media(min-height:580px)]:-right-1.5 bg-emerald-500 text-white rounded-full p-0.5 border border-white shadow">
+                        <Check className="w-2.5 h-2.5 [@media(min-height:580px)]:w-3.5 [@media(min-height:580px)]:h-3.5 stroke-[3]" />
                       </div>
                     </motion.div>
                   ) : null}
@@ -944,29 +970,29 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
       </div>
 
       {/* SKY-BLUE HORIZONTAL DIVIDER LINE */}
-      <div className="relative z-20 w-full px-1 sm:px-2 shrink-0">
-        <div className="w-full h-[3px] sm:h-1 bg-[#00a2ff] shadow-sm" />
+      <div className="relative z-20 w-full px-1 [@media(min-height:580px)]:px-2 shrink-0">
+        <div className="w-full h-[2px] [@media(min-height:580px)]:h-1 bg-[#00a2ff] shadow-sm" />
       </div>
 
       {/* LOWER SECTION: ONLY THIS YOGFALL TRAY SCROLLS HORIZONTALLY (1 TO 20) */}
       <div
         id="math-addition-bottom-tray"
-        className="relative z-30 w-full max-w-6xl mx-auto px-1 sm:px-3 pt-1.5 sm:pt-2 pb-1 flex flex-col items-center shrink-0"
+        className="relative z-30 w-full max-w-6xl mx-auto pl-1 pr-9 [@media(min-height:580px)]:px-3 pt-1 [@media(min-height:580px)]:pt-2 pb-0.5 [@media(min-height:580px)]:pb-1 flex flex-col items-center shrink-0"
       >
-        <div className="relative w-full flex items-center gap-1 sm:gap-1.5">
+        <div className="relative w-full flex items-center gap-1 [@media(min-height:580px)]:gap-1.5">
           {/* Left Quick Scroll Button (1–10) */}
           <button
             type="button"
             onClick={() => scrollTrayBy('left')}
             disabled={!canScrollLeft}
             aria-label="Scroll left to 1-10"
-            className={`shrink-0 w-7 h-10 sm:w-9 sm:h-14 rounded-xl border-2 flex items-center justify-center shadow-md transition-all cursor-pointer ${
+            className={`shrink-0 w-6 h-8 [@media(min-height:390px)]:w-7 [@media(min-height:390px)]:h-9 [@media(min-height:450px)]:h-10 [@media(min-height:580px)]:w-9 [@media(min-height:580px)]:h-14 rounded-lg [@media(min-height:580px)]:rounded-xl border-2 flex items-center justify-center shadow-md transition-all cursor-pointer ${
               canScrollLeft
                 ? 'bg-black/75 hover:bg-black/90 border-yellow-300 text-yellow-300 active:scale-90'
                 : 'bg-black/25 border-white/15 text-white/30 cursor-default'
             }`}
           >
-            <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 stroke-[3]" />
+            <ChevronLeft className="w-4 h-4 [@media(min-height:580px)]:w-6 [@media(min-height:580px)]:h-6 stroke-[3]" />
           </button>
 
           {/* Horizontally Scrollable Yogfall Track (1 to 20) */}
@@ -981,7 +1007,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
             className="flex-1 overflow-x-auto scroll-smooth pb-0.5 [scrollbar-width:thin] [scrollbar-color:#ffff00_rgba(0,0,0,0.35)]"
             style={{ touchAction: 'pan-x' }}
           >
-            <div className="grid grid-flow-col auto-cols-[minmax(40px,calc((100%-3.375rem)/10))] sm:auto-cols-[calc((100%-5.625rem)/10)] gap-1.5 sm:gap-2.5 items-center py-0.5">
+            <div className="grid grid-flow-col auto-cols-[minmax(36px,calc((100%-3.375rem)/10))] [@media(min-height:580px)]:auto-cols-[calc((100%-5.625rem)/10)] gap-1.5 [@media(min-height:580px)]:gap-2.5 items-center py-0.5">
               {BOTTOM_NUMBERS.map((num) => {
                 const isSelected = selectedNum === num;
                 const isBeingDragged = dragGhost?.num === num;
@@ -1003,17 +1029,17 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
                           setSelectedNum(isSelected ? null : num);
                         }
                       }}
-                      className={`w-full h-10 sm:h-14 md:h-16 bg-[#ffff00] border-2 sm:border-[3px] ${
-                        isSelected ? 'border-red-600 ring-3 ring-white scale-105' : 'border-[#00a2ff]'
+                      className={`w-full h-8 [@media(min-height:390px)]:h-9 [@media(min-height:450px)]:h-10 [@media(min-height:580px)]:h-14 [@media(min-height:740px)]:h-16 bg-[#ffff00] border-2 [@media(min-height:580px)]:border-[3px] ${
+                        isSelected ? 'border-red-600 ring-2 [@media(min-height:580px)]:ring-3 ring-white scale-105' : 'border-[#00a2ff]'
                       } ${
                         isBeingDragged ? 'opacity-35 scale-95' : 'hover:scale-105'
-                      } rounded-lg sm:rounded-xl flex items-center justify-center cursor-grab active:cursor-grabbing shadow-lg select-none transition-transform`}
+                      } rounded-md [@media(min-height:450px)]:rounded-lg [@media(min-height:580px)]:rounded-xl flex items-center justify-center cursor-grab active:cursor-grabbing shadow-lg select-none transition-transform`}
                       style={{
                         boxShadow: '0 4px 10px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.6)',
                         touchAction: 'pan-x',
                       }}
                     >
-                      <span className="font-black text-xl sm:text-3xl md:text-4xl text-[#ff0000] leading-none pointer-events-none">
+                      <span className="font-black text-base [@media(min-height:390px)]:text-lg [@media(min-height:450px)]:text-xl [@media(min-height:580px)]:text-3xl [@media(min-height:740px)]:text-4xl text-[#ff0000] leading-none pointer-events-none">
                         {num}
                       </span>
                     </div>
@@ -1021,7 +1047,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
                     {/* RED UPWARD ARROW BELOW EACH BUTTON */}
                     <svg
                       viewBox="0 0 24 28"
-                      className="w-4 h-4 sm:w-6 sm:h-7 mt-0.5 pointer-events-none drop-shadow"
+                      className="w-3 h-3 [@media(min-height:450px)]:w-4 [@media(min-height:450px)]:h-4 [@media(min-height:580px)]:w-6 [@media(min-height:580px)]:h-7 mt-0.5 pointer-events-none drop-shadow"
                       aria-hidden="true"
                     >
                       <path d="M12 2 L21 13 H15.5 V27 H8.5 V13 H3 Z" fill="#ff0000" />
@@ -1038,24 +1064,24 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
             onClick={() => scrollTrayBy('right')}
             disabled={!canScrollRight}
             aria-label="Scroll right to 11-20"
-            className={`shrink-0 w-7 h-10 sm:w-9 sm:h-14 rounded-xl border-2 flex items-center justify-center shadow-md transition-all cursor-pointer ${
+            className={`shrink-0 w-6 h-8 [@media(min-height:390px)]:w-7 [@media(min-height:390px)]:h-9 [@media(min-height:450px)]:h-10 [@media(min-height:580px)]:w-9 [@media(min-height:580px)]:h-14 rounded-lg [@media(min-height:580px)]:rounded-xl border-2 flex items-center justify-center shadow-md transition-all cursor-pointer ${
               canScrollRight
                 ? 'bg-black/75 hover:bg-black/90 border-yellow-300 text-yellow-300 active:scale-90 animate-pulse'
                 : 'bg-black/25 border-white/15 text-white/30 cursor-default'
             }`}
           >
-            <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[3]" />
+            <ChevronRight className="w-4 h-4 [@media(min-height:580px)]:w-6 [@media(min-height:580px)]:h-6 stroke-[3]" />
           </button>
         </div>
 
         {/* HORIZONTAL YELLOW LINE UNDER THE ARROWS */}
-        <div className="w-full h-1 sm:h-1.5 bg-[#ffff00] rounded-full shadow-md mt-0.5" />
+        <div className="w-full h-[3px] [@media(min-height:580px)]:h-1.5 bg-[#ffff00] rounded-full shadow-md mt-0.5" />
       </div>
 
       {/* FIXED FLOATING DRAG GHOST (Never clipped by horizontal scroll tray!) */}
       {dragGhost && (
         <div
-          className="fixed pointer-events-none z-[9999] w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-[#ffff00] border-[3px] border-[#00a2ff] rounded-xl flex items-center justify-center shadow-2xl"
+          className="fixed pointer-events-none z-[9999] w-10 h-10 [@media(min-height:450px)]:w-12 [@media(min-height:450px)]:h-12 [@media(min-height:580px)]:w-16 [@media(min-height:580px)]:h-16 [@media(min-height:740px)]:w-20 [@media(min-height:740px)]:h-20 bg-[#ffff00] border-2 [@media(min-height:580px)]:border-[3px] border-[#00a2ff] rounded-lg [@media(min-height:580px)]:rounded-xl flex items-center justify-center shadow-2xl"
           style={{
             left: dragGhost.x,
             top: dragGhost.y,
@@ -1063,7 +1089,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
             boxShadow: '0 10px 25px rgba(0,0,0,0.45), inset 0 2px 4px rgba(255,255,255,0.65)',
           }}
         >
-          <span className="font-black text-2xl sm:text-4xl text-[#ff0000] leading-none">
+          <span className="font-black text-xl [@media(min-height:580px)]:text-4xl text-[#ff0000] leading-none">
             {dragGhost.num}
           </span>
         </div>
@@ -1072,35 +1098,35 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
       {/* LEVEL VICTORY MODAL */}
       <AnimatePresence>
         {showVictory && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 [@media(min-height:580px)]:p-4">
             <motion.div
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.8, opacity: 0 }}
-              className="bg-gradient-to-b from-emerald-800 via-blue-900 to-indigo-950 border-4 border-yellow-400 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl flex flex-col items-center"
+              className="bg-gradient-to-b from-emerald-800 via-blue-900 to-indigo-950 border-4 border-yellow-400 rounded-2xl [@media(min-height:580px)]:rounded-3xl p-4 [@media(min-height:580px)]:p-8 max-w-md w-full max-h-[92dvh] overflow-y-auto text-center shadow-2xl flex flex-col items-center"
             >
-              <div className="flex items-center gap-2 mb-2">
-                <PartyPopper className="w-10 h-10 text-yellow-300 animate-bounce" />
-                <Trophy className="w-12 h-12 text-yellow-400 drop-shadow-lg" />
-                <PartyPopper className="w-10 h-10 text-yellow-300 animate-bounce" />
+              <div className="flex items-center gap-2 mb-1.5 [@media(min-height:580px)]:mb-2">
+                <PartyPopper className="w-7 h-7 [@media(min-height:580px)]:w-10 [@media(min-height:580px)]:h-10 text-yellow-300 animate-bounce" />
+                <Trophy className="w-8 h-8 [@media(min-height:580px)]:w-12 [@media(min-height:580px)]:h-12 text-yellow-400 drop-shadow-lg" />
+                <PartyPopper className="w-7 h-7 [@media(min-height:580px)]:w-10 [@media(min-height:580px)]:h-10 text-yellow-300 animate-bounce" />
               </div>
-              <div className="px-4 py-1 rounded-full bg-yellow-400 text-red-950 font-black text-sm sm:text-base tracking-wider uppercase mb-2 shadow border-2 border-white">
+              <div className="px-3 [@media(min-height:580px)]:px-4 py-0.5 [@media(min-height:580px)]:py-1 rounded-full bg-yellow-400 text-red-950 font-black text-xs [@media(min-height:580px)]:text-base tracking-wider uppercase mb-1.5 [@media(min-height:580px)]:mb-2 shadow border-2 border-white">
                 🎉 CONGRATS! बधाई हो!
               </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-yellow-300 mb-1">
+              <h2 className="text-xl [@media(min-height:580px)]:text-3xl font-black text-yellow-300 mb-1">
                 बहुत बढ़िया! शाबाश!
               </h2>
-              <p className="text-xs sm:text-sm text-white/95 mb-4 font-bold">
+              <p className="text-xs [@media(min-height:580px)]:text-sm text-white/95 mb-3 [@media(min-height:580px)]:mb-4 font-bold">
                 आपने <strong className="text-yellow-300">{currentLevel.title}</strong> के सभी 9 प्रश्न बिल्कुल सही हल कर लिए हैं!
               </p>
 
-              <div className="flex items-center gap-3 w-full">
+              <div className="flex items-center gap-2.5 [@media(min-height:580px)]:gap-3 w-full">
                 <button
                   onClick={() => {
                     sounds.playPop(soundEnabled);
                     resetStage(operation, levelIndex);
                   }}
-                  className="flex-1 py-2 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 border border-white/40 text-white font-bold text-xs sm:text-sm shadow active:scale-95 cursor-pointer"
+                  className="flex-1 py-1.5 [@media(min-height:580px)]:py-2 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 border border-white/40 text-white font-bold text-xs [@media(min-height:580px)]:text-sm shadow active:scale-95 cursor-pointer"
                 >
                   दोबारा खेलें
                 </button>
@@ -1110,7 +1136,7 @@ export const MathAdditionStage: React.FC<MathAdditionStageProps> = ({
                     sounds.playVictory(soundEnabled);
                     resetStage(operation, (levelIndex + 1) % levels.length);
                   }}
-                  className="flex-1 py-2 px-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-red-950 font-black text-xs sm:text-sm shadow active:scale-95 border-2 border-white flex items-center justify-center gap-1 cursor-pointer"
+                  className="flex-1 py-1.5 [@media(min-height:580px)]:py-2 px-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-red-950 font-black text-xs [@media(min-height:580px)]:text-sm shadow active:scale-95 border-2 border-white flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-red-950" />
                   <span>अगला लेवल</span>
