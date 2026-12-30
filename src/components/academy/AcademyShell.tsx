@@ -28,6 +28,7 @@ import { CourseDetailView } from './CourseDetailView';
 import { LibraryView } from './LibraryView';
 import { DonateView } from './DonateView';
 import { ProfileView } from './ProfileView';
+import { PWAInstallButton, OfflineIndicator } from './PWAInstallButton';
 
 const AdminView = lazy(() =>
   import('./AdminView').then((m) => ({ default: m.AdminView }))
@@ -319,6 +320,7 @@ export const AcademyShell: React.FC = () => {
 
           {/* Right controls */}
           <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton variant="header" />
             <button
               type="button"
               onClick={() => navigate('kids-game')}
@@ -490,6 +492,7 @@ export const AcademyShell: React.FC = () => {
         onSelect={handleTabSelect}
         enrolledCount={enrollments.length}
       />
+      <OfflineIndicator />
     </div>
   );
 };
