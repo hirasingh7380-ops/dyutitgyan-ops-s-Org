@@ -79,6 +79,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onBack, onCoursesMutated }
   const [lessonTitle, setLessonTitle] = useState('');
   const [lessonType, setLessonType] = useState<LessonType>('video');
   const [lessonDuration, setLessonDuration] = useState('20');
+  const [lessonContentUrl, setLessonContentUrl] = useState('');
   const [lessonFree, setLessonFree] = useState(true);
   const [courseLessons, setCourseLessons] = useState<LessonItem[]>([]);
 
@@ -319,12 +320,15 @@ export const AdminView: React.FC<AdminViewProps> = ({ onBack, onCoursesMutated }
     e.preventDefault();
     if (!lessonCourseId) return;
     const id = sanitizeId(`les-${Date.now()}`);
+    const cleanUrl = clampText(lessonContentUrl, 500);
+    const hasSafeUrl = /^https?:\/\//i.test(cleanUrl);
     try {
       await setDoc(doc(db, 'courses', lessonCourseId, 'lessons', id), {
         id,
         courseId: lessonCourseId,
         title: clampText(lessonTitle, 140),
         type: lessonType,
+        ...(hasSafeUrl ? { contentUrl: cleanUrl } : {}),
         durationMinutes: Math.max(0, Math.min(600, Number(lessonDuration) || 10)),
         orderIndex: courseLessons.length + 1,
         isFreePreview: lessonFree,
@@ -332,6 +336,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onBack, onCoursesMutated }
         updatedAt: serverTimestamp(),
       });
       setLessonTitle('');
+      setLessonContentUrl('');
       await openLessonsManager(lessonCourseId);
       setMessage({ type: 'ok', text: 'Lesson added.' });
     } catch (err) {
@@ -566,6 +571,14 @@ export const AdminView: React.FC<AdminViewProps> = ({ onBack, onCoursesMutated }
                     Add
                   </button>
                 </form>
+                <input
+                  type="url"
+                  maxLength={500}
+                  value={lessonContentUrl}
+                  onChange={(e) => setLessonContentUrl(e.target.value)}
+                  placeholder="Optional YouTube or PDF link (https://...)"
+                  className="w-full px-3 py-2 rounded-xl bg-[#faf9fd] border border-plum-100 text-xs"
+                />
                 <div className="flex items-center gap-3 text-xs text-[#5b4f6e]">
                   <label className="inline-flex items-center gap-1">
                     Minutes:
@@ -623,10 +636,38 @@ export const AdminView: React.FC<AdminViewProps> = ({ onBack, onCoursesMutated }
                 <div key={d.id} className="py-3 flex items-center justify-between gap-3 text-sm">
                   <div className="min-w-0">
                     <div className="font-semibold text-[#1b1426] truncate">{d.donorName}</div>
-                    <div className="text-xs text-[#6c5f82] truncate">{d.note || 'Mission support'} · {d.status}</div>
+                    <div className="text-xs text-[#6c5f82] truncate">
+                      {d.note || 'Mission support'} · <span className={d.status === 'completed' ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-semibold'}>{d.status}</span>
+                    </div>
                   </div>
-                  <div className="font-display font-extrabold text-[#2d1b4e] shrink-0">
-                    ₹{d.amountInr.toLocaleString('en-IN')}
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="font-display font-extrabold text-[#2d1b4e]">
+                      ₹{d.amountInr.toLocaleString('en-IN')}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const nextStatus = d.status === 'completed' ? 'pledged' : 'completed';
+                        try {
+                          await updateDoc(doc(db, 'donations', d.id), {
+                            status: nextStatus,
+                            ...(d.note ? { note: d.note } : {}),
+                          });
+                          setDonationsList((prev) =>
+                            prev.map((row) => (row.id === d.id ? { ...row, status: nextStatus } : row))
+                          );
+                          setMessage({ type: 'ok', text: `Donation marked as ${nextStatus}.` });
+                        } catch (err) {
+                          handleFirestoreError(err, OperationType.UPDATE, `donations/${d.id}`, {
+                            rethrow: false,
+                          });
+                          setMessage({ type: 'err', text: 'Failed to update donation status.' });
+                        }
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-plum-50 hover:bg-plum-100 text-[#2d1b4e] text-[11px] font-bold cursor-pointer"
+                    >
+                      {d.status === 'completed' ? 'Mark Pledged' : 'Mark Completed'}
+                    </button>
                   </div>
                 </div>
               ))}

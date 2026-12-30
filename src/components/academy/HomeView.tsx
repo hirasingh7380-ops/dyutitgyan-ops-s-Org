@@ -212,6 +212,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </section>
       )}
 
+      {/* Empty Courses State when no courses are published */}
+      {courses.length === 0 && (
+        <section className="bg-white rounded-3xl border border-plum-100 shadow-card p-8 sm:p-10 text-center">
+          <h2 className="font-display text-lg sm:text-xl font-extrabold text-[#2d1b4e] mb-1.5">
+            No Courses Published Yet
+          </h2>
+          <p className="text-sm text-[#6c5f82] max-w-md mx-auto">
+            New batches will appear here once published. Meanwhile, play the free Kids Learning Game above!
+          </p>
+        </section>
+      )}
+
       {/* Popular Catalog */}
       {popular.length > 0 && (
         <section>

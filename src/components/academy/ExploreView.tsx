@@ -146,21 +146,25 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       {filtered.length === 0 ? (
         <div className="bg-white rounded-3xl border border-plum-100 p-10 text-center shadow-card">
           <h3 className="font-display font-bold text-lg text-[#2d1b4e] mb-1">
-            No matching courses
+            {courses.length === 0 ? 'No courses published yet' : 'No matching courses'}
           </h3>
           <p className="text-sm text-[#6c5f82] mb-4">
-            Try another keyword or switch back to all categories.
+            {courses.length === 0
+              ? 'Courses added by admins will appear here automatically.'
+              : 'Try another keyword or switch back to all categories.'}
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              onSearchChange('');
-              onSelectCategory('all');
-            }}
-            className="px-4 py-2 rounded-xl bg-plum-100 text-[#2d1b4e] text-xs font-bold hover:bg-plum-100/80 transition cursor-pointer"
-          >
-            Reset Filters
-          </button>
+          {courses.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                onSearchChange('');
+                onSelectCategory('all');
+              }}
+              className="px-4 py-2 rounded-xl bg-plum-100 text-[#2d1b4e] text-xs font-bold hover:bg-plum-100/80 transition cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">

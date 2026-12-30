@@ -92,8 +92,10 @@ function formatAuthError(error: unknown): string {
       return 'Network error. Please check your internet connection and try again.';
     case 'auth/popup-blocked':
       return 'Sign-in popup was blocked by your browser. Please allow popups and try again.';
-    case 'auth/unauthorized-domain':
-      return 'This domain is not authorized in Firebase Authentication settings.';
+    case 'auth/unauthorized-domain': {
+      const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+      return `Domain "${host}" is not authorized in Firebase Authentication. Add it in Firebase Console → Authentication → Settings → Authorized domains.`;
+    }
     default:
       if (message.includes('popup-closed-by-user')) return '';
       return message.replace(/^Firebase:\s*/i, '') || 'Authentication failed. Please try again.';

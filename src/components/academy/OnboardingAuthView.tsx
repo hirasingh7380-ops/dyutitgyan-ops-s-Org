@@ -4,6 +4,7 @@ import {
   Gamepad2,
   Sparkles,
   ArrowRight,
+  ArrowLeft,
   AlertCircle,
   Loader2,
   Mail,
@@ -18,6 +19,7 @@ import { HERO_BANNER_IMAGE } from '../../data/academyData';
 import { useAuth } from '../../context/AuthContext';
 
 interface OnboardingAuthViewProps {
+  initialStep?: 'welcome' | 'auth';
   onContinueAsGuest: () => void;
   onLaunchGame: () => void;
   onSignedIn: () => void;
@@ -28,25 +30,26 @@ type AuthMode = 'login' | 'signup' | 'reset';
 const SLIDES = [
   {
     id: 'learn',
-    title: 'Master Navodaya, English & Computers',
-    body: 'Structured lessons designed by dedicated educators for school toppers, foundation learners, and career starters.',
+    title: 'Welcome to Dyudit Gyan Academy',
+    body: 'Learn Navodaya (JNVST), English Speaking, Computer Courses, and Moral Stories with clear step-by-step guidance.',
     Icon: GraduationCap,
   },
   {
     id: 'play',
     title: 'Play & Learn — Kids Game Built In',
-    body: 'Hindi Swar/Vyanjan pictures, English A–Z phonics, Math tables & addition, and drawing canvas with teacher voice.',
+    body: 'Interactive Hindi Swar/Vyanjan pictures, English A–Z phonics, Math tables & addition, and drawing canvas with teacher voice.',
     Icon: Gamepad2,
   },
   {
     id: 'grow',
-    title: 'Track Every Lesson in Your Library',
-    body: 'Sign in or create an account to save enrolled courses, lesson completion progress, reviews, and support free education.',
+    title: 'Start Your Learning Journey',
+    body: 'Log in or create your free account in seconds to track courses, lessons, progress, and support free education.',
     Icon: Sparkles,
   },
 ];
 
 export const OnboardingAuthView: React.FC<OnboardingAuthViewProps> = ({
+  initialStep = 'welcome',
   onContinueAsGuest,
   onLaunchGame,
   onSignedIn,
@@ -61,6 +64,7 @@ export const OnboardingAuthView: React.FC<OnboardingAuthViewProps> = ({
     clearAuthError,
   } = useAuth();
 
+  const [step, setStep] = useState<'welcome' | 'auth'>(initialStep);
   const [slideIdx, setSlideIdx] = useState(0);
   const [bannerError, setBannerError] = useState(false);
 
@@ -75,6 +79,21 @@ export const OnboardingAuthView: React.FC<OnboardingAuthViewProps> = ({
 
   const slide = SLIDES[slideIdx];
   const SlideIcon = slide.Icon;
+
+  const handleNextSlide = () => {
+    if (slideIdx < SLIDES.length - 1) {
+      setSlideIdx((prev) => prev + 1);
+    } else {
+      // After 3rd Next tap -> immediately open Log In / Sign Up screen
+      setStep('auth');
+    }
+  };
+
+  const handlePrevSlide = () => {
+    if (slideIdx > 0) {
+      setSlideIdx((prev) => prev - 1);
+    }
+  };
 
   const switchMode = (nextMode: AuthMode) => {
     setMode(nextMode);
@@ -115,7 +134,6 @@ export const OnboardingAuthView: React.FC<OnboardingAuthViewProps> = ({
       return;
     }
 
-    // Sign Up validation
     if (fullName.trim().length < 2) {
       setLocalError('Please enter your full name.');
       return;
@@ -144,17 +162,92 @@ export const OnboardingAuthView: React.FC<OnboardingAuthViewProps> = ({
 
   const activeError = localError || authError;
 
+  // Phase 1: Full-screen 3-step Welcome Screen (3x Next -> Log In / Sign Up)
+  if (step === 'welcome') {
+    return (
+      <div className="relative min-h-[100dvh] w-full bg-gradient-hero text-white flex flex-col justify-between p-6 sm:p-10 overflow-hidden">
+        {!bannerError && (
+          <img
+            src={HERO_BANNER_IMAGE}
+            alt="Dyudit Gyan Academy welcome scene"
+            referrerPolicy="no-referrer"
+            onError={() => setBannerError(true)}
+            className="absolute inset-0 w-full h-full object-cover opacity-30 mix-blend-luminosity pointer-events-none"
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#1b0f30] via-[#2d1b4e]/75 to-[#2d1b4e]/55 pointer-events-none" />
+
+        <div className="relative z-10 max-w-4xl w-full mx-auto flex items-center justify-between">
+          <BrandMark size="md" light showSubtext />
+          <span className="text-xs font-bold text-purple-200/90 tabular-nums">
+            {slideIdx + 1} / {SLIDES.length}
+          </span>
+        </div>
+
+        <div className="relative z-10 max-w-xl w-full mx-auto text-center py-10 flex flex-col items-center">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-gradient-gold text-[#2d1b4e] flex items-center justify-center mb-7 shadow-xl">
+            <SlideIcon className="w-8 h-8 sm:w-10 sm:h-10" strokeWidth={2.2} />
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.12] mb-4">
+            {slide.title}
+          </h1>
+          <p className="text-sm sm:text-base text-purple-100/90 leading-relaxed max-w-md">
+            {slide.body}
+          </p>
+        </div>
+
+        <div className="relative z-10 max-w-md w-full mx-auto space-y-5">
+          <div className="flex items-center justify-center gap-2">
+            {SLIDES.map((s, idx) => (
+              <button
+                key={s.id}
+                type="button"
+                aria-label={`Welcome slide ${idx + 1}`}
+                onClick={() => setSlideIdx(idx)}
+                className={`h-2 rounded-full transition-all cursor-pointer ${
+                  idx === slideIdx ? 'w-9 bg-amber-400' : 'w-2.5 bg-white/30 hover:bg-white/50'
+                }`}
+              />
+            ))}
+          </div>
+
+          <div className="flex items-center gap-3">
+            {slideIdx > 0 && (
+              <button
+                type="button"
+                onClick={handlePrevSlide}
+                className="px-4 py-3.5 rounded-2xl bg-white/12 hover:bg-white/20 border border-white/20 text-white text-sm font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleNextSlide}
+              className="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-gold text-[#2d1b4e] font-display font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow-xl hover:brightness-105 active:scale-[0.99] transition cursor-pointer"
+            >
+              <span>{slideIdx === SLIDES.length - 1 ? 'Next — Log In / Sign Up' : 'Next'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Phase 2: Log In / Sign Up Screen
   return (
     <div className="min-h-[100dvh] w-full bg-gradient-hero text-white flex flex-col lg:flex-row">
-      {/* Visual Side */}
-      <div className="relative lg:w-[50%] min-h-[30vh] lg:min-h-[100dvh] flex flex-col justify-between p-6 sm:p-10 overflow-hidden">
+      {/* Compact Brand Side */}
+      <div className="relative lg:w-[46%] min-h-[22vh] lg:min-h-[100dvh] flex flex-col justify-between p-6 sm:p-10 overflow-hidden">
         {!bannerError && (
           <img
             src={HERO_BANNER_IMAGE}
             alt="Dyudit Gyan Academy learning scene"
             referrerPolicy="no-referrer"
             onError={() => setBannerError(true)}
-            className="absolute inset-0 w-full h-full object-cover opacity-35 mix-blend-luminosity"
+            className="absolute inset-0 w-full h-full object-cover opacity-30 mix-blend-luminosity"
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#1b0f30] via-[#2d1b4e]/65 to-[#2d1b4e]/50" />
@@ -167,41 +260,17 @@ export const OnboardingAuthView: React.FC<OnboardingAuthViewProps> = ({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/12 hover:bg-white/20 border border-white/20 text-xs font-semibold text-amber-200 transition cursor-pointer"
           >
             <Gamepad2 className="w-3.5 h-3.5" />
-            Quick Play Game
+            Kids Game
           </button>
         </div>
 
-        <div className="relative z-10 max-w-lg mt-8 lg:mt-0">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-gold text-[#2d1b4e] flex items-center justify-center mb-4 shadow-lg">
-            <SlideIcon className="w-5 h-5" strokeWidth={2.2} />
-          </div>
-          <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-[1.15] mb-3">
-            {slide.title}
+        <div className="relative z-10 max-w-md mt-6 lg:mt-0 hidden lg:block">
+          <h1 className="font-display text-4xl font-extrabold tracking-tight leading-tight mb-3">
+            Learn, Play & Succeed Together
           </h1>
-          <p className="text-sm text-purple-100/90 leading-relaxed mb-5">
-            {slide.body}
+          <p className="text-sm text-purple-100/90 leading-relaxed">
+            Access your enrolled courses, track lessons, and enjoy our interactive Kids Learning Game anytime.
           </p>
-
-          <div className="flex items-center gap-2">
-            {SLIDES.map((s, idx) => (
-              <button
-                key={s.id}
-                type="button"
-                aria-label={`Slide ${idx + 1}`}
-                onClick={() => setSlideIdx(idx)}
-                className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                  idx === slideIdx ? 'w-8 bg-amber-400' : 'w-2.5 bg-white/30 hover:bg-white/50'
-                }`}
-              />
-            ))}
-            <button
-              type="button"
-              onClick={() => setSlideIdx((prev) => (prev + 1) % SLIDES.length)}
-              className="ml-3 text-xs font-semibold text-amber-300 hover:text-amber-200 inline-flex items-center gap-1 cursor-pointer"
-            >
-              Next <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
         </div>
       </div>
 
@@ -211,16 +280,16 @@ export const OnboardingAuthView: React.FC<OnboardingAuthViewProps> = ({
           <div className="mb-5">
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#2d1b4e]">
               {mode === 'login'
-                ? 'Welcome Back'
+                ? 'Log In to Continue'
                 : mode === 'signup'
                   ? 'Create Your Account'
                   : 'Reset Password'}
             </h2>
             <p className="text-sm text-[#5b4f6e] mt-1">
               {mode === 'login'
-                ? 'Log in to access your enrolled courses and progress.'
+                ? 'Enter your email or continue with Google.'
                 : mode === 'signup'
-                  ? 'Join Dyudit Gyan Academy and start learning today.'
+                  ? 'Sign up free to join Dyudit Gyan Academy.'
                   : 'Enter your registered email to get a password reset link.'}
             </p>
           </div>
@@ -267,7 +336,6 @@ export const OnboardingAuthView: React.FC<OnboardingAuthViewProps> = ({
             </div>
           )}
 
-          {/* Email / Password Form */}
           <form onSubmit={handleEmailSubmit} className="space-y-3.5 mb-4">
             {mode === 'signup' && (
               <div>
@@ -393,7 +461,6 @@ export const OnboardingAuthView: React.FC<OnboardingAuthViewProps> = ({
             )}
           </form>
 
-          {/* Divider */}
           <div className="relative my-4 flex items-center justify-center">
             <div className="border-t border-plum-200/70 w-full" />
             <span className="bg-[#f8f6fc] px-3 text-[11px] font-semibold uppercase tracking-wider text-[#7c7091] absolute">
@@ -421,12 +488,21 @@ export const OnboardingAuthView: React.FC<OnboardingAuthViewProps> = ({
             onClick={onContinueAsGuest}
             className="w-full py-2.5 px-4 rounded-xl bg-plum-100/70 hover:bg-plum-100 text-[#2d1b4e] font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
           >
-            Browse Courses as Guest
+            Continue as Guest
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
 
           <div className="mt-5 pt-4 border-t border-plum-100 flex items-center justify-between text-xs text-[#6c5f82]">
-            <span>Hindi · English · Math · JNVST</span>
+            <button
+              type="button"
+              onClick={() => {
+                setSlideIdx(0);
+                setStep('welcome');
+              }}
+              className="font-semibold text-[#6b43b0] hover:text-[#2d1b4e] cursor-pointer"
+            >
+              ← View Welcome
+            </button>
             <button
               type="button"
               onClick={onLaunchGame}

@@ -16,7 +16,6 @@ import {
   CategorySlug,
   CourseItem,
   EnrollmentItem,
-  SEED_COURSES,
 } from '../../data/academyData';
 import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
@@ -52,10 +51,11 @@ export const AcademyShell: React.FC = () => {
   const { user, profile, isAuthReady, isAdmin } = useAuth();
   const [view, setView] = useState<ShellView>('home');
   const [previousView, setPreviousView] = useState<ShellView>('home');
+  const [authInitialStep, setAuthInitialStep] = useState<'welcome' | 'auth'>('welcome');
+  const [didInitRoute, setDidInitRoute] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
 
   const [dbCourses, setDbCourses] = useState<CourseItem[]>([]);
-  const [coursesLoaded, setCoursesLoaded] = useState(false);
   const [enrollments, setEnrollments] = useState<EnrollmentItem[]>([]);
 
   const [selectedCategory, setSelectedCategory] = useState<CategorySlug | 'all'>('all');
@@ -79,8 +79,6 @@ export const AcademyShell: React.FC = () => {
     } catch (err) {
       handleFirestoreError(err, OperationType.LIST, 'courses', { rethrow: false });
       setDbCourses([]);
-    } finally {
-      setCoursesLoaded(true);
     }
   }, []);
 
@@ -134,11 +132,20 @@ export const AcademyShell: React.FC = () => {
     }
   }, [isAuthReady, user, loadEnrollments]);
 
-  // If Firestore has no courses seeded yet, show bundled catalog preview cleanly (no auto-seeding write!)
+  useEffect(() => {
+    if (!isAuthReady || didInitRoute) return;
+    setDidInitRoute(true);
+    if (!user) {
+      setAuthInitialStep('welcome');
+      setView('onboarding');
+    } else {
+      setView('home');
+    }
+  }, [isAuthReady, didInitRoute, user]);
+
+  // Show only real courses published in Firestore (zero hardcoded preview courses on screen)
   const dbCourseIds = useMemo(() => new Set(dbCourses.map((c) => c.id)), [dbCourses]);
-  const courses = useMemo(() => {
-    return dbCourses.length > 0 ? dbCourses : SEED_COURSES;
-  }, [dbCourses]);
+  const courses = dbCourses;
 
   const enrolledIds = useMemo(
     () => new Set(enrollments.map((e) => e.courseId)),
@@ -239,10 +246,11 @@ export const AcademyShell: React.FC = () => {
     );
   }
 
-  // Onboarding + Google Sign-In screen
+  // Welcome (3x Next) + Log In / Sign Up screen
   if (view === 'onboarding') {
     return (
       <OnboardingAuthView
+        initialStep={authInitialStep}
         onContinueAsGuest={() => setView('home')}
         onLaunchGame={() => navigate('kids-game')}
         onSignedIn={() => setView('home')}
@@ -354,7 +362,10 @@ export const AcademyShell: React.FC = () => {
             ) : (
               <button
                 type="button"
-                onClick={() => navigate('onboarding')}
+                onClick={() => {
+                  setAuthInitialStep('auth');
+                  navigate('onboarding');
+                }}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2d1b4e] text-white text-xs font-bold hover:opacity-95 transition cursor-pointer"
               >
                 <LogIn className="w-3.5 h-3.5" />
@@ -367,20 +378,6 @@ export const AcademyShell: React.FC = () => {
 
       {/* Main Content Container */}
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-24 md:pb-12">
-        {coursesLoaded && dbCourses.length === 0 && isAdmin && view === 'home' && (
-          <div className="mb-5 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-900">
-            <span>
-              Preview catalog is showing locally. Publish starter courses to Firestore from the Admin Panel to enable cloud enrollments and reviews.
-            </span>
-            <button
-              type="button"
-              onClick={() => navigate('admin')}
-              className="px-3 py-1.5 rounded-lg bg-amber-400 text-[#2d1b4e] font-bold hover:bg-amber-300 cursor-pointer shrink-0"
-            >
-              Open Admin Panel
-            </button>
-          </div>
-        )}
 
         {view === 'home' && (
           <HomeView
@@ -427,7 +424,10 @@ export const AcademyShell: React.FC = () => {
             }
             onLaunchGame={() => navigate('kids-game')}
             onEnrollmentChanged={handleEnrollmentChanged}
-            onRequireSignIn={() => navigate('onboarding')}
+            onRequireSignIn={() => {
+              setAuthInitialStep('auth');
+              navigate('onboarding');
+            }}
           />
         )}
 
@@ -435,7 +435,10 @@ export const AcademyShell: React.FC = () => {
           <LibraryView
             isSignedIn={Boolean(user)}
             enrollments={enrollments}
-            onSignIn={() => navigate('onboarding')}
+            onSignIn={() => {
+              setAuthInitialStep('auth');
+              navigate('onboarding');
+            }}
             onExplore={() => {
               setSelectedCategory('all');
               navigate('explore');
@@ -448,7 +451,10 @@ export const AcademyShell: React.FC = () => {
         {view === 'donate' && (
           <DonateView
             onBack={() => navigate('home')}
-            onRequireSignIn={() => navigate('onboarding')}
+            onRequireSignIn={() => {
+              setAuthInitialStep('auth');
+              navigate('onboarding');
+            }}
           />
         )}
 
@@ -458,7 +464,10 @@ export const AcademyShell: React.FC = () => {
             onOpenAdmin={() => navigate('admin')}
             onOpenDonate={() => navigate('donate')}
             onLaunchGame={() => navigate('kids-game')}
-            onRequireSignIn={() => navigate('onboarding')}
+            onRequireSignIn={() => {
+              setAuthInitialStep('auth');
+              navigate('onboarding');
+            }}
           />
         )}
 

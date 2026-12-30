@@ -14,6 +14,8 @@ import {
   Lock,
   Loader2,
   Send,
+  ExternalLink,
+  X,
 } from 'lucide-react';
 import {
   collection,
@@ -62,6 +64,36 @@ const LESSON_ICON: Record<LessonItem['type'], React.ComponentType<{ className?: 
   quiz: HelpCircle,
 };
 
+function getSafeExternalUrl(raw?: string): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return null;
+}
+
+function getYouTubeEmbedUrl(raw?: string): string | null {
+  const safe = getSafeExternalUrl(raw);
+  if (!safe) return null;
+  try {
+    const u = new URL(safe);
+    if (u.hostname.includes('youtu.be')) {
+      const id = u.pathname.replace('/', '').trim();
+      return /^[a-zA-Z0-9_-]{11}$/.test(id) ? `https://www.youtube.com/embed/${id}` : null;
+    }
+    if (u.hostname.includes('youtube.com')) {
+      const v = u.searchParams.get('v');
+      if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) {
+        return `https://www.youtube.com/embed/${v}`;
+      }
+      const embedMatch = u.pathname.match(/\/embed\/([a-zA-Z0-9_-]{11})/);
+      if (embedMatch) return `https://www.youtube.com/embed/${embedMatch[1]}`;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
   course,
   isPersistedInDb,
@@ -79,6 +111,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
   const [enrolling, setEnrolling] = useState(false);
   const [togglingLessonId, setTogglingLessonId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [activeLesson, setActiveLesson] = useState<LessonItem | null>(null);
 
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
@@ -269,15 +302,8 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
       setNotice({ type: 'err', text: 'Enroll in this course to unlock all lessons.' });
       return;
     }
-    setNotice({
-      type: 'ok',
-      text:
-        lesson.type === 'video'
-          ? `Ready to study "${lesson.title}". Mark it complete once finished.`
-          : lesson.type === 'pdf'
-            ? `Study notes for "${lesson.title}" unlocked.`
-            : `Practice quiz "${lesson.title}" opened — mark complete when done.`,
-    });
+    setNotice(null);
+    setActiveLesson(lesson);
   };
 
   const handleSubmitReview = async (e: React.FormEvent) => {
@@ -480,6 +506,87 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
         >
           {notice.text}
         </div>
+      )}
+
+      {activeLesson && (
+        <section className="bg-white rounded-3xl border border-plum-200 shadow-card p-5 sm:p-6 space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#6b43b0] capitalize">
+                {activeLesson.type} Lesson · {activeLesson.durationMinutes} min
+              </div>
+              <h2 className="font-display text-lg font-extrabold text-[#2d1b4e] mt-0.5">
+                {activeLesson.title}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveLesson(null)}
+              aria-label="Close lesson viewer"
+              className="p-2 rounded-xl bg-plum-50 text-[#4c2e82] hover:bg-plum-100 cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {(() => {
+            const embedUrl = getYouTubeEmbedUrl(activeLesson.contentUrl);
+            const safeLink = getSafeExternalUrl(activeLesson.contentUrl);
+            if (embedUrl) {
+              return (
+                <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900">
+                  <iframe
+                    src={embedUrl}
+                    title={activeLesson.title}
+                    className="w-full h-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              );
+            }
+            return (
+              <div className="rounded-2xl bg-plum-50/70 border border-plum-100 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p className="text-sm text-[#4b3e61] leading-relaxed">
+                  {safeLink
+                    ? 'Open the attached study resource below, then mark this lesson complete when you finish.'
+                    : activeLesson.type === 'quiz'
+                      ? 'Practice this topic thoroughly and mark this quiz lesson complete once finished.'
+                      : 'Review this lesson with your teacher or notes, then mark it complete when ready.'}
+                </p>
+                {safeLink && (
+                  <a
+                    href={safeLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#2d1b4e] text-white text-xs font-bold hover:opacity-95 shrink-0"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    Open Resource
+                  </a>
+                )}
+              </div>
+            );
+          })()}
+
+          {enrollment && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                disabled={togglingLessonId === activeLesson.id}
+                onClick={() => void handleToggleLessonComplete(activeLesson)}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  completedIds.includes(activeLesson.id)
+                    ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                    : 'bg-gradient-brand text-white'
+                }`}
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                {completedIds.includes(activeLesson.id) ? 'Completed' : 'Mark as Complete'}
+              </button>
+            </div>
+          )}
+        </section>
       )}
 
       {/* Lessons Curriculum */}
