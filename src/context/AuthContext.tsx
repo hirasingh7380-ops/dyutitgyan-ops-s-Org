@@ -3,6 +3,10 @@ import {
   User,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
   signOut,
   updateProfile as updateFirebaseProfile,
 } from 'firebase/auth';
@@ -47,11 +51,54 @@ interface AuthContextValue {
   authError: string | null;
   clearAuthError: () => void;
   signInWithGoogle: () => Promise<User | null>;
+  signInWithEmail: (email: string, password: string) => Promise<User | null>;
+  signUpWithEmail: (
+    name: string,
+    email: string,
+    password: string
+  ) => Promise<{ user: User; verificationSent: boolean } | null>;
+  sendPasswordReset: (email: string) => Promise<boolean>;
+  resendVerificationEmail: () => Promise<boolean>;
+  refreshEmailVerification: () => Promise<boolean>;
   signOutUser: () => Promise<void>;
   updateUserProfile: (updates: { displayName: string; phone: string }) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+function formatAuthError(error: unknown): string {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code)
+      : '';
+  const message = error instanceof Error ? error.message : String(error ?? '');
+
+  switch (code) {
+    case 'auth/operation-not-allowed':
+      return 'Email/Password sign-in is not enabled in Firebase Console yet. Enable it under Authentication → Sign-in method, or use Continue with Google.';
+    case 'auth/email-already-in-use':
+      return 'An account with this email already exists. Please switch to Log In instead.';
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Incorrect email or password. Please check your details and try again.';
+    case 'auth/weak-password':
+      return 'Password is too weak. Please use at least 6 characters.';
+    case 'auth/invalid-email':
+      return 'Please enter a valid email address.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Please wait a few minutes and try again.';
+    case 'auth/network-request-failed':
+      return 'Network error. Please check your internet connection and try again.';
+    case 'auth/popup-blocked':
+      return 'Sign-in popup was blocked by your browser. Please allow popups and try again.';
+    case 'auth/unauthorized-domain':
+      return 'This domain is not authorized in Firebase Authentication settings.';
+    default:
+      if (message.includes('popup-closed-by-user')) return '';
+      return message.replace(/^Firebase:\s*/i, '') || 'Authentication failed. Please try again.';
+  }
+}
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -71,7 +118,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // Check /admins/{uid} marker only if not already email admin
     let markerAdmin = false;
-    if (!isEmailAdmin) {
+    if (!isEmailAdmin && firebaseUser.emailVerified) {
       try {
         const adminSnap = await getDoc(doc(db, 'admins', uid));
         markerAdmin = adminSnap.exists();
@@ -81,7 +128,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     setIsAdmin(isEmailAdmin || markerAdmin);
 
-    const fallbackName = clampText(firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Learner', 80);
+    const fallbackName = clampText(
+      firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Learner',
+      80
+    );
     const email = clampText(firebaseUser.email || '', 160);
     const photoURL = firebaseUser.photoURL ? clampText(firebaseUser.photoURL, 500) : undefined;
 
@@ -139,7 +189,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
       }
     } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, `users/${uid}/private/info`, { rethrow: false });
+      handleFirestoreError(error, OperationType.WRITE, `users/${uid}/private/info`, {
+        rethrow: false,
+      });
     }
 
     setProfile({
@@ -173,15 +225,136 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const credential = await signInWithPopup(auth, googleProvider);
       return credential.user;
     } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Sign-in failed.';
-      if (!msg.includes('popup-closed-by-user')) {
-        setAuthError(msg.replace(/^Firebase:\s*/i, ''));
-      }
+      const friendly = formatAuthError(error);
+      if (friendly) setAuthError(friendly);
       return null;
     } finally {
       setIsSigningIn(false);
     }
   }, []);
+
+  const signInWithEmail = useCallback(
+    async (email: string, password: string): Promise<User | null> => {
+      setAuthError(null);
+      setIsSigningIn(true);
+      try {
+        const cleanEmail = email.trim();
+        const credential = await signInWithEmailAndPassword(auth, cleanEmail, password);
+        return credential.user;
+      } catch (error) {
+        const friendly = formatAuthError(error);
+        if (friendly) setAuthError(friendly);
+        return null;
+      } finally {
+        setIsSigningIn(false);
+      }
+    },
+    []
+  );
+
+  const signUpWithEmail = useCallback(
+    async (
+      name: string,
+      email: string,
+      password: string
+    ): Promise<{ user: User; verificationSent: boolean } | null> => {
+      setAuthError(null);
+      setIsSigningIn(true);
+      try {
+        const cleanName = clampText(name, 80);
+        const cleanEmail = email.trim();
+        if (cleanName.length < 2) {
+          setAuthError('Please enter your full name (at least 2 characters).');
+          return null;
+        }
+        if (password.length < 6) {
+          setAuthError('Password must be at least 6 characters long.');
+          return null;
+        }
+
+        const credential = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+        try {
+          await updateFirebaseProfile(credential.user, { displayName: cleanName });
+        } catch {
+          // Non-fatal if profile name update fails
+        }
+
+        let verificationSent = false;
+        try {
+          await sendEmailVerification(credential.user);
+          verificationSent = true;
+        } catch {
+          verificationSent = false;
+        }
+
+        setProfile({
+          uid: credential.user.uid,
+          displayName: cleanName,
+          email: cleanEmail,
+          phone: '',
+        });
+
+        return { user: credential.user, verificationSent };
+      } catch (error) {
+        const friendly = formatAuthError(error);
+        if (friendly) setAuthError(friendly);
+        return null;
+      } finally {
+        setIsSigningIn(false);
+      }
+    },
+    []
+  );
+
+  const sendPasswordReset = useCallback(async (email: string): Promise<boolean> => {
+    setAuthError(null);
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setAuthError('Please enter your email address to receive a password reset link.');
+      return false;
+    }
+    setIsSigningIn(true);
+    try {
+      await sendPasswordResetEmail(auth, cleanEmail);
+      return true;
+    } catch (error) {
+      const friendly = formatAuthError(error);
+      if (friendly) setAuthError(friendly);
+      return false;
+    } finally {
+      setIsSigningIn(false);
+    }
+  }, []);
+
+  const resendVerificationEmail = useCallback(async (): Promise<boolean> => {
+    if (!auth.currentUser) return false;
+    setAuthError(null);
+    try {
+      await sendEmailVerification(auth.currentUser);
+      return true;
+    } catch (error) {
+      const friendly = formatAuthError(error);
+      if (friendly) setAuthError(friendly);
+      return false;
+    }
+  }, []);
+
+  const refreshEmailVerification = useCallback(async (): Promise<boolean> => {
+    if (!auth.currentUser) return false;
+    try {
+      await auth.currentUser.reload();
+      await auth.currentUser.getIdToken(true);
+      const updated = auth.currentUser;
+      setUser(updated);
+      if (updated.emailVerified) {
+        await syncUserRecords(updated);
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  }, [syncUserRecords]);
 
   const signOutUser = useCallback(async () => {
     setAuthError(null);
@@ -194,6 +367,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const cleanName = clampText(updates.displayName, 80);
       const cleanPhone = clampText(updates.phone, 20);
       if (cleanName.length < 1) throw new Error('Name cannot be empty.');
+
+      if (!user.emailVerified) {
+        throw new Error('Please verify your email address first to save profile changes.');
+      }
 
       const uid = user.uid;
       try {
@@ -261,6 +438,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         authError,
         clearAuthError,
         signInWithGoogle,
+        signInWithEmail,
+        signUpWithEmail,
+        sendPasswordReset,
+        resendVerificationEmail,
+        refreshEmailVerification,
         signOutUser,
         updateUserProfile,
       }}

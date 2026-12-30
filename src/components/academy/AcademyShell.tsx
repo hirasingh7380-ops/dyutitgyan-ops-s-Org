@@ -358,7 +358,7 @@ export const AcademyShell: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2d1b4e] text-white text-xs font-bold hover:opacity-95 transition cursor-pointer"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>Sign In</span>
+                <span>Log In</span>
               </button>
             )}
           </div>

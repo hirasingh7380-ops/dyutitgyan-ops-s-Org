@@ -8,6 +8,8 @@ import {
   Save,
   Loader2,
   CheckCircle2,
+  MailCheck,
+  RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -26,11 +28,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onLaunchGame,
   onRequireSignIn,
 }) => {
-  const { user, profile, isAdmin, signOutUser, updateUserProfile } = useAuth();
+  const {
+    user,
+    profile,
+    isAdmin,
+    signOutUser,
+    updateUserProfile,
+    resendVerificationEmail,
+    refreshEmailVerification,
+  } = useAuth();
   const [name, setName] = useState(profile?.displayName || '');
   const [phone, setPhone] = useState(profile?.phone || '');
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [verifyMsg, setVerifyMsg] = useState<string | null>(null);
+  const [verifying, setVerifying] = useState(false);
 
   useEffect(() => {
     setName(profile?.displayName || '');
@@ -47,14 +59,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           Learner Profile
         </h1>
         <p className="text-sm text-[#5b4f6e] leading-relaxed mb-6">
-          Sign in with Google to save your courses, progress, phone number, and donation history.
+          Log in or create an account to save your courses, progress, phone number, and donation history.
         </p>
         <button
           type="button"
           onClick={onRequireSignIn}
           className="px-6 py-3 rounded-xl bg-gradient-brand text-white text-sm font-bold hover:opacity-95 cursor-pointer"
         >
-          Sign In with Google
+          Log In / Sign Up
         </button>
       </div>
     );
@@ -111,6 +123,63 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           Sign Out
         </button>
       </div>
+
+      {/* Email Verification Reminder for Email/Password accounts */}
+      {!user.emailVerified && (
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <MailCheck className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+            <div>
+              <h2 className="font-display font-bold text-sm text-amber-900">
+                Verify your email address
+              </h2>
+              <p className="text-xs text-amber-800/90 mt-0.5 leading-relaxed">
+                Click the verification link sent to <strong>{user.email}</strong> to unlock course enrollments, reviews, donations, and profile saving.
+              </p>
+              {verifyMsg && (
+                <p className="text-xs font-semibold text-[#2d1b4e] mt-1.5">{verifyMsg}</p>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              disabled={verifying}
+              onClick={async () => {
+                setVerifying(true);
+                const sent = await resendVerificationEmail();
+                setVerifyMsg(
+                  sent
+                    ? 'Verification email sent again! Check your inbox.'
+                    : 'Could not send email right now. Try again shortly.'
+                );
+                setVerifying(false);
+              }}
+              className="px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-bold hover:bg-amber-100 cursor-pointer disabled:opacity-60"
+            >
+              Resend Email
+            </button>
+            <button
+              type="button"
+              disabled={verifying}
+              onClick={async () => {
+                setVerifying(true);
+                const ok = await refreshEmailVerification();
+                setVerifyMsg(
+                  ok
+                    ? 'Email verified! Your account is now fully active.'
+                    : 'Still not verified yet. Open the link in your inbox first.'
+                );
+                setVerifying(false);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2d1b4e] text-white text-xs font-bold hover:opacity-95 cursor-pointer disabled:opacity-60"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Refresh
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Quick Actions */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
