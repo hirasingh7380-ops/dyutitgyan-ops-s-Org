@@ -3,6 +3,9 @@ import {
   User,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithCredential,
+  getRedirectResult,
+  GoogleAuthProvider,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendEmailVerification,
@@ -51,6 +54,7 @@ interface AuthContextValue {
   authError: string | null;
   clearAuthError: () => void;
   signInWithGoogle: () => Promise<User | null>;
+  signInWithGoogleIdToken: (idToken: string) => Promise<User | null>;
   signInWithEmail: (email: string, password: string) => Promise<User | null>;
   signUpWithEmail: (
     name: string,
@@ -96,7 +100,12 @@ function formatAuthError(error: unknown): string {
       const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
       return `Domain "${host}" is not authorized in Firebase Authentication. Add it in Firebase Console → Authentication → Settings → Authorized domains.`;
     }
+    case 'auth/missing-initial-state':
+      return 'Android browser blocked popup storage for Google Login. Please try the Email/Password option or open the app directly in Chrome (not in-app browser).';
     default:
+      if (message.toLowerCase().includes('missing initial state')) {
+        return 'Android browser blocked popup storage for Google Login. Please try the Email/Password option or open the app directly in Chrome (not in-app browser).';
+      }
       if (message.includes('popup-closed-by-user')) return '';
       return message.replace(/^Firebase:\s*/i, '') || 'Authentication failed. Please try again.';
   }
@@ -207,6 +216,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     void testConnection();
+    // Safely recover any pending mobile redirect login if a browser ever used redirect
+    getRedirectResult(auth).catch((error) => {
+      const friendly = formatAuthError(error);
+      if (friendly) setAuthError(friendly);
+    });
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
       if (firebaseUser) {
@@ -226,6 +240,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const credential = await signInWithPopup(auth, googleProvider);
       return credential.user;
+    } catch (error) {
+      const friendly = formatAuthError(error);
+      if (friendly) setAuthError(friendly);
+      return null;
+    } finally {
+      setIsSigningIn(false);
+    }
+  }, []);
+
+  const signInWithGoogleIdToken = useCallback(async (idToken: string): Promise<User | null> => {
+    setAuthError(null);
+    setIsSigningIn(true);
+    try {
+      const credential = GoogleAuthProvider.credential(idToken);
+      const result = await signInWithCredential(auth, credential);
+      return result.user;
     } catch (error) {
       const friendly = formatAuthError(error);
       if (friendly) setAuthError(friendly);
@@ -440,6 +470,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         authError,
         clearAuthError,
         signInWithGoogle,
+        signInWithGoogleIdToken,
         signInWithEmail,
         signUpWithEmail,
         sendPasswordReset,
