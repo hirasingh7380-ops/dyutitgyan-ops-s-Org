@@ -144,6 +144,20 @@ export const AcademyShell: React.FC = () => {
     }
   }, [isAuthReady, didInitRoute, user]);
 
+  // Always transition into the app once authentication completes (Google GIS, popup, redirect, or email signup)
+  useEffect(() => {
+    if (isAuthReady && user && view === 'onboarding') {
+      setView('home');
+    }
+  }, [isAuthReady, user, view]);
+
+  const handleContinueAsGuest = useCallback(() => setView('home'), []);
+  const handleSignedIn = useCallback(() => setView('home'), []);
+  const handleLaunchGameFromAuth = useCallback(() => {
+    setPreviousView((prev) => (prev === 'kids-game' ? 'home' : 'onboarding'));
+    setView('kids-game');
+  }, []);
+
   // Show only real courses published in Firestore (zero hardcoded preview courses on screen)
   const dbCourseIds = useMemo(() => new Set(dbCourses.map((c) => c.id)), [dbCourses]);
   const courses = dbCourses;
@@ -252,9 +266,9 @@ export const AcademyShell: React.FC = () => {
     return (
       <OnboardingAuthView
         initialStep={authInitialStep}
-        onContinueAsGuest={() => setView('home')}
-        onLaunchGame={() => navigate('kids-game')}
-        onSignedIn={() => setView('home')}
+        onContinueAsGuest={handleContinueAsGuest}
+        onLaunchGame={handleLaunchGameFromAuth}
+        onSignedIn={handleSignedIn}
       />
     );
   }
@@ -380,6 +394,20 @@ export const AcademyShell: React.FC = () => {
 
       {/* Main Content Container */}
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-24 md:pb-12">
+        {user && !user.emailVerified && view !== 'profile' && (
+          <div className="mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Please verify your email address (check inbox/spam) to unlock enrollments and saved progress.
+            </span>
+            <button
+              type="button"
+              onClick={() => navigate('profile')}
+              className="font-bold text-[#6b43b0] hover:text-[#2d1b4e] underline cursor-pointer shrink-0"
+            >
+              Verify in Profile
+            </button>
+          </div>
+        )}
 
         {view === 'home' && (
           <HomeView

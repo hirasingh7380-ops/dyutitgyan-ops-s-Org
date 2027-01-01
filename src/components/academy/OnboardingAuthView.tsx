@@ -105,6 +105,15 @@ export const OnboardingAuthView: React.FC<OnboardingAuthViewProps> = ({
   const gisBtnRef = useRef<HTMLDivElement | null>(null);
   const [gisReady, setGisReady] = useState(false);
 
+  const onSignedInRef = useRef(onSignedIn);
+  const signInWithGoogleIdTokenRef = useRef(signInWithGoogleIdToken);
+  const clearAuthErrorRef = useRef(clearAuthError);
+  useEffect(() => {
+    onSignedInRef.current = onSignedIn;
+    signInWithGoogleIdTokenRef.current = signInWithGoogleIdToken;
+    clearAuthErrorRef.current = clearAuthError;
+  });
+
   const [step, setStep] = useState<'welcome' | 'auth'>(initialStep);
   const [slideIdx, setSlideIdx] = useState(0);
   const [bannerError, setBannerError] = useState(false);
@@ -131,26 +140,28 @@ export const OnboardingAuthView: React.FC<OnboardingAuthViewProps> = ({
     if (!clientId) return;
 
     let cancelled = false;
+    let initialized = false;
     let attempts = 0;
     const maxAttempts = 25;
 
     const tryInitGis = () => {
-      if (cancelled) return true;
+      if (cancelled || initialized) return true;
       const gsi = window.google?.accounts?.id;
       const container = gisBtnRef.current;
       if (!gsi || !container) return false;
 
       try {
+        initialized = true;
         gsi.initialize({
           client_id: clientId,
           callback: async (response: GoogleCredentialResponse) => {
-            if (cancelled || !response?.credential) return;
+            if (!response?.credential) return;
             setLocalError(null);
             setSuccessMsg(null);
-            clearAuthError();
-            const loggedInUser = await signInWithGoogleIdToken(response.credential);
+            clearAuthErrorRef.current();
+            const loggedInUser = await signInWithGoogleIdTokenRef.current(response.credential);
             if (loggedInUser) {
-              onSignedIn();
+              onSignedInRef.current();
             }
           },
           ux_mode: 'popup',
@@ -196,7 +207,7 @@ export const OnboardingAuthView: React.FC<OnboardingAuthViewProps> = ({
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [step, signInWithGoogleIdToken, onSignedIn, clearAuthError]);
+  }, [step]);
 
   const handleNextSlide = () => {
     if (slideIdx < SLIDES.length - 1) {
@@ -269,12 +280,10 @@ export const OnboardingAuthView: React.FC<OnboardingAuthViewProps> = ({
     if (result) {
       setSuccessMsg(
         result.verificationSent
-          ? 'Account created! A verification link has been sent to your email. Please verify it to save progress and enrollments.'
+          ? 'Account created! A verification link has been sent to your email.'
           : 'Account created! Open Profile to send a verification email.'
       );
-      window.setTimeout(() => {
-        onSignedIn();
-      }, 900);
+      onSignedInRef.current();
     }
   };
 
@@ -586,35 +595,51 @@ export const OnboardingAuthView: React.FC<OnboardingAuthViewProps> = ({
             </span>
           </div>
 
+          {isSigningIn && (
+            <div className="mb-3 p-2.5 rounded-xl bg-plum-100/80 text-[#2d1b4e] text-xs font-semibold flex items-center justify-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>Signing you in...</span>
+            </div>
+          )}
+
           <div
             ref={gisBtnRef}
             className={
               gisReady
-                ? 'w-full flex justify-center mb-3 min-h-[44px]'
+                ? 'w-full flex justify-center mb-2 min-h-[44px]'
                 : 'hidden'
             }
           />
 
-          {!gisReady && (
-            <button
-              type="button"
-              disabled={isSigningIn}
-              onClick={handleGoogleLogin}
-              className="w-full py-3 px-4 rounded-xl bg-white border border-plum-200 shadow-card hover:shadow-card-hover text-[#1b1426] font-semibold text-sm flex items-center justify-center gap-3 transition active:scale-[0.99] disabled:opacity-60 cursor-pointer mb-3"
-            >
-              <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
-                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
-                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
-                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
-              </svg>
-              <span>Continue with Google</span>
-            </button>
-          )}
+          <button
+            type="button"
+            disabled={isSigningIn}
+            onClick={handleGoogleLogin}
+            className={
+              gisReady
+                ? 'w-full py-2 px-3 text-[11px] font-semibold text-[#6b43b0] hover:text-[#2d1b4e] text-center mb-3 cursor-pointer disabled:opacity-50'
+                : 'w-full py-3 px-4 rounded-xl bg-white border border-plum-200 shadow-card hover:shadow-card-hover text-[#1b1426] font-semibold text-sm flex items-center justify-center gap-3 transition active:scale-[0.99] disabled:opacity-60 cursor-pointer mb-3'
+            }
+          >
+            {gisReady ? (
+              <span>Google button not working? Try Popup Login</span>
+            ) : (
+              <>
+                <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                  <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+                </svg>
+                <span>Continue with Google</span>
+              </>
+            )}
+          </button>
 
           {activeError &&
             (activeError.toLowerCase().includes('missing initial state') ||
-              activeError.toLowerCase().includes('popup storage')) && (
+              activeError.toLowerCase().includes('popup storage') ||
+              activeError.toLowerCase().includes('in-app browser')) && (
               <p className="text-[11px] text-[#5b4f6e] text-center mb-3 leading-relaxed">
                 Tip: Email/Password Log In works directly inside Android apps without any browser popup.
               </p>

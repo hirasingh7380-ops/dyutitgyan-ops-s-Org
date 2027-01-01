@@ -95,13 +95,19 @@ function formatAuthError(error: unknown): string {
     case 'auth/network-request-failed':
       return 'Network error. Please check your internet connection and try again.';
     case 'auth/popup-blocked':
-      return 'Sign-in popup was blocked by your browser. Please allow popups and try again.';
+      return 'Sign-in popup was blocked by your browser. Please allow popups, open in Chrome, or use Email/Password Log In.';
+    case 'auth/operation-not-supported-in-this-environment':
+    case 'auth/web-storage-unsupported':
+      return 'This in-app browser blocked Google Sign-In storage. Please open the app directly in Chrome or use Email/Password Log In.';
     case 'auth/unauthorized-domain': {
       const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
       return `Domain "${host}" is not authorized in Firebase Authentication. Add it in Firebase Console → Authentication → Settings → Authorized domains.`;
     }
     case 'auth/missing-initial-state':
       return 'Android browser blocked popup storage for Google Login. Please try the Email/Password option or open the app directly in Chrome (not in-app browser).';
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return '';
     default:
       if (message.toLowerCase().includes('missing initial state')) {
         return 'Android browser blocked popup storage for Google Login. Please try the Email/Password option or open the app directly in Chrome (not in-app browser).';
@@ -216,22 +222,72 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     void testConnection();
+    let mounted = true;
+
+    // Never leave Android users stuck on splash if auth init is delayed offline/WebView
+    const readyTimer = window.setTimeout(() => {
+      if (mounted) setIsAuthReady(true);
+    }, 3500);
+
     // Safely recover any pending mobile redirect login if a browser ever used redirect
-    getRedirectResult(auth).catch((error) => {
-      const friendly = formatAuthError(error);
-      if (friendly) setAuthError(friendly);
-    });
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+    getRedirectResult(auth)
+      .then((result) => {
+        if (mounted && result?.user) {
+          setUser(result.user);
+        }
+      })
+      .catch((error) => {
+        if (!mounted) return;
+        const code =
+          typeof error === 'object' && error !== null && 'code' in error
+            ? String((error as { code?: unknown }).code)
+            : '';
+        // Ignore benign missing-initial-state on fresh app opens when no redirect was initiated
+        if (code === 'auth/missing-initial-state') return;
+        const friendly = formatAuthError(error);
+        if (friendly) setAuthError(friendly);
+      });
+
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      if (!mounted) return;
+      window.clearTimeout(readyTimer);
       setUser(firebaseUser);
+
       if (firebaseUser) {
-        await syncUserRecords(firebaseUser);
+        const emailLower = firebaseUser.email?.toLowerCase() || '';
+        const fallbackName = clampText(
+          firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Learner',
+          80
+        );
+        setProfile((prev) =>
+          prev && prev.uid === firebaseUser.uid
+            ? prev
+            : {
+                uid: firebaseUser.uid,
+                displayName: fallbackName,
+                photoURL: firebaseUser.photoURL
+                  ? clampText(firebaseUser.photoURL, 500)
+                  : undefined,
+                email: clampText(firebaseUser.email || '', 160),
+                phone: '',
+              }
+        );
+        setIsAdmin(firebaseUser.emailVerified && ADMIN_EMAILS.includes(emailLower));
+        setIsAuthReady(true);
+        // Sync Firestore profile in background so slow mobile networks never block entering the app
+        void syncUserRecords(firebaseUser);
       } else {
         setProfile(null);
         setIsAdmin(false);
+        setIsAuthReady(true);
       }
-      setIsAuthReady(true);
     });
-    return unsubscribe;
+
+    return () => {
+      mounted = false;
+      window.clearTimeout(readyTimer);
+      unsubscribe();
+    };
   }, [syncUserRecords]);
 
   const signInWithGoogle = useCallback(async (): Promise<User | null> => {

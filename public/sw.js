@@ -1,6 +1,5 @@
-const CACHE_NAME = 'dyudit-gyan-v1';
+const CACHE_NAME = 'dyudit-gyan-v2';
 const APP_SHELL = [
-  '/',
   '/manifest.webmanifest',
   '/icon.svg',
   '/pwa-192x192.png',
@@ -29,6 +28,7 @@ function shouldBypassCache(url) {
   if (url.pathname.startsWith('/__/auth/')) return true;
   if (url.pathname.startsWith('/__/firebase/')) return true;
   if (url.hostname.includes('firebaseapp.com')) return true;
+  if (url.hostname.includes('firebaseio.com')) return true;
   if (url.hostname.includes('googleapis.com')) return true;
   if (url.hostname.includes('accounts.google.com')) return true;
   if (url.hostname.includes('gstatic.com') && !url.pathname.includes('/s/')) return true;
@@ -42,21 +42,31 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (shouldBypassCache(url)) return;
 
-  // Navigation requests: Network first so updates load cleanly, fallback to cached shell
-  if (req.mode === 'navigate') {
+  // Navigation requests & JS/CSS bundles: Network first so updates/fixes always reach Android immediately
+  if (
+    req.mode === 'navigate' ||
+    (url.origin === self.location.origin &&
+      (url.pathname.startsWith('/assets/') ||
+        url.pathname.endsWith('.js') ||
+        url.pathname.endsWith('.mjs') ||
+        url.pathname.endsWith('.css')))
+  ) {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/', copy)).catch(() => {});
+          if (res.ok && res.status === 200) {
+            const copy = res.clone();
+            const cacheKey = req.mode === 'navigate' ? '/' : req;
+            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy)).catch(() => {});
+          }
           return res;
         })
-        .catch(() => caches.match('/'))
+        .catch(() => caches.match(req.mode === 'navigate' ? '/' : req))
     );
     return;
   }
 
-  // Same-origin static assets: cache first, populate in background
+  // Same-origin static media/icons: cache first, populate in background
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(req).then((cached) => {
