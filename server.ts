@@ -50,6 +50,120 @@ async function startServer() {
 
   app.use(express.json());
 
+  // Read Firebase config for same-origin /__/auth proxy (fixes Android/PWA missing-initial-state)
+  let firebaseAuthDomain = "";
+  let firebasePublicConfig: Record<string, string> | null = null;
+  try {
+    const cfgPath = path.join(process.cwd(), "firebase-applet-config.json");
+    if (fs.existsSync(cfgPath)) {
+      const parsed = JSON.parse(fs.readFileSync(cfgPath, "utf-8"));
+      if (typeof parsed.authDomain === "string" && /^[a-zA-Z0-9.-]+\.(firebaseapp\.com|web\.app)$/.test(parsed.authDomain)) {
+        firebaseAuthDomain = parsed.authDomain;
+      }
+      if (parsed && typeof parsed.projectId === "string" && typeof parsed.apiKey === "string") {
+        firebasePublicConfig = {
+          apiKey: parsed.apiKey,
+          authDomain: parsed.authDomain,
+          projectId: parsed.projectId,
+          storageBucket: parsed.storageBucket || "",
+          messagingSenderId: parsed.messagingSenderId || "",
+          appId: parsed.appId || "",
+        };
+      }
+    }
+  } catch {
+    firebaseAuthDomain = "";
+    firebasePublicConfig = null;
+  }
+
+  if (firebasePublicConfig) {
+    app.get("/__/firebase/init.json", (req, res) => {
+      const host = (req.headers["x-forwarded-host"] as string) || req.headers.host || "";
+      const cleanHost = host.split(",")[0].trim().split(":")[0];
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store");
+      res.json({
+        ...firebasePublicConfig,
+        authDomain: cleanHost.endsWith(".run.app") ? cleanHost : firebasePublicConfig!.authDomain,
+      });
+    });
+  }
+
+  if (firebaseAuthDomain) {
+    const upstreamOrigin = `https://${firebaseAuthDomain}`;
+    app.use(["/__/auth", "/__/firebase"], async (req, res) => {
+      try {
+        const targetUrl = new URL(req.originalUrl, upstreamOrigin);
+        // Ensure target stays strictly pinned to the configured Firebase authDomain
+        if (targetUrl.origin !== upstreamOrigin) {
+          return res.status(400).send("Invalid auth proxy path");
+        }
+
+        const forwardHeaders: Record<string, string> = {};
+        for (const [k, v] of Object.entries(req.headers)) {
+          const lower = k.toLowerCase();
+          if (
+            [
+              "host",
+              "connection",
+              "content-length",
+              "transfer-encoding",
+              "accept-encoding",
+              "keep-alive",
+              "upgrade",
+            ].includes(lower)
+          ) {
+            continue;
+          }
+          if (typeof v === "string") {
+            forwardHeaders[k] = v;
+          } else if (Array.isArray(v)) {
+            forwardHeaders[k] = v.join(", ");
+          }
+        }
+
+        const method = req.method.toUpperCase();
+        const hasBody = !["GET", "HEAD", "OPTIONS"].includes(method);
+        let body: string | undefined;
+        if (hasBody && req.body !== undefined) {
+          body = typeof req.body === "string" ? req.body : JSON.stringify(req.body);
+        }
+
+        const upstreamRes = await fetch(targetUrl.toString(), {
+          method,
+          headers: forwardHeaders,
+          body,
+          redirect: "manual",
+        });
+
+        res.status(upstreamRes.status);
+        upstreamRes.headers.forEach((value, key) => {
+          const lower = key.toLowerCase();
+          if (
+            ["content-encoding", "content-length", "transfer-encoding", "connection", "set-cookie"].includes(lower)
+          ) {
+            return;
+          }
+          res.setHeader(key, value);
+        });
+
+        const getSetCookie = (upstreamRes.headers as unknown as { getSetCookie?: () => string[] }).getSetCookie;
+        if (typeof getSetCookie === "function") {
+          const cookies = getSetCookie.call(upstreamRes.headers);
+          for (const cookie of cookies) {
+            res.append("set-cookie", cookie);
+          }
+        }
+
+        const buf = Buffer.from(await upstreamRes.arrayBuffer());
+        return res.end(buf);
+      } catch (err) {
+        console.error("Firebase auth proxy error:", err);
+        return res.status(502).send("Auth proxy error");
+      }
+    });
+  }
+
   // API Health check
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok" });

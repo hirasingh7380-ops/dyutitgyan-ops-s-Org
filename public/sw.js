@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dyudit-gyan-v3';
+const CACHE_NAME = 'dyudit-gyan-v5';
 const APP_SHELL = [
   '/manifest.webmanifest',
   '/icon.svg',

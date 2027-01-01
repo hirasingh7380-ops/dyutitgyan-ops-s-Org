@@ -319,9 +319,9 @@ export const OnboardingAuthView: React.FC<OnboardingAuthViewProps> = ({
             </h2>
             <p className="text-sm text-[#5b4f6e] mt-1">
               {mode === 'login'
-                ? 'Enter your email or continue with Google.'
+                ? 'Email/Password works directly on Android phones with no popup.'
                 : mode === 'signup'
-                  ? 'Sign up free to join Dyudit Gyan Academy.'
+                  ? 'Sign up free — works directly on Android phones with no popup.'
                   : 'Enter your registered email to get a password reset link.'}
             </p>
           </div>

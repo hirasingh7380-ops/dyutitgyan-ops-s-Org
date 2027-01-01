@@ -18,7 +18,19 @@ import {
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
-const app = initializeApp(firebaseConfig);
+const isSameOriginProxyHost =
+  typeof window !== 'undefined' &&
+  window.location.protocol === 'https:' &&
+  window.location.hostname.endsWith('.run.app');
+
+const effectiveAuthDomain = isSameOriginProxyHost
+  ? window.location.hostname
+  : firebaseConfig.authDomain;
+
+const app = initializeApp({
+  ...firebaseConfig,
+  authDomain: effectiveAuthDomain,
+});
 let dbInstance: Firestore;
 try {
   dbInstance = initializeFirestore(
@@ -53,7 +65,7 @@ export const FIREBASE_CONFIG_META = {
   projectId: firebaseConfig.projectId,
   databaseId: firebaseConfig.firestoreDatabaseId,
   oAuthClientId: firebaseConfig.oAuthClientId || '',
-  authDomain: firebaseConfig.authDomain || '',
+  authDomain: effectiveAuthDomain || '',
 };
 
 export enum OperationType {

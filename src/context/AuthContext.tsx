@@ -3,6 +3,7 @@ import {
   User,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signInWithCredential,
   getRedirectResult,
   GoogleAuthProvider,
@@ -109,6 +110,13 @@ function formatAuthError(error: unknown): string {
     case 'auth/cancelled-popup-request':
       return '';
     default:
+      if (message.toLowerCase().includes('redirect_uri_mismatch')) {
+        const handler =
+          typeof window !== 'undefined'
+            ? `${window.location.origin}/__/auth/handler`
+            : '/__/auth/handler';
+        return `Add "${handler}" under Authorized redirect URIs in Google Cloud Console OAuth settings, or use Email/Password Log In.`;
+      }
       if (message.toLowerCase().includes('missing initial state')) {
         return 'Android browser blocked popup storage for Google Login. Please try the Email/Password option or open the app directly in Chrome (not in-app browser).';
       }
@@ -297,6 +305,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const credential = await signInWithPopup(auth, googleProvider);
       return credential.user;
     } catch (error) {
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: unknown }).code)
+          : '';
+      const isProxyHost =
+        typeof window !== 'undefined' &&
+        window.location.protocol === 'https:' &&
+        window.location.hostname.endsWith('.run.app');
+      if (code === 'auth/popup-blocked' && isProxyHost) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return null;
+        } catch (redirectError) {
+          const friendly = formatAuthError(redirectError);
+          if (friendly) setAuthError(friendly);
+          return null;
+        }
+      }
       const friendly = formatAuthError(error);
       if (friendly) setAuthError(friendly);
       return null;
